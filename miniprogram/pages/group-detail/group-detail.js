@@ -79,13 +79,13 @@ Page({
 
   onQuit() {
     wx.showModal({
-      title: '退出拼团',
-      content: '退出后你将失去这个团的位置，确定继续？',
+      title: '退出拼单',
+      content: '退出后你将失去这个位置，确定继续？',
       success: async (r) => {
         if (!r.confirm) return;
         try {
           await api.post('/api/groupbuy/' + this.data.id + '/quit', {}, { loading: true });
-          wx.showToast({ title: '已退出拼团', icon: 'none' });
+          wx.showToast({ title: '已退出拼单', icon: 'none' });
           this.fetch();
         } catch (e) { /* 已提示 */ }
       }
@@ -107,14 +107,14 @@ Page({
   copyTip() {
     const g = this.data.group;
     if (!g) return;
-    const text = '快来和我一起拼「' + (this.data.listing ? this.data.listing.title : '') + '」，还差 ' + g.needCount + ' 人成团！';
+    const text = '快来和我一起拼「' + (this.data.listing ? this.data.listing.title : '') + '」，还差 ' + g.needCount + ' 人满员！';
     wx.setClipboardData({ data: text, success: () => wx.showToast({ title: '文案已复制', icon: 'none' }) });
   },
 
   onShareAppMessage() {
     const g = this.data.group || {};
     return {
-      title: '还差 ' + (g.needCount || 0) + ' 人成团！' + (this.data.listing ? this.data.listing.title : ''),
+      title: '还差 ' + (g.needCount || 0) + ' 人满员！' + (this.data.listing ? this.data.listing.title : ''),
       path: '/pages/group-detail/group-detail?id=' + g.id,
       imageUrl: this.data.cover
     };

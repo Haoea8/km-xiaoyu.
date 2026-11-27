@@ -170,14 +170,14 @@ Page({
        *   建单 → 跳订单详情（状态=待付款）→ 用户在详情里点「立即支付」并二次确认
        * 取消支付时订单就停在待付款，可以去列表里继续付或取消。
        */
-      wx.showToast({ title: '订单已创建，请完成支付', icon: 'none', duration: 1200 });
+      wx.showToast({ title: '记录已创建，请确认信息', icon: 'none', duration: 1200 });
       setTimeout(() => {
         wx.redirectTo({ url: '/pages/order-detail/order-detail?id=' + orderId + '&pending=1' });
       }, 900);
     } catch (e) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      wx.showToast({ title: e.message || '下单失败', icon: 'none' });
+      wx.showToast({ title: e.message || '创建记录失败', icon: 'none' });
     }
   },
 

@@ -1,16 +1,16 @@
 <view class="page-wrap">
-  <navbar title="我的拼团" back="{{true}}"></navbar>
+  <navbar title="我的拼单" back="{{true}}"></navbar>
 
   <!-- 概览 -->
   <view class="stat-row">
     <view class="stat">
       <view class="stat-num">{{stats.ongoing}}</view>
-      <view class="stat-label">拼团中</view>
+      <view class="stat-label">拼单中</view>
     </view>
     <view class="stat-line"></view>
     <view class="stat">
       <view class="stat-num green">{{stats.success}}</view>
-      <view class="stat-label">已成团</view>
+      <view class="stat-label">已满员</view>
     </view>
   </view>
 
@@ -29,7 +29,7 @@
     <view class="g-card" wx:for="{{filtered}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
       <view class="g-head">
         <view class="g-status {{item.status}}">
-          {{item.status === 'open' ? '拼团中' : (item.status === 'success' ? '已成团' : '已失败')}}
+          {{item.status === 'open' ? '拼单中' : (item.status === 'success' ? '已满员' : '已失败')}}
         </view>
         <view class="g-role">{{item.isLeader ? '我是团长' : '我是团员'}}</view>
       </view>
@@ -49,21 +49,21 @@
       <view class="g-progress">
         <view class="gp-bar"><view class="gp-fill" style="width:{{item.percent}}%"></view></view>
         <view class="gp-meta">
-          <text>{{item.paidCount}}/{{item.targetCount}} 人已付款</text>
+          <text>{{item.paidCount}}/{{item.targetCount}} 人已加入</text>
           <text class="gp-need">{{item.status === 'open' ? ('还差 ' + item.needCount + ' 人') : item.statusText}}</text>
         </view>
       </view>
 
       <view class="g-foot">
         <text class="g-expire">{{item.expireLeft}}</text>
-        <text class="g-mine {{item.minePaid ? 'paid' : ''}}">{{item.minePaid ? '我已付款' : '我待付款'}}</text>
+        <text class="g-mine {{item.minePaid ? 'paid' : ''}}">{{item.minePaid ? '我已加入' : '我待确认'}}</text>
       </view>
     </view>
   </view>
 
-  <empty wx:if="{{!loading && !filtered.length}}" text="还没有拼团记录" sub="去拼团专区看看，找人一起拼更便宜"></empty>
+  <empty wx:if="{{!loading && !filtered.length}}" text="还没有拼单记录" sub="去拼单专区看看，找人一起拼更省"></empty>
 
-  <view wx:if="{{!loading && !list.length}}" class="go-zone" bindtap="goZone">去逛拼团专区 ›</view>
+  <view wx:if="{{!loading && !list.length}}" class="go-zone" bindtap="goZone">去逛拼单专区 ›</view>
 
   <view class="bottom-pad"></view>
 </view>

@@ -82,6 +82,8 @@ Module._load = function (request, parent, isMain) {
     if (request === './deco') return decoMock;
     if (request === './events') return { lastPreview: () => '', sendChatMessage: () => null, notifyUser: () => null };
     if (request === './interactions') return { add: () => null, list: async () => [], unreadCount: async () => 0, markRead: async () => ({}) };
+    // 本测试验「同 reqId 只建一条」，与审核无关；规则审核替身固定放行
+    if (request === './ai-assist') return { ruleModerate: () => ({ level: 'low', hits: [] }) };
     if (request === './const') return constMock;
     if (request === './ai') return { moderate: async () => ({ level: 'ok' }) };
     if (request === './group') return { onOrderPaid: () => { }, sweepExpired: () => { }, decoGroup: (x) => x };

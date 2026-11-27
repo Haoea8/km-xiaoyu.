@@ -11,7 +11,7 @@
       bindtap="onRole">{{item.label}}</view>
   </view>
 
-  <!-- 状态筛选：共 7 个标签（全部/进行中/待付款/待发货/待收货/退款/已完成），
+  <!-- 状态筛选：共 7 个标签（全部/进行中/待确认/待交付/待完成/处理中/已完成），
        合计宽度超过一屏，所以这里用**换行**布局让它们全部可见。
        原来用横向 scroll-view + 隐藏滚动条：第 5 个被硬切一半、
        后面 2 个完全看不到，用户以为「显示不全 / 坏了」。
@@ -46,7 +46,7 @@
         <image class="o-img" src="{{item.cover}}" mode="aspectFill" catchtap="goListing" data-id="{{item.listingId}}"></image>
         <view class="o-info">
           <view class="o-title">{{item.snapshot.title}}</view>
-          <view class="o-spec">{{item.tradeMethod || '校内面交'}}<text wx:if="{{item.isGroupBuy}}"> · 拼团</text></view>
+          <view class="o-spec">{{item.tradeMethod || '校内面交'}}<text wx:if="{{item.isGroupBuy}}"> · 拼单</text></view>
           <view class="o-qty">×{{item.qty}}</view>
         </view>
         <view class="o-price-col">
@@ -56,10 +56,10 @@
 
       <!-- 金额 -->
       <view class="o-amount">
-        <text class="o-amount-label">实付金额</text>
+        <text class="o-amount-label">合计金额</text>
         <view class="o-amount-val"><text class="o-yuan">¥</text>{{item.payText}}</view>
       </view>
-      <view class="o-time">下单时间 {{item.timeText2}}</view>
+      <view class="o-time">记录时间 {{item.timeText2}}</view>
 
       <!-- 操作 -->
       <view class="o-acts" wx:if="{{item.acts.length}}">

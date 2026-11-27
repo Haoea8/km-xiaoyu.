@@ -6,6 +6,42 @@
   display: flex; align-items: stretch;
   box-shadow: 0 -4rpx 24rpx rgba(31, 35, 40, 0.06);
 }
+/* 全屏弹窗期间的压罩。
+   颜色与 page 里 .np-mask 的 rgba(0,0,0,0.45) 完全一致 —— 两层的透明度
+   必须相同，否则交界处会出现一条明显的色差缝。
+   盖住整条 tabBar（含底部安全区），所以用 top/bottom 撑满而不是 height。 */
+.tb-veil {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1;
+}
+/* 中间「发布」按钮：弹窗期间整体变灰，与旁边四个图标一致。
+   ⚠️ 不能用「压罩盖住它」的办法：它有 margin-top:-34rpx，圆顶凸出容器，
+   压罩只盖容器内部，结果圆被切成「上半亮、下半暗」两截（截图实测）。
+   做法：按钮浮到压罩之上（z-index:2），再套一层同浓度的暗层，
+   整个圆一次性均匀变暗。 */
+.is-masked .tb-plus {
+  z-index: 2;
+  box-shadow: none;                      /* 去掉绿色光晕，否则暗圆外还挂着一圈亮边 */
+}
+.tb-plus-dim {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  border-radius: 50%;                    /* 跟随圆形按钮 */
+  background: rgba(0, 0, 0, 0.45);       /* 与压罩、页面遮罩同浓度 */
+  /* 必须高于十字线：白色十字是后面两个子节点，不盖住的话暗圆里会戳着两条纯白亮线 */
+  z-index: 3;
+}
+.is-masked .tb-pub-text { color: #6E747B; }
+/* 触摸拦截层：透明，铺满整条 tabBar 并向上多探 48rpx（覆盖发布按钮凸出的圆顶）。
+   ⚠️ 必须放在最上层（z-index:9）：
+   发布按钮为了整体均匀变暗已经浮到 z-index:2，若拦截层压在下面，
+   圆在容器内的下半截又能点了。视觉上的变暗由 .tb-veil 和 .tb-plus-dim 负责，
+   这一层只吃触摸。 */
+.tb-veil-touch {
+  position: absolute; left: 0; right: 0; top: -48rpx; bottom: 0;
+  background: transparent;
+  z-index: 9;
+}
 .tb-item {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 4rpx;

@@ -10,7 +10,7 @@ const ZONES = [
   { code: 'game', name: '游戏账号', short: '游', color: '#7A5AF8', bg: 'linear-gradient(135deg,#A58BFF,#7A5AF8)', desc: '账号代练交易' },
   { code: 'rental', name: '物品租借', short: '租', color: '#FFA726', bg: 'linear-gradient(135deg,#FFC466,#FFA726)', desc: '按天租更划算' },
   { code: 'barter', name: '以物换物', short: '换', color: '#EC5FA8', bg: 'linear-gradient(135deg,#FF8FC9,#EC5FA8)', desc: '不用钱也能换' },
-  { code: 'group', name: '拼团拼单', short: '拼', color: '#EF5350', bg: 'linear-gradient(135deg,#FF8A80,#EF5350)', desc: '人多价更低' },
+  { code: 'group', name: '拼单', short: '拼', color: '#EF5350', bg: 'linear-gradient(135deg,#FF8A80,#EF5350)', desc: '人多更省' },
   { code: 'graduation', name: '毕业季', short: '毕', color: '#42A5F5', bg: 'linear-gradient(135deg,#7EC4FF,#42A5F5)', desc: '毕业清仓专区' },
   { code: 'lost', name: '失物招领', short: '失', color: '#8D9AA8', bg: 'linear-gradient(135deg,#B7C3D0,#8D9AA8)', desc: '丢的捡的都在这' }
 ];
@@ -19,21 +19,21 @@ const ZONE_MAP = {};
 ZONES.forEach((z) => { ZONE_MAP[z.code] = z; });
 
 const ORDER_STATUS = {
-  pending: { text: '待付款', color: '#FFC53D' },
-  paid: { text: '待发货', color: '#2AA9E0' },
-  shipped: { text: '待收货', color: '#7A5AF8' },
+  pending: { text: '待确认', color: '#FFC53D' },
+  paid: { text: '待交付', color: '#2AA9E0' },
+  shipped: { text: '待完成', color: '#7A5AF8' },
   done: { text: '已完成', color: '#22B573' },
   canceling: { text: '取消中', color: '#9AA0A6' },
   canceled: { text: '已取消', color: '#9AA0A6' },
-  refunding: { text: '退款中', color: '#EF5350' },
-  refunded: { text: '已退款', color: '#9AA0A6' }
+  refunding: { text: '处理中', color: '#EF5350' },
+  refunded: { text: '已结束', color: '#9AA0A6' }
 };
 
 const TRADE_MODES = {
   sell: '出售',
   rent: '出租',
   barter: '置换',
-  group: '拼团',
+  group: '拼单',
   service: '服务',
   free: '免费送'
 };
@@ -53,7 +53,7 @@ const REPORT_REASONS = ['虚假信息', '违禁物品', '价格欺诈', '涉嫌�
 const QUICK_WORDS = ['还在吗？', '可以便宜一点吗？', '什么时候方便交易？', '校内哪里面交？', '可以留给我吗？'];
 
 /** AI 客服快捷提问 */
-const AI_QUICK = ['怎么发布闲置？', '怎么下单支付？', '拼团怎么参加？', '想租东西怎么找？', '遇到骗子怎么办？'];
+const AI_QUICK = ['怎么发布闲置？', '怎么下单支付？', '拼单怎么参加？', '想租东西怎么找？', '遇到骗子怎么办？'];
 
 const COLLEGES = ['广东科贸职业学院（清远校区）', '广东科贸职业学院（广州校区）', '广东科贸职业学院（白云校区）'];
 

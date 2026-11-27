@@ -1,11 +1,11 @@
 <view class="page-wrap">
-  <navbar title="交易地点" back="{{true}}">
+  <navbar title="交付地点" back="{{true}}">
     <view slot="right" class="nb-add" bindtap="openAdd">新增</view>
   </navbar>
 
   <view class="tip">
     <text class="tip-ico">📍</text>
-    <text>校内交易建议约定公共场所（宿舍楼下 / 图书馆门口 / 食堂），更安全也更方便。</text>
+    <text>校内交付建议约定公共场所（宿舍楼下 / 图书馆门口 / 食堂），更安全也更方便。</text>
   </view>
 
   <view class="list">
@@ -26,17 +26,17 @@
     </view>
   </view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="还没有保存交易地点" sub="添加后下单时可以一键选择"></empty>
+  <empty wx:if="{{!loading && !list.length}}" text="还没有保存交付地点" sub="添加后确认时可以一键选择"></empty>
 
   <view class="bottom-pad"></view>
-  <view class="fab-text" bindtap="openAdd">＋ 新增交易地点</view>
+  <view class="fab-text" bindtap="openAdd">＋ 新增交付地点</view>
 </view>
 
 <!-- 编辑面板 -->
 <view wx:if="{{showEdit}}" class="mask" bindtap="closeEdit">
   <view class="sheet" catchtap="noop">
     <view class="sheet-head">
-      <text class="sheet-title">{{editing ? '编辑' : '新增'}}交易地点</text>
+      <text class="sheet-title">{{editing ? '编辑' : '新增'}}交付地点</text>
       <text class="sheet-close" bindtap="closeEdit">×</text>
     </view>
 
@@ -59,7 +59,7 @@
 
     <view class="default-row" bindtap="toggleDefault">
       <view class="checkbox {{form.isDefault ? 'on' : ''}}"><view class="tick"></view></view>
-      <text class="default-text">设为默认交易地点</text>
+      <text class="default-text">设为默认交付地点</text>
     </view>
 
     <view class="sheet-submit {{saving ? 'disabled' : ''}}" bindtap="onSave">{{saving ? '保存中…' : '保存'}}</view>

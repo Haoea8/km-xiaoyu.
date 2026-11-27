@@ -141,8 +141,9 @@ function scheduleAIReply(conv, userId, userText) {
     const user = db.findById('users', userId);
     const aiId = conv.members.find((x) => x !== userId);
     let reply = null;
-    try { reply = await ai.llmReply(user, String(userText || '')); } catch (e) {}
-    if (!reply) reply = ai.generateReply(user, String(userText || ''), conv);
+    // generateReply 内部已串好 Agent → 单轮 → 规则引擎三级回落，这里只兜异常
+    try { reply = await ai.generateReply(user, String(userText || ''), conv); } catch (e) { reply = null; }
+    if (!reply || !reply.text) reply = { text: '我这边刚卡了一下，你再说一次试试？', quickReplies: [] };
     const msg = createMessage(conv, aiId, 'text', reply.text, null, reply.quickReplies || null);
     pushTo(userId, { type: 'message', convId: conv.id, message: msg });
     if (reply.cards && reply.cards.length) {

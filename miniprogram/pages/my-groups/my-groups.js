@@ -7,8 +7,8 @@ const util = require('../../utils/util');
 
 const TABS = [
   { key: 'all', label: '全部' },
-  { key: 'open', label: '拼团中' },
-  { key: 'success', label: '已成团' }
+  { key: 'open', label: '拼单中' },
+  { key: 'success', label: '已满员' }
 ];
 
 Page({

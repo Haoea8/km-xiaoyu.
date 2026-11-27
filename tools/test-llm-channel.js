@@ -95,6 +95,8 @@ const llmServer = http.createServer((req, res) => {
   ok('AI 会话 id=' + conv.id);
 
   console.log('\n=== 2. 未配置大模型时应走规则引擎 ===');
+  // 代码内置了演示 key，这里显式禁用，才能测到「完全无配置」的降级路径
+  process.env.AI_DISABLE_BUILTIN = '1';
   {
     const before = Object.keys(store.messages).length;
     await app.main({
@@ -112,7 +114,8 @@ const llmServer = http.createServer((req, res) => {
 
   console.log('\n=== 3. 配置大模型后应优先走 LLM ===');
   const db = require(FN + '/db.js');
-  db.load().meta.config.ai = { baseUrl, model: 'test-model', apiKey: 'sk-test' };
+  delete process.env.AI_DISABLE_BUILTIN;
+  db.load().meta.config.ai = { baseUrl, model: 'test-model', apiKey: 'sk-test', agentEnabled: false };
   ok('已注入配置: baseUrl=' + baseUrl + ' model=test-model');
 
   {
@@ -196,6 +199,7 @@ const llmServer = http.createServer((req, res) => {
 
   console.log('\n=== 6. 无配置时不应发外部请求 ===');
   {
+    process.env.AI_DISABLE_BUILTIN = '1';
     db.load().meta.config.ai = null;
     lastReq = null;
     await app.main({

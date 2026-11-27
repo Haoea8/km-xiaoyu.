@@ -1,11 +1,11 @@
 <view class="page-wrap">
   <!-- 顶部右侧原来有个「发布」，位置正好被微信胶囊按钮盖住（点不到、看着像残缺），
        而底部已经有醒目的「立即发布」，所以直接去掉，不再占用导航栏右侧。 -->
-  <navbar title="发布宝贝" back="{{true}}"></navbar>
+  <navbar title="发布物品" back="{{true}}"></navbar>
 
   <!-- 图片 -->
   <view class="card">
-    <view class="card-title">宝贝图片 <text class="opt">第一张为封面，最多 9 张</text></view>
+    <view class="card-title">物品图片 <text class="opt">第一张为封面，最多 9 张</text></view>
     <view class="img-grid">
       <view class="img-cell" wx:for="{{images}}" wx:key="*this">
         <image class="img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImage"></image>
@@ -37,13 +37,13 @@
     </view>
     <view class="field field-col">
       <text class="field-label">描述</text>
-      <textarea class="field-textarea" value="{{desc}}" placeholder="品牌型号、使用时长、成色、交易方式…写清楚更好卖" placeholder-class="ph" maxlength="500" bindinput="onDesc"></textarea>
+      <textarea class="field-textarea" value="{{desc}}" placeholder="品牌型号、使用时长、成色、交付方式…写清楚更好卖" placeholder-class="ph" maxlength="500" bindinput="onDesc"></textarea>
     </view>
   </view>
 
   <!-- 交易类型 -->
   <view class="card">
-    <view class="card-title">交易方式</view>
+    <view class="card-title">交付方式</view>
     <view class="mode-grid">
       <view
         wx:for="{{modes}}"
@@ -59,9 +59,9 @@
 
   <!-- 拼团参数 -->
   <view class="card" wx:if="{{modes[modeIndex].key === 'group'}}">
-    <view class="card-title">拼团设置</view>
+    <view class="card-title">拼单设置</view>
     <view class="field">
-      <text class="field-label">成团人数</text>
+      <text class="field-label">满员人数</text>
       <input class="field-input" type="number" value="{{groupTarget}}" placeholder="如 3" placeholder-class="ph" bindinput="onGroupTarget" />
     </view>
     <view class="field">
@@ -119,13 +119,13 @@
   <view class="card">
     <picker mode="selector" range="{{zones}}" range-key="name" value="{{zoneIndex}}" bindchange="onZoneChange">
       <view class="field">
-        <text class="field-label">交易分区</text>
+        <text class="field-label">所属分区</text>
         <view class="field-value">{{zones[zoneIndex].name}} <text class="arrow">›</text></view>
       </view>
     </picker>
     <picker mode="selector" range="{{locations}}" value="{{locationIndex}}" bindchange="onLocationChange">
       <view class="field">
-        <text class="field-label">交易地点</text>
+        <text class="field-label">交付地点</text>
         <view class="field-value">{{isOtherLocation && locationOther ? locationOther : locations[locationIndex]}} <text class="arrow">›</text></view>
       </view>
     </picker>

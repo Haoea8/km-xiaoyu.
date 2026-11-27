@@ -22,7 +22,7 @@ Page({
     seller: null,
 
     /** 底部主按钮：文案与禁用态由「商品状态 + 是否已被他人拍下」共同决定 */
-    buyText: '立即购买',
+    buyText: '我要预约',
     buyDisabled: false,
 
     /** 拼团 */
@@ -61,9 +61,9 @@ Page({
       const myBought = !!(lock && lock.mine && lock.status !== 'pending');
       const buyText = l.status === 'sold' ? '已卖出'
         : l.status === 'off' ? '已下架'
-          : takenByOther ? (l.tradeMode === 'group' ? '已成团' : '已被拍下')
-            : myBought ? '已购买'
-              : (l.tradeMode === 'group' ? '立即拼团' : '立即购买');
+          : takenByOther ? (l.tradeMode === 'group' ? '已满员' : '已被预约')
+            : myBought ? '已预约'
+              : (l.tradeMode === 'group' ? '参与拼单' : '我要预约');
       this.setData({
         listing: l,
         images: (l.images || []).map((i) => api.abs(i)),
@@ -179,10 +179,10 @@ Page({
     if (!app.guard()) return;
     const l = this.data.listing;
     if (!l) return;
-    if (l.isMine) return wx.showToast({ title: '不能参加自己发布的拼团', icon: 'none' });
+    if (l.isMine) return wx.showToast({ title: '不能参与自己发布的拼单', icon: 'none' });
     try {
-      const res = await api.post('/api/groupbuy/join', { listingId: l.id, qty: 1 }, { loading: '匹配拼团中' });
-      wx.showToast({ title: res.tip || '已加入拼团', icon: 'none', duration: 1600 });
+      const res = await api.post('/api/groupbuy/join', { listingId: l.id, qty: 1 }, { loading: '匹配拼单中' });
+      wx.showToast({ title: res.tip || '已加入拼单', icon: 'none', duration: 1600 });
       setTimeout(() => {
         wx.navigateTo({ url: '/pages/order-confirm/order-confirm?listingId=' + l.id + '&qty=1&orderId=' + res.orderId + '&group=1' });
       }, 900);
@@ -259,7 +259,7 @@ Page({
     const l = this.data.listing || {};
     return {
       title: this.data.isGroup
-        ? '【拼团】' + l.title + ' 还差 ' + Math.max(0, this.data.targetCount - this.data.groups.reduce((s, g) => s + (g.paidCount || 0), 0)) + ' 人成团'
+        ? '【拼单】' + l.title + ' 还差 ' + Math.max(0, this.data.targetCount - this.data.groups.reduce((s, g) => s + (g.paidCount || 0), 0)) + ' 人满员'
         : (l.title || '科贸小鱼好物'),
       path: '/pages/detail/detail?id=' + l.id,
       imageUrl: this.data.images[0] || ''

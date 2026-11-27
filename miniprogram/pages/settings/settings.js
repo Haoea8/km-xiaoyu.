@@ -194,7 +194,7 @@ Page({
   about() {
     wx.showModal({
       title: '关于科贸小鱼',
-      content: '校园生活服务与二手交易综合平台\n\n传智杯第九届 AI 微信小程序开发挑战赛作品\n基于微信云开发（云函数 + 云数据库 + 云存储）\n\n版本 ' + this.data.version,
+      content: '校园信息整理与互助平台\n\n传智杯第九届 AI 微信小程序开发挑战赛作品\n基于微信云开发（云函数 + 云数据库 + 云存储）\n\n版本 ' + this.data.version,
       showCancel: false,
       confirmText: '知道了'
     });

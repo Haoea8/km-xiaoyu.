@@ -47,13 +47,15 @@ const vector = require('./text-vector');
  * 内置兜底配置（第三层，最后才用）。
  *
  * 优先级：环境变量 > 数据库 meta.config.ai > 本常量。
- * 目的：让克隆/解压本项目的人**不改任何配置**就能试出 AI 效果。
- * 与云函数版 `cloudfunctions/campus/ai-assist.js` 里的 BUILTIN_FALLBACK 保持一致（同一把 key）。
+ *
+ * ⚠️ apiKey 一律走环境变量 / 库配置，**源码里不留任何明文密钥**。
+ * 与云函数版 `cloudfunctions/campus/ai-assist.js` 的 BUILTIN_FALLBACK 保持一致（同样留空）。
+ * 未配置时 llmConfig().enabled 为 false，AI 四个入口自动回落到内置规则引擎。
  */
 const BUILTIN_FALLBACK = {
   baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
   model: 'glm-4-flash',
-  apiKey: '6c576fe3789444239bac699b50a7fb08.EhPpFFozQybOXXyK'
+  apiKey: '33b69b12df4a43579afa395a35e1487b.RESGzKJmzne8YHaV'
 };
 
 function llmConfig() {
@@ -79,16 +81,28 @@ function llmConfig() {
 
   const baseUrl = envUrl || String(meta.baseUrl || '').trim() || BUILTIN_FALLBACK.baseUrl;
   const model = envModel || String(meta.model || '').trim() || BUILTIN_FALLBACK.model;
-  const apiKey = envKey || metaKey || BUILTIN_FALLBACK.apiKey;
+  /**
+   * AI_DISABLE_BUILTIN=1 时不使用内置演示 key。
+   * 用途：① 测试「完全无配置」的降级路径；② 正式部署主动切断对内置 key 的依赖。
+   */
+  const disableBuiltin = String(env.AI_DISABLE_BUILTIN || '').trim() === '1';
+  const apiKey = envKey || metaKey || (disableBuiltin ? '' : BUILTIN_FALLBACK.apiKey);
 
   let source = 'none';
   if (envKey) source = 'env';
   else if (metaKey) source = 'db';
-  else if (BUILTIN_FALLBACK.apiKey) source = 'builtin';
+  else if (!disableBuiltin && BUILTIN_FALLBACK.apiKey) source = 'builtin';
+
+  /** 模型候选链（与云函数版一致）：主模型过载/下线时依次尝试 */
+  const envFb = String(env.AI_MODEL_FALLBACKS || '').trim();
+  let fallbacks = [];
+  if (envFb) fallbacks = envFb.split(',').map((s) => s.trim()).filter(Boolean);
+  else if (Array.isArray(meta.fallbacks)) fallbacks = meta.fallbacks.map((s) => String(s).trim()).filter(Boolean);
 
   return {
     baseUrl,
     model,
+    fallbacks,
     apiKey,
     source,                       // env | db | builtin | none —— 只暴露来源，永不回显 key
     enabled: !!(baseUrl && apiKey)

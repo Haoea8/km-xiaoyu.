@@ -1,3 +1,4 @@
+<page-meta page-style="{{noticeOpen ? 'overflow:hidden;' : ''}}"></page-meta>
 <view class="page-wrap">
   <!-- Hero -->
   <view class="hero" style="padding-top:{{statusBar + 16}}px;">
@@ -13,14 +14,14 @@
 
     <view class="hero-title">科贸小鱼</view>
     <!--
-      「我的拼团」原来钉在 hero-top 的右侧（statusBar 下方），正好被微信胶囊压住。
-      现在挪到副标题这一行的最右边：不占状态栏、不碰胶囊，和「买卖·代跑…」同基线。
+      「我的拼单」原来钉在 hero-top 的右侧（statusBar 下方），正好被微信胶囊压住。
+      现在挪到副标题这一行的最右边：不占状态栏、不碰胶囊，和「物品·代跑…」同基线。
     -->
     <view class="hero-sub-row">
-      <view class="hero-sub">买卖 · 代跑 · 拼团 · 租借 · 换物 · 交流</view>
+      <view class="hero-sub">物品 · 代跑 · 拼单 · 租借 · 换物 · 交流</view>
       <view class="hero-groups" bindtap="goMyGroups">
         <text class="hg-ico">👥</text>
-        <text>我的拼团</text>
+        <text>我的拼单</text>
       </view>
     </view>
 
@@ -28,7 +29,7 @@
       <view class="s-ico"></view>
       <input
         class="s-input"
-        placeholder="搜索二手好物、代跑、拼团…"
+        placeholder="搜索物品、代跑、拼单…"
         placeholder-class="s-ph"
         confirm-type="search"
         bindconfirm="onSearchConfirm" />
@@ -194,8 +195,14 @@
   <!-- 公告弹窗（点首页公告横幅弹出）。
        用自定义弹窗而不是 wx.showModal：正文可能较长，自带弹窗会截断，
        这里可以滚动查看完整内容。
-       根节点用 catchtap 关掉自己，content 用 catchtap 阻止冒泡（点正文不关）。 -->
-  <view wx:if="{{noticeOpen}}" class="np-mask" catchtap="closeNoticePopup">
+       catchtouchmove 必须加在遮罩上：只加 catchtap 只拦点击，
+       手指上下滑动会穿透到背后页面（实测：弹窗开着背景还会跟着滑）。 -->
+  <view
+    wx:if="{{noticeOpen}}"
+    class="np-mask"
+    catchtap="closeNoticePopup"
+    catchtouchmove="noop"
+  >
     <view class="np" catchtap="noop">
       <view class="np-head">
         <view class="np-tag">公告</view>
@@ -203,7 +210,10 @@
       </view>
       <view class="np-title">{{notice.title}}</view>
       <view class="np-time">{{notice.timeText || ''}}</view>
-      <scroll-view class="np-body" scroll-y>
+      <!-- 正文：高度由 JS 量出内容实际高度后下发（npBodyH）。
+           短公告按内容自适应、不留空白；超过上限才滚动。
+           微信 scroll-view 必须有确定 height，只给 max-height 不生效。 -->
+      <scroll-view class="np-body" scroll-y style="{{npBodyH ? 'height:' + npBodyH + 'px' : ''}}">
         <text class="np-content">{{notice.content}}</text>
       </scroll-view>
       <view class="np-foot">

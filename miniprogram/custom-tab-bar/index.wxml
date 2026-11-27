@@ -1,4 +1,4 @@
-<view class="tb">
+<view class="tb {{masked ? 'is-masked' : ''}}">
   <view
     wx:for="{{list}}" wx:key="key"
     class="tb-item {{item.key === 'publish' ? 'tb-publish' : ''}} {{selected === index ? 'tb-active' : ''}}"
@@ -9,6 +9,10 @@
       <view class="tb-plus">
         <view class="tb-plus-h"></view>
         <view class="tb-plus-v"></view>
+        <!-- 弹窗期间盖在发布按钮上的同色暗层。
+             按钮凸出容器外，压罩只在容器内生效，会把它切成上亮下暗两截；
+             这里让按钮整体浮到压罩之上，再整体压一层同浓度暗色。 -->
+        <view class="tb-plus-dim" wx:if="{{masked}}"></view>
       </view>
       <view class="tb-pub-text">发布</view>
     </block>
@@ -19,4 +23,26 @@
       <view class="tb-text">{{item.text}}</view>
     </block>
   </view>
+
+  <!-- 全屏弹窗打开时的压罩：与页面遮罩同色，视觉上连成一片。
+       页面遮罩压不到这一层（tabBar 在独立渲染层），只能在这里补一块。
+       catchtap + catchtouchmove 双拦：点击与上下滑动都传不到背后的 tab。 -->
+  <view
+    wx:if="{{masked}}"
+    class="tb-veil"
+    catchtap="onVeilTap"
+    catchtouchmove="onVeilTap"
+  ></view>
+  <!-- 压在凸出区域上的透明拦截层。
+       中间「发布」按钮 margin-top:-34rpx，圆顶伸到 .tb 容器外面，
+       上面那块既不在 .tb-veil 覆盖范围内，位置又比页面遮罩层更靠上，
+       点击会直接命中按钮（实测：黄圆上沿能点）。
+       这一层不设背景色 —— 那块区域已经被页面遮罩压暗了，
+       再叠同色会双倍暗；只负责吃掉触摸。 -->
+  <view
+    wx:if="{{masked}}"
+    class="tb-veil-touch"
+    catchtap="onVeilTap"
+    catchtouchmove="onVeilTap"
+  ></view>
 </view>

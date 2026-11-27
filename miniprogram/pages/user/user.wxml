@@ -36,7 +36,7 @@
       <view class="act-btn chat" bindtap="chat">聊一聊</view>
     </view>
     <view class="actions" wx:else>
-      <view class="act-btn chat wide" bindtap="goMyGroups">我的拼团</view>
+      <view class="act-btn chat wide" bindtap="goMyGroups">我的拼单</view>
     </view>
 
     <!-- 信用 -->
@@ -48,13 +48,13 @@
       <view class="cc-bar">
         <view class="cc-fill" style="width:{{user.credit || 80}}%"></view>
       </view>
-      <view class="cc-tip">交易完成后双方可互相评价</view>
+      <view class="cc-tip">交付完成后双方可互相评价</view>
     </view>
 
     <!-- TA 的宝贝 -->
     <view class="sec">
       <view class="sec-head">
-        <text class="sec-title">宝贝（{{listings.length}}）</text>
+        <text class="sec-title">物品（{{listings.length}}）</text>
         <!-- 只有本人能在「在售 / 全部」之间切换：别人的主页不该出现他下架的宝贝 -->
         <view class="tabs" wx:if="{{isMe}}">
           <view class="tab {{tab === 'selling' ? 'on' : ''}}" data-k="selling" bindtap="onTab">在售</view>
@@ -72,7 +72,7 @@
           </view>
         </view>
       </view>
-      <empty wx:if="{{!listings.length}}" text="{{tab === 'all' ? '这里还没有宝贝' : 'TA 还没有在售的宝贝'}}" sub=""></empty>
+      <empty wx:if="{{!listings.length}}" text="{{tab === 'all' ? '这里还没有物品' : 'TA 还没有在售的物品'}}" sub=""></empty>
     </view>
 
     <view class="uid" bindtap="copyUid">UID {{user.id}} · 点击复制</view>

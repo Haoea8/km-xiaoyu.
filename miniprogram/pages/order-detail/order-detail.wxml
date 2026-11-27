@@ -5,11 +5,11 @@
     <!-- 状态头 -->
     <view class="hero">
       <view class="hero-status">{{statusText}}</view>
-      <view class="hero-sub" wx:if="{{order.status==='pending'}}">请尽快完成支付，超时订单将自动关闭</view>
-      <view class="hero-sub" wx:elif="{{order.status==='paid'}}">货款已托管在平台，等待卖家交付</view>
-      <view class="hero-sub" wx:elif="{{order.status==='shipped'}}">卖家已交付，确认无误后请点击确认收货</view>
-      <view class="hero-sub" wx:elif="{{order.status==='done'}}">交易已完成，货款已打给卖家</view>
-      <view class="hero-sub" wx:elif="{{order.status==='refunding'}}">退款申请处理中，货款仍在平台托管</view>
+      <view class="hero-sub" wx:if="{{order.status==='pending'}}">请尽快确认，超时记录将自动关闭</view>
+      <view class="hero-sub" wx:elif="{{order.status==='paid'}}">已记录，等待卖家当面交付</view>
+      <view class="hero-sub" wx:elif="{{order.status==='shipped'}}">卖家已交付，确认无误后请点击确认完成</view>
+      <view class="hero-sub" wx:elif="{{order.status==='done'}}">本次记录已完成</view>
+      <view class="hero-sub" wx:elif="{{order.status==='refunding'}}">处理中，记录暂由双方保留</view>
       <view class="hero-sub" wx:else>订单已关闭</view>
 
       <view class="steps" wx:if="{{stepIndex >= 0}}">
@@ -26,7 +26,7 @@
       <view class="esc-head">
         <view class="esc-title-row">
           <view class="esc-shield">🛡</view>
-          <text class="esc-title">平台担保交易</text>
+          <text class="esc-title">记录保障说明</text>
         </view>
         <view class="esc-status {{escrowStatus}}">{{escrowText}}</view>
       </view>
@@ -45,12 +45,12 @@
       </view>
 
       <view class="esc-amount">
-        <text class="ea-label">托管金额</text>
+        <text class="ea-label">记录金额</text>
         <text class="ea-val">¥{{payText}}</text>
       </view>
 
       <view class="esc-more" bindtap="toggleGuarantee">
-        {{showGuarantee ? '收起担保说明' : '担保规则说明'}} {{showGuarantee ? '︿' : '﹀'}}
+        {{showGuarantee ? '收起说明' : '说明'}} {{showGuarantee ? '︿' : '﹀'}}
       </view>
       <view class="esc-points" wx:if="{{showGuarantee}}">
         <view class="ep-item" wx:for="{{guarantee}}" wx:key="*this">{{item}}</view>
@@ -76,7 +76,7 @@
         <view class="g-meta">
           <text class="mini-tag">{{modeText}}</text>
           <text class="mini-tag">{{zoneText}}</text>
-          <text wx:if="{{order.isGroupBuy}}" class="mini-tag group">拼团</text>
+          <text wx:if="{{order.isGroupBuy}}" class="mini-tag group">拼单</text>
         </view>
         <view class="g-bottom">
           <text class="g-price">¥{{unitPriceText}}</text>
@@ -87,16 +87,16 @@
 
     <!-- 金额明细 -->
     <view class="card">
-      <view class="row"><text class="row-l">商品金额</text><text class="row-r">¥{{amountText}}</text></view>
+      <view class="row"><text class="row-l">物品金额</text><text class="row-r">¥{{amountText}}</text></view>
       <view class="row"><text class="row-l">运费 / 服务费</text><text class="row-r free">¥0.00</text></view>
-      <view class="row total"><text class="row-l">实付金额</text><text class="row-r big"><text class="yuan">¥</text>{{payText}}</text></view>
-      <view class="pay-type" wx:if="{{order.payType}}">支付方式：{{order.payType === 'balance' ? '校园钱包余额' : '微信支付（演示）'}}</view>
+      <view class="row total"><text class="row-l">合计金额</text><text class="row-r big"><text class="yuan">¥</text>{{payText}}</text></view>
+      <view class="pay-type" wx:if="{{order.payType}}">记录方式：{{order.payType === 'balance' ? '校内余额' : '线上记录'}}</view>
     </view>
 
     <!-- 订单信息 -->
     <view class="card">
       <view class="row"><text class="row-l">订单编号</text><text class="row-r mono" bindtap="copyNo">{{order.orderNo}} <text class="copy">复制</text></text></view>
-      <view class="row"><text class="row-l">下单时间</text><text class="row-r">{{createdText}}</text></view>
+      <view class="row"><text class="row-l">记录时间</text><text class="row-r">{{createdText}}</text></view>
       <view class="row" wx:if="{{!order.isSelfOrder}}" bindtap="goPeer">
         <text class="row-l">{{isBuyer ? '卖家' : '买家'}}</text>
         <text class="row-r link">{{peer.nickname}} ›</text>
@@ -127,7 +127,7 @@
 
     <view class="tip-card" bindtap="onReport">
       <text class="tip-ico">!</text>
-      <text class="tip-text">交易中有问题？点击举报违规行为，或申请平台介入由客服处理</text>
+      <text class="tip-text">使用中有问题？点击举报违规行为，或申请平台介入由客服处理</text>
     </view>
 
     <view class="footer-pad"></view>

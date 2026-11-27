@@ -14,10 +14,10 @@ const ROLE_TABS = [
 const STATUS_TABS = [
   { key: 'all', label: '全部' },
   { key: 'ongoing', label: '进行中' },
-  { key: 'pending', label: '待付款' },
-  { key: 'paid', label: '待发货' },
-  { key: 'shipped', label: '待收货' },
-  { key: 'refunding', label: '退款' },
+  { key: 'pending', label: '待确认' },
+  { key: 'paid', label: '待交付' },
+  { key: 'shipped', label: '待完成' },
+  { key: 'refunding', label: '处理中' },
   { key: 'done', label: '已完成' }
 ];
 
@@ -28,24 +28,24 @@ function actionsOf(o, role) {
   const acts = [];
   if (o.status === 'pending') {
     acts.push({ act: 'cancel', label: '取消订单', ghost: true });
-    if (isBuyer) acts.push({ act: 'pay', label: '立即支付', main: true });
-    else acts.push({ act: 'remind', label: '催买家付款', main: true });
+    if (isBuyer) acts.push({ act: 'pay', label: '确认记录', main: true });
+    else acts.push({ act: 'remind', label: '提醒对方确认', main: true });
   } else if (o.status === 'paid') {
     if (isBuyer) {
       acts.push({ act: 'refund', label: '申请退款', ghost: true });
-      acts.push({ act: 'remind', label: '提醒发货', main: true });
+      acts.push({ act: 'remind', label: '提醒交付', main: true });
     } else {
       acts.push({ act: 'refund', label: '处理退款', ghost: true });
-      acts.push({ act: 'ship', label: '立即发货', main: true });
+      acts.push({ act: 'ship', label: '立即交付', main: true });
     }
   } else if (o.status === 'shipped') {
     if (isBuyer) {
       acts.push({ act: 'refund', label: '申请退款', ghost: true });
-      acts.push({ act: 'confirm', label: '确认收货', main: true });
+      acts.push({ act: 'confirm', label: '确认完成', main: true });
     } else {
       acts.push({ act: 'chat', label: '联系买家', ghost: true });
       // 卖家视角的「待收货」：催买家确认收货（钱才结算）
-      acts.push({ act: 'remind', label: '提醒收货', main: true });
+      acts.push({ act: 'remind', label: '提醒完成', main: true });
     }
   } else if (o.status === 'refunding') {
     if (isBuyer) acts.push({ act: 'chat', label: '联系卖家', ghost: true });
@@ -228,13 +228,13 @@ Page({
 
   ship(o) {
     wx.showModal({
-      title: '确认发货', content: '确认已完成交付？确认后买家即可收货。',
-      editable: true, placeholderText: '发货说明（选填，如：放在 3 栋快递柜）',
+      title: '确认交付', content: '确认已完成交付？确认后买家即可确认完成。',
+      editable: true, placeholderText: '交付说明（选填，如：放在 3 栋快递柜）',
       success: async (r) => {
         if (!r.confirm) return;
         try {
           await api.post('/api/orders/' + o.id + '/ship', { note: r.content || '' }, { loading: true });
-          wx.showToast({ title: '已发货', icon: 'none' });
+          wx.showToast({ title: '已交付', icon: 'none' });
           this.fetch();
         } catch (e) { /* 已提示 */ }
       }
@@ -243,12 +243,12 @@ Page({
 
   confirm(o) {
     wx.showModal({
-      title: '确认收货', content: '确认已收到商品？确认后货款将打给卖家。',
+      title: '确认完成', content: '确认已收到物品？确认后该记录标记为已完成。',
       success: async (r) => {
         if (!r.confirm) return;
         try {
           await api.post('/api/orders/' + o.id + '/confirm', {}, { loading: true });
-          wx.showToast({ title: '交易完成', icon: 'success' });
+          wx.showToast({ title: '已确认完成', icon: 'success' });
           this.fetch();
         } catch (e) { /* 已提示 */ }
       }
@@ -272,7 +272,7 @@ Page({
   decide(o, approve) {
     wx.showModal({
       title: approve ? '同意退款' : '拒绝退款',
-      content: approve ? '同意后将把货款退还给买家。' : '拒绝后订单将回到「待发货」状态。',
+      content: approve ? '同意后将把货款退还给买家。' : '拒绝后记录将回到「待交付」状态。',
       editable: !approve, placeholderText: '拒绝理由（选填）',
       success: async (r) => {
         if (!r.confirm) return;
@@ -292,9 +292,9 @@ Page({
   remind(o) {
     const isBuyer = (o && o.isBuyer !== undefined) ? !!o.isBuyer : this.data.role === 'buyer';
     let text;
-    if (isBuyer) text = '你好，我这边已经付款了（订单 ' + (o.orderNo || o.id) + '），麻烦尽快发货，谢谢～';
-    else if (o.status === 'shipped') text = '你好，宝贝已经交付了（订单 ' + (o.orderNo || o.id) + '），麻烦确认收货，货款才会到账，谢谢～';
-    else text = '你好，订单 ' + (o.orderNo || o.id) + ' 还在等待付款，方便的时候付一下，谢谢～';
+    if (isBuyer) text = '你好，我这边已经付款了（订单 ' + (o.orderNo || o.id) + '），麻烦尽快交付，谢谢～';
+    else if (o.status === 'shipped') text = '你好，宝贝已经交付了（订单 ' + (o.orderNo || o.id) + '），麻烦确认完成，谢谢～';
+    else text = '你好，订单 ' + (o.orderNo || o.id) + ' 还在等待确认，方便的时候确认一下，谢谢～';
     app.openChat({ peerId: peerIdOf(o, this.data.role), text });
   },
 

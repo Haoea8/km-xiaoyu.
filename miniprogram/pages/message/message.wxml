@@ -29,7 +29,7 @@
           小校助手 · AI 客服
           <text class="ai-badge">7×24 在线</text>
         </view>
-        <view class="ai-desc">找货 · 下单 · 退款 · 拼团，有问题直接问</view>
+        <view class="ai-desc">查找物品 · 记录 · 拼单，有问题直接问</view>
       </view>
       <view wx:if="{{aiConv.unread}}" class="badge">{{aiConv.unread > 99 ? '99+' : aiConv.unread}}</view>
       <view wx:else class="ai-go">问一问 ›</view>

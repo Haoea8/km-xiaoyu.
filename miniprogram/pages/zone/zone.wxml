@@ -9,7 +9,7 @@
         class="s-input"
         value="{{keyword}}"
         focus="{{focus}}"
-        placeholder="搜索校园好物、代跑、拼团…"
+        placeholder="搜索物品、代跑、拼单…"
         placeholder-class="s-ph"
         confirm-type="search"
         bindinput="onSearchInput"
@@ -133,7 +133,7 @@
   <view wx:if="{{loadingMore}}" class="more-tip">正在加载…</view>
   <view wx:elif="{{!hasMore && list.length}}" class="more-tip">— 已经到底啦 —</view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="没有找到相关宝贝" sub="换个关键词，或者去发布一条"></empty>
+  <empty wx:if="{{!loading && !list.length}}" text="没有找到相关物品" sub="换个关键词，或者去发布一条"></empty>
 
   <view wx:if="{{loading}}" class="skeleton-wrap">
     <view class="skeleton sk-row" wx:for="{{[1,2,3,4]}}" wx:key="*this"></view>

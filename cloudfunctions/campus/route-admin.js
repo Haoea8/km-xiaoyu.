@@ -592,7 +592,8 @@ module.exports = function register(route) {
           model: aiCfg.model || '',
           hasKey: !!aiCfg.apiKey,
           keySource: aiCfg.source,                    // env | db | none
-          envLocked: aiCfg.source === 'env'           // 环境变量优先时，后台改不动 key
+          envLocked: aiCfg.source === 'env',          // 环境变量优先时，后台改不动 key
+          agentEnabled: !(cfg.ai && cfg.ai.agentEnabled === false)   // 工具调用开关，默认开，可手动关
         }
       }
     };
@@ -611,7 +612,11 @@ module.exports = function register(route) {
         model: util.clampText(b.ai.model, 60),
         apiKey: envKey
           ? ((meta.config.ai && meta.config.ai.apiKey) || '')
-          : (b.ai.apiKey ? util.clampText(b.ai.apiKey, 200) : ((meta.config.ai && meta.config.ai.apiKey) || ''))
+          : (b.ai.apiKey ? util.clampText(b.ai.apiKey, 200) : ((meta.config.ai && meta.config.ai.apiKey) || '')),
+        // 不传就是「保持原值」，避免老版本页面一保存就把开关冲掉
+        agentEnabled: b.ai.agentEnabled === undefined
+          ? !(meta.config.ai && meta.config.ai.agentEnabled === false)
+          : !!b.ai.agentEnabled
       };
     }
     db.saveSoon();

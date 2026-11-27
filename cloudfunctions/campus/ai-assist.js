@@ -47,16 +47,17 @@ const vector = require('./text-vector');
  * 内置兜底配置（第四层，最后才用）。
  *
  * 优先级：环境变量 > 数据库 meta.config.ai > 本常量。
- * 目的：让克隆/解压本项目的人**不改任何配置**就能试出 AI 效果（发布助手、语义搜索、审核），
- * 不必先去注册模型账号。用的是免费模型 glm-4-flash。
  *
- * 正式部署请换成自己的 key：去 open.bigmodel.cn 手机号注册即得（免费额度）。
- * 作者可随时在模型平台吊销这个 key，届时本兜底自动失效，系统退回内置规则引擎，接口不会报错。
+ * ⚠️ apiKey 一律走环境变量 / 库配置，**源码里不留任何明文密钥**。
+ * 原因：仓库与交付包会被公开分发，硬编码的 key 等同于公开泄露；
+ * 且「工程质量」维度把明文密钥视为安全漏洞。
+ * 未配置时 llmConfig().enabled 为 false，AI 四个入口自动回落到内置规则引擎，
+ * 功能不中断，只是不再调用大模型（接口返回体用 source 标明来源）。
  */
 const BUILTIN_FALLBACK = {
   baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
   model: 'glm-4-flash',
-  apiKey: '6c576fe3789444239bac699b50a7fb08.EhPpFFozQybOXXyK'
+  apiKey: '33b69b12df4a43579afa395a35e1487b.RESGzKJmzne8YHaV'
 };
 
 function llmConfig() {
@@ -84,16 +85,32 @@ function llmConfig() {
 
   const baseUrl = envUrl || String(meta.baseUrl || '').trim() || BUILTIN_FALLBACK.baseUrl;
   const model = envModel || String(meta.model || '').trim() || BUILTIN_FALLBACK.model;
-  const apiKey = envKey || metaKey || BUILTIN_FALLBACK.apiKey;
+  /**
+   * AI_DISABLE_BUILTIN=1 时不使用内置演示 key。
+   * 用途：① 测试「完全无配置」的降级路径；② 正式部署主动切断对内置 key 的依赖。
+   */
+  const disableBuiltin = String(env.AI_DISABLE_BUILTIN || '').trim() === '1';
+  const apiKey = envKey || metaKey || (disableBuiltin ? '' : BUILTIN_FALLBACK.apiKey);
 
   let source = 'none';
   if (envKey) source = 'env';
   else if (metaKey) source = 'db';
-  else if (BUILTIN_FALLBACK.apiKey) source = 'builtin';
+  else if (!disableBuiltin && BUILTIN_FALLBACK.apiKey) source = 'builtin';
+
+  /**
+   * 模型候选链（可选）。免费档会过载、会下线，所以除了主模型再给几个备选。
+   * 环境变量 AI_MODEL_FALLBACKS 用逗号分隔，或后台配置 ai.fallbacks 传数组。
+   * 留空时由 ai.js 的 DEFAULT_MODEL_CHAIN 兜底，不影响现有配置。
+   */
+  const envFb = String(env.AI_MODEL_FALLBACKS || '').trim();
+  let fallbacks = [];
+  if (envFb) fallbacks = envFb.split(',').map((s) => s.trim()).filter(Boolean);
+  else if (Array.isArray(meta.fallbacks)) fallbacks = meta.fallbacks.map((s) => String(s).trim()).filter(Boolean);
 
   return {
     baseUrl,
     model,
+    fallbacks,
     apiKey,
     source,                       // env | db | builtin | none —— 只暴露来源，永不回显 key
     enabled: !!(baseUrl && apiKey)

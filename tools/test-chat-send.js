@@ -566,6 +566,39 @@ const sleep = () => tick();
     appMock.globalData.user = savedUser;
   }
 
+  /**
+   * 21. 上滑翻历史时不能被拽回底部（2026-11-27 真机反馈）
+   *
+   * 根因：applyMessages 旧条件 `r.added || extra === undefined || extra.forceScroll`，
+   * 而 3 秒轮询恰好不传 extra，于是每轮都把 scroll-into-view 指到最后一条。
+   * 现在只有「真的追加了新消息」或「显式 forceScroll」才滚，加载更早消息（prepend）一律不滚。
+   */
+  console.log('=== 21. 滚动策略：翻历史时不许弹回底部 ===');
+  {
+    // 轮询没拉到新东西（返回空）→ 不该设置 scrollInto
+    const p = makePage({ convId: 5 });
+    p.setData({ messages: [{ id: 1 }, { id: 2 }], scrollInto: '' });
+    p.applyMessages([]);
+    if (p.data.scrollInto === '') ok('轮询空结果不滚动（用户上滑后不会被每 3 秒弹回底部）');
+    else no('轮询空结果把 scrollInto 改成了 ' + p.data.scrollInto);
+
+    // 加载更早的消息（prepend）→ 即使有新增也不滚
+    const q = makePage({ convId: 5 });
+    q.setData({ messages: [{ id: 10 }, { id: 11 }], scrollInto: '' });
+    q.applyMessages([{ id: 1, convId: 5, senderId: 3, createdAt: 1000, type: 'text', content: '更早' }], { prepend: true });
+    if (q.data.scrollInto === '') ok('加载更早消息（prepend）不滚动');
+    else no('prepend 仍把 scrollInto 改成了 ' + q.data.scrollInto);
+    if (q.data.messages.length === 3) ok('更早的消息确实合进了列表（只是不滚）');
+    else no('prepend 没有合并进列表，条数 ' + q.data.messages.length);
+
+    // 显式要求（发消息）→ 必须滚
+    const s = makePage({ convId: 5 });
+    s.setData({ messages: [{ id: 10 }], scrollInto: '' });
+    s.applyMessages([{ id: 11, convId: 5, senderId: 3, createdAt: 2000, type: 'text', content: '新消息' }], { forceScroll: true });
+    if (s.data.scrollInto === 'msg-11') ok('发消息/新消息时正常滚到底（msg-11）');
+    else no('该滚的时候没滚，scrollInto=' + s.data.scrollInto);
+  }
+
   global.setTimeout = realSetTimeout;
   console.log('\n' + (bad ? '❌ ' + bad + ' 项失败' : '✅ 发送链路正确：自己发的立刻可见、判得准，迟到响应不覆盖，AI 回复会主动等到并标记已读'));
   process.exit(bad ? 1 : 0);

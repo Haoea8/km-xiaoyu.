@@ -8,19 +8,19 @@ const ZONES = [
   { code: 'game', name: '游戏账号', icon: 'gamepad', color: '#7C4DFF' },
   { code: 'rental', name: '物品租借', icon: 'clock', color: '#26A69A' },
   { code: 'barter', name: '以物换物', icon: 'swap', color: '#EC407A' },
-  { code: 'group', name: '校园拼团', icon: 'groupbuy', color: '#FFA726' },
+  { code: 'group', name: '拼单', icon: 'groupbuy', color: '#FFA726' },
   { code: 'graduation', name: '毕业季', icon: 'cap', color: '#5C6BC0' },
   { code: 'lost', name: '失物招领', icon: 'key', color: '#78909C' }
 ];
 
 const ORDER_STATUS = {
-  pending: '待付款',
-  paid: '待发货',
-  shipped: '待收货',
+  pending: '待确认',
+  paid: '待交付',
+  shipped: '待完成',
   done: '已完成',
   canceled: '已取消',
-  refunding: '退款中',
-  refunded: '已退款'
+  refunding: '处理中',
+  refunded: '已结束'
 };
 
 const REPORT_REASONS = [

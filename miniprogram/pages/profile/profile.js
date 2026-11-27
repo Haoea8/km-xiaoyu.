@@ -105,6 +105,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '科贸小鱼 · 校园生活服务与二手交易平台', path: '/pages/index/index' };
+    return { title: '科贸小鱼 · 校园信息整理与互助平台', path: '/pages/index/index' };
   }
 });

@@ -10,7 +10,7 @@ const MODES = [
   { key: 'sell', label: '出售', desc: '一手交钱一手交货' },
   { key: 'rent', label: '出租', desc: '按天/按次收租金' },
   { key: 'barter', label: '置换', desc: '以物换物不用钱' },
-  { key: 'group', label: '拼团', desc: '凑人数拿低价' },
+  { key: 'group', label: '拼单', desc: '凑人数更省' },
   { key: 'service', label: '服务', desc: '代跑代拿技能' },
   { key: 'free', label: '免费送', desc: '白送给同学' }
 ];
@@ -366,7 +366,7 @@ Page({
     if (mode !== 'free' && !(priceYuan > 0)) return wx.showToast({ title: '请填写有效价格', icon: 'none' });
 
     if (mode === 'group' && !this.data.groupTarget) {
-      return wx.showToast({ title: '拼团请填写成团人数', icon: 'none' });
+      return wx.showToast({ title: '拼单请填写人数', icon: 'none' });
     }
 
     // 选了「其他」必须填具体地点，否则等于没写（后端会兜底成「校内」，跟用户意图不符）

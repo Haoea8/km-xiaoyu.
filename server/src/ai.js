@@ -29,14 +29,14 @@ function searchListings(kw) {
   return hits.sort((a, b) => a.price - b.price);
 }
 
-const QUICK = ['怎么发布闲置', '支付方式有哪些', '怎么拼团', '帮我找自行车', '联系人工客服'];
+const QUICK = ['怎么发布闲置', '支付方式有哪些', '怎么拼单', '帮我找自行车', '联系人工客服'];
 
 function orderAnswer(user) {
   if (!user) return { text: '登录后我就能帮你查订单啦～' };
   const orders = db.find('orders', (o) => o.buyerId === user.id || o.sellerId === user.id)
     .sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
   if (!orders.length) {
-    return { text: '你还没有订单哦。看到心仪的商品，点进详情页「立即购买」就可以下单了～', quickReplies: QUICK };
+    return { text: '你还没有订单哦。看到心仪的物品，点进详情页「我要预约」就可以建记录了～', quickReplies: QUICK };
   }
   const STATUS = require('./const').ORDER_STATUS;
   const lines = orders.map((o, i) => {
@@ -68,7 +68,7 @@ function rulesReply(user, text) {
         return {
           text: '帮你找到 ' + hits.length + ' 件和「' + kw + '」相关的在售商品，按价格从低到高排好了，点卡片可以直接看详情：',
           cards: hits.slice(0, 4).map(listingCard),
-          quickReplies: ['怎么发布闲置', '支持校内面交吗', '怎么拼团']
+          quickReplies: ['怎么发布闲置', '支持校内面交吗', '怎么拼单']
         };
       }
       return {
@@ -81,14 +81,14 @@ function rulesReply(user, text) {
   // 支付
   if (/(支付|付款|付钱|余额|微信支付)/.test(t) && !/退款/.test(t)) {
     return {
-      text: '下单后支持两种支付方式：\n1. 余额支付——充值后直接扣款，秒完成；\n2. 微信支付——本演示环境为模拟支付，正式上线可无缝切换真实微信支付。\n\n买家付款后钱款由平台托管，确认收货后才会结算给卖家，交易全程有保障。',
+      text: '预约后支持两种支付方式：\n1. 余额支付——充值后直接扣款，秒完成；\n2. 微信支付——本演示环境为模拟支付，正式上线可无缝切换真实微信支付。\n\n买家付款后钱款由平台托管，确认完成后才会结算给卖家，交易全程有保障。',
       quickReplies: ['怎么充值', '退款怎么处理', '怎么发布闲置']
     };
   }
 
   // 充值
   if (/充值/.test(t)) {
-    return { text: '打开「我的 → 我的钱包」，点「充值」即可。演示环境充值即时到账，余额可用于全平台下单支付。', quickReplies: ['支付方式有哪些', '退款怎么处理'] };
+    return { text: '打开「我的 → 我的钱包」，点「充值」即可。演示环境充值即时到账，余额可用于全平台使用。', quickReplies: ['支付方式有哪些', '退款怎么处理'] };
   }
 
   // 退款
@@ -102,25 +102,25 @@ function rulesReply(user, text) {
   // 发布
   if (/(发布|上架|出售|怎么卖|卖东西|挂)/.test(t)) {
     return {
-      text: '发布很简单，四步搞定：\n1. 点底部中间的「+」按钮；\n2. 选择交易分区（二手闲置 / 拼团 / 租借 / 代拿代跑…）；\n3. 上传图片、填标题和价格、选好交易地点；\n4. 点发布，立刻出现在首页！\n\n小贴士：图片清晰 + 标题带关键词，更容易被搜到～',
+      text: '发布很简单，四步搞定：\n1. 点底部中间的「+」按钮；\n2. 选择业务分区（二手闲置 / 拼单 / 租借 / 代拿代跑…）；\n3. 上传图片、填标题和价格、选好交易地点；\n4. 点发布，立刻出现在首页！\n\n小贴士：图片清晰 + 标题带关键词，更容易被搜到～',
       quickReplies: ['发布要收费吗', '支持哪些交易方式', '如何提高曝光']
     };
   }
   if (/发布要收费|要收费吗|手续费/.test(t)) {
-    return { text: '发布闲置、拼团、租借等全部免费。只有交易成交后，平台收取极低的服务费用于保障交易安全（演示环境免收）。', quickReplies: ['支付方式有哪些'] };
+    return { text: '发布闲置、拼单、租借等全部免费。只有交易成交后，平台收取极低的服务费用于保障交易安全（演示环境免收）。', quickReplies: ['支付方式有哪些'] };
   }
 
-  // 拼团
-  if (/拼团/.test(t)) {
+  // 拼单（用户可能说「拼团」或「拼单」，两种说法都要能命中）
+  if (/拼[团单]/.test(t)) {
     return {
-      text: '校园拼团玩法：\n· 在「拼团」分区挑选商品，点「立即参团」并付款；\n· 达到成团人数后统一发货/配送；\n· 到截止时间未成团，系统自动全额退款，不用担心。\n\n你也可以申请当团长，把价格打下来！',
+      text: '校园拼单玩法：\n· 在「拼单」分区挑选物品，点「参与拼单」；\n· 人数满员后统一交付；\n· 到截止时间未满员，不会产生任何费用，不用担心。\n\n你也可以发起拼单，人越多越划算！',
       quickReplies: ['怎么发布闲置', '退款怎么处理']
     };
   }
 
   // 租借
-  if (/(租|出租|租借)/.test(t) && !/拼团/.test(t)) {
-    return { text: '物品租借专区支持按天计费：学士服、相机、乐器、球拍、自行车都能租。下单时支付租金，归还后押金原路退回。', quickReplies: ['押金怎么退', '怎么发布闲置'] };
+  if (/(租|出租|租借)/.test(t) && !/拼[团单]/.test(t)) {
+    return { text: '物品租借专区支持按天计费：学士服、相机、乐器、球拍、自行车都能租。预约时确认租金，归还后押金原路退回。', quickReplies: ['押金怎么退', '怎么发布闲置'] };
   }
 
   // 以物换物
@@ -130,12 +130,12 @@ function rulesReply(user, text) {
 
   // 代拿代跑
   if (/(代拿|代跑|跑腿|代取)/.test(t)) {
-    return { text: '代拿代跑：快递、外卖、食堂带饭、大件搬运都可以下单，发布需求或直接拍下同学的服务即可，费用当场结算，建议校内当面交易。', quickReplies: QUICK };
+    return { text: '代拿代跑：快递、外卖、食堂带饭、大件搬运都可以预约，发布需求或直接预约同学的服务即可，费用当场结算，建议校内当面交易。', quickReplies: QUICK };
   }
 
   // 游戏账号
   if (/(游戏账号|账号交易)/.test(t)) {
-    return { text: '游戏账号交易请在商品页确认「平台担保交易」标识，走担保流程：付款 → 卖家协助改绑 → 你确认收货 → 钱款结算。切勿私下转账！', quickReplies: ['被骗了怎么办', '支付方式有哪些'] };
+    return { text: '游戏账号请优先选择标有「担保交易」的商品，按商品页提示的流程操作。切勿私下转账或脱离平台沟通，遇到可疑情况请立即举报。', quickReplies: ['被骗了怎么办', '支付方式有哪些'] };
   }
 
   // 举报 / 被骗
@@ -148,7 +148,7 @@ function rulesReply(user, text) {
 
   // 面交
   if (/(面交|自提|哪里|地点)/.test(t) && !/哪个学校|什么学校/.test(t)) {
-    return { text: '平台建议校内公共区域面交（图书馆、食堂门口、宿舍楼下等）。下单时可选择「校内面交 / 宿舍自提 / 校内配送」，约定好时间地点即可。', quickReplies: QUICK };
+    return { text: '平台建议校内公共区域面交（图书馆、食堂门口、宿舍楼下等）。预约时可选择「校内面交 / 宿舍自提 / 校内配送」，约定好时间地点即可。', quickReplies: QUICK };
   }
 
   // 人工客服
@@ -159,8 +159,8 @@ function rulesReply(user, text) {
   // 平台介绍
   if (/(有什么功能|有哪些玩法|有什么|平台介绍|是什么|干什么|介绍一下)/.test(t)) {
     return {
-      text: '科贸小鱼是咱校同学自己的生活服务平台，不止二手买卖，还有这些玩法：\n· 二手闲置：教材、数码、宿舍好物\n· 代拿代跑：快递外卖食堂带饭\n· 校园拼团：人多价低，不成团自动退款\n· 物品租借：学士服、相机按天租\n· 以物换物：书换书、物换物\n· 失物招领 / 校园圈子：发帖互动\n· 游戏账号：担保交易更放心\n\n想了解哪个直接问我～',
-      quickReplies: ['怎么发布闲置', '怎么拼团', '帮我找自行车']
+      text: '科贸小鱼是咱校同学自己的生活服务平台，不止二手买卖，还有这些玩法：\n· 二手闲置：教材、数码、宿舍好物\n· 代拿代跑：快递外卖食堂带饭\n· 校园拼单：人多更省，未满员不产生费用\n· 物品租借：学士服、相机按天租\n· 以物换物：书换书、物换物\n· 失物招领 / 校园圈子：发帖互动\n· 游戏账号：担保交易更放心\n\n想了解哪个直接问我～',
+      quickReplies: ['怎么发布闲置', '怎么拼单', '帮我找自行车']
     };
   }
 
@@ -171,44 +171,326 @@ function rulesReply(user, text) {
 
   // 问候
   if (/^(你好|您好|hi|hello|在吗|在不在|嗨|哈喽)/i.test(lc)) {
-    return { text: '你好呀～我是科贸小鱼的 AI 客服「小校助手」，发布、下单、支付、拼团的问题都可以问我，也可以直接说「帮我找 xx」试试智能找物！', quickReplies: QUICK };
+    return { text: '你好呀～我是科贸小鱼的 AI 客服「小校助手」，发布、预约、支付、拼单的问题都可以问我，也可以直接说「帮我找 xx」试试智能找物！', quickReplies: QUICK };
   }
-  if (/(谢谢|感谢|多谢|3q)/i.test(lc)) return { text: '不客气～祝你淘到心仪好物！有其他问题随时找我。', quickReplies: ['怎么发布闲置', '怎么拼团'] };
+  if (/(谢谢|感谢|多谢|3q)/i.test(lc)) return { text: '不客气～祝你淘到心仪好物！有其他问题随时找我。', quickReplies: ['怎么发布闲置', '怎么拼单'] };
 
   // 兜底
   return {
-    text: '这个问题我还在学习中～你可以试试问我：「怎么发布闲置」「支付方式有哪些」「怎么拼团」，或者直接说「帮我找自行车」让我帮你搜商品；输入「人工」可转接真人客服。',
+    text: '这个问题我还在学习中～你可以试试问我：「怎么发布闲置」「支付方式有哪些」「怎么拼单」，或者直接说「帮我找自行车」让我帮你搜商品；输入「人工」可转接真人客服。',
     quickReplies: QUICK
   };
 }
 
 /** 大模型通道（可选）：配置后优先生效，失败回落内置引擎 */
-async function llmReply(user, text) {
+/** 系统提示词（本地版为简版；云函数版是带实时数据的完整版） */
+function systemOf(user) {
+  return '你是大学生校园生活服务平台「科贸小鱼」的 AI 客服小校助手，语气亲切活泼，回答简洁实用。平台功能：二手闲置/代拿代跑/校园服务/拼单/物品租借/以物换物/失物招领/校园圈子/游戏账号注意事项。' +
+    '订单状态对照（调用工具时严格按这个传参）：pending=待确认，paid=待交付，shipped=待完成，done=已完成。' +
+    '涉及用户订单、商品详情、平台数据时必须调用工具查询，不要凭猜测回答。' +
+    '交易流程原样照这个说：发布 → 买家拍下 → 买家付款（货款托管）→ 卖家当面交付 → 买家确认完成 → 货款到账；说「交付」不说「发货」，说「确认完成」不说「确认收货」，说「拍下」不说「下单」。' +
+    '用户只说商品名、没说编号时，必须用 search_listings 按名称搜，禁止用 get_listing_detail 猜编号；工具返回「不存在」时先用 search_listings 复核一次，仍没有才如实说没找到。' +
+    '用户昵称：' + (user ? user.nickname : '同学') + '。';
+}
+
+/* ---------- 模型候选链与调用封装 ---------- */
+
+/**
+ * 默认模型候选链。免费档会过载（实测 glm-4.7-flash 返回 1305）也会下线
+ * （glm-4.5-flash 已公告路由到 4.7），所以不能把模型名绑死在一个值上。
+ * 主模型失败依次换下一个，全部失败才回落单轮/规则。
+ */
+const DEFAULT_MODEL_CHAIN = ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash'];
+
+function modelChain(cfg) {
+  const out = [];
+  const push = (m) => {
+    const v = String(m == null ? '' : m).trim();
+    if (v && out.indexOf(v) === -1) out.push(v);
+  };
+  push(cfg && cfg.model);
+  const extra = (cfg && cfg.fallbacks) || [];
+  (Array.isArray(extra) ? extra : []).forEach(push);
+  DEFAULT_MODEL_CHAIN.forEach(push);
+  return out;
+}
+
+function isGlmModel(m) { return /^glm/i.test(String(m || '')); }
+function sleepMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+/** 发一次 chat/completions，失败按「同模型重试一次 → 换下一个模型」降级 */
+async function chatCompletion(cfg, url, base, timeoutMs, opts) {
+  const o = opts || {};
+  const models = modelChain(cfg).slice(0, o.maxModels || 2);
+  const trace = [];
+  let lastErr = null;
+
+  for (let i = 0; i < models.length; i++) {
+    if (o.deadline && Date.now() > o.deadline - 800) break;
+    const model = models[i];
+    const payload = Object.assign({}, base, { model });
+    // 智谱 4.5/4.7 默认开思考模式，content 会是空的、只返回 reasoning_content
+    if (isGlmModel(model)) payload.thinking = { type: 'disabled' };
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (o.deadline && Date.now() > o.deadline - 500) break;
+      const t0 = Date.now();
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
+          body: JSON.stringify(payload),
+          signal: ac.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          const msg = 'HTTP ' + res.status + ' ' + String(txt).slice(0, 120);
+          trace.push({ model, ms: Date.now() - t0, ok: false, err: msg.slice(0, 50) });
+          lastErr = new Error(msg);
+          if (/HTTP 429|HTTP 503|1305/.test(msg) && attempt === 0) { await sleepMs(1200); continue; }
+          break;
+        }
+        const data = await res.json();
+        trace.push({ model, ms: Date.now() - t0, ok: true });
+        return { data, model, trace };
+      } catch (e) {
+        clearTimeout(timer);
+        const msg = (e && e.name === 'AbortError') ? '请求超时' : (e && e.message ? e.message : '网络错误');
+        trace.push({ model, ms: Date.now() - t0, ok: false, err: msg.slice(0, 50) });
+        lastErr = e;
+        if (/请求超时|ECONNRESET|fetch failed/.test(msg) && attempt === 0) { await sleepMs(1200); continue; }
+        break;
+      }
+    }
+  }
+  const err = new Error('模型均不可用：' + trace.map((t) => t.model + (t.ok ? '✓' : '✗')).join(' '));
+  err.trace = trace;
+  err.cause = lastErr;
+  throw err;
+}
+
+async function llmReply(user, text, opts) {
+  const o = opts || {};
   // 与环境变量优先的配置解析保持一致（见 ai-assist.llmConfig）
   const cfg = require('./ai-assist').llmConfig();
   if (!cfg.enabled) return null;
 
   try {
-    const system = '你是大学生校园生活服务平台「科贸小鱼」的 AI 客服小校助手，语气亲切活泼，回答简洁实用。平台功能：二手闲置/代拿代跑/校园拼团/物品租借/以物换物/失物招领/校园圈子/游戏账号担保交易。用户昵称：' +
-      (user ? user.nickname : '同学') + '。';
-    const res = await fetch(cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
-      body: JSON.stringify({
-        model: cfg.model || 'gpt-4o-mini',
-        messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
-        temperature: 0.7, max_tokens: 500
-      })
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
+    // 超时与模型数由调用方控制（见 generateReply 的总预算）
+    const { data } = await chatCompletion(cfg, cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
+      messages: [{ role: 'system', content: systemOf(user) }, { role: 'user', content: text }],
+      temperature: 0.7,
+      max_tokens: 500
+    }, o.timeoutMs || 6000, { maxModels: o.maxModels || 2, deadline: o.deadline });
+
     const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
     return content ? { text: String(content).trim(), quickReplies: QUICK } : null;
   } catch (e) { return null; }
 }
 
-function generateReply(user, text) {
+/** Agent 通道开关：后台「系统设置 → AI」勾选后才为 true */
+function agentEnabled() {
+  try {
+    const m = db.load();
+    const ai = (m && m.meta && m.meta.config && m.meta.config.ai) || {};
+    // 默认开启（与云函数版一致）：三层降级已保证最坏情况回落规则引擎
+    return ai.agentEnabled !== false;
+  } catch (e) { return false; }
+}
+
+/**
+ * Agent 的硬约束：主控是时间预算，轮数只作兜底上限。
+ * 2 轮可能 12 秒、4 轮可能 5 秒，用轮数当指标会误判。
+ */
+const AGENT_MAX_ROUNDS = 5;
+const AGENT_BUDGET_MS = 8000;
+const AGENT_TIMEOUT = 8000;
+const AGENT_TOOL_TIMEOUT = 2500;
+
+/**
+ * 意图明确的订单类提问 → 强制指定工具。
+ * tool_choice:'auto' 允许模型「选择不调」，实测同一句话重复问偶尔会跳过工具；
+ * 命中特征词时改成 tool_choice:{type:'function'}，成功率从「大概率」变「必然」。
+ */
+function guessToolIntent(text) {
+  const t = String(text || '');
+  if (/怎么(查|看|找)|在哪(查|看)/.test(t) && /订单/.test(t)) return null;
+
+  // 明确提到商品编号 → 直接查详情（批测里「编号 45 的东西是什么」是唯一未命中项：
+  // 模型把它当成泛泛找东西，去了 search_listings 甚至不调工具）。
+  // 只在「编号/商品/第 N 号」这种明确句式下触发，「200 以内的耳机」不会误判。
+  const num = t.match(/(?:编号|商品|货号)\s*(\d{1,6})/) || t.match(/第\s*(\d{1,6})\s*号/) || t.match(/(\d{1,6})\s*号(?:商品|物品|链接)/);
+  if (num && Number(num[1]) > 0) return { name: 'get_listing_detail', args: { listingId: Number(num[1]) } };
+
+  const orderish = /(我的订单|我买|我卖|我拍的|我出的|卖出去|几笔|到哪了|待交付|待确认|待完成|有人拍|拍我的|确认了|催一下)/;
+  if (!orderish.test(t)) return null;
+
+  let role = 'all';
+  if (/(我卖|我出的|卖出去|有人拍|拍我的)/.test(t)) role = 'seller';
+  else if (/(我买|我拍的|买的东西|我付的)/.test(t)) role = 'buyer';
+
+  let status = 'all';
+  if (/待交付/.test(t)) status = 'paid';
+  else if (/待确认/.test(t)) status = 'pending';
+  else if (/待完成/.test(t)) status = 'shipped';
+  else if (/(已完成|确认了|完成了)/.test(t)) status = 'done';
+
+  return { name: 'get_my_orders', args: { role, status } };
+}
+
+/**
+ * Agent 通道（本地镜像版）：模型自己决定调哪个工具。
+ * 与云函数版逻辑一致，只是传输用 fetch、提示词用简版。
+ */
+async function generateReplyAgent(user, text, opts) {
+  const cfg = require('./ai-assist').llmConfig();
+  if (!cfg.enabled) return null;
+
+  const tools = require('./ai-tools');
+  const messages = [
+    { role: 'system', content: systemOf(user) },
+    { role: 'user', content: String(text || '') }
+  ];
+  const url = cfg.baseUrl.replace(/\/$/, '') + '/chat/completions';
+
+  const started = Date.now();
+  // 调用方可以给更紧的 deadline（总预算控制），没给就用默认 8 秒
+  const deadline = (opts && opts.deadline) || (started + AGENT_BUDGET_MS);
+  const stat = { rounds: 0, modelMs: 0, toolMs: 0, model: '', tools: [], toolErrors: [] };
+
+  // 工具查到的商品 → 回复下方卡片（与云函数端一致，避免两边行为不一致）
+  const picked = [];
+  const onHits = (hits) => { if (Array.isArray(hits)) picked.push.apply(picked, hits); };
+
+  /**
+   * 意图明确时先执行一次工具，把真实结果直接喂给模型。
+   * 实测智谱的 tool_choice 只是建议，「编号 45 的东西是什么」会被无视，
+   * 预执行保证数据一定查到，通常也只要 1 次模型请求。
+   */
+  const intent = guessToolIntent(text);
+  if (intent) {
+    const pt = Date.now();
+    const result = await tools.runTool(intent.name, intent.args, user, onHits);
+    stat.toolMs += Date.now() - pt;
+    stat.tools.push(intent.name);
+    if (result && result.error) {
+      stat.toolErrors.push(intent.name + ': ' + String(result.error).slice(0, 60));
+    }
+    messages.push({
+      role: 'assistant',
+      content: '',
+      tool_calls: [{
+        id: 'call_pre',
+        type: 'function',
+        function: { name: intent.name, arguments: JSON.stringify(intent.args) }
+      }]
+    });
+    messages.push({ role: 'tool', tool_call_id: 'call_pre', content: JSON.stringify(result) });
+  }
+
+  let round = 0;
+  while (round < AGENT_MAX_ROUNDS) {
+    const left = deadline - Date.now();
+    if (left < 1800) break;
+
+    round++;
+    const last = (deadline - Date.now()) < 3500 || round === AGENT_MAX_ROUNDS;
+    const payload = { messages, temperature: 0.7, max_tokens: 500 };
+    if (!last) {
+      payload.tools = tools.TOOLS;
+      payload.tool_choice = 'auto';
+    }
+
+    let r;
+    const t0 = Date.now();
+    try {
+      r = await chatCompletion(cfg, url, payload, Math.min(AGENT_TIMEOUT, left), { maxModels: 2, deadline });
+    } catch (e) {
+      stat.total = Date.now() - started;
+      console.log('[ai-agent]', JSON.stringify({ ok: false, reason: 'model', ...stat }));
+      return null;
+    }
+    stat.modelMs += Date.now() - t0;
+    stat.model = r.model || stat.model;
+
+    const msg = r.data && r.data.choices && r.data.choices[0] && r.data.choices[0].message;
+    if (!msg) return null;
+
+    const calls = msg.tool_calls || [];
+    if (!calls.length) {
+      if (!msg.content) return null;
+      stat.rounds = round;
+      stat.total = Date.now() - started;
+      console.log('[ai-agent]', JSON.stringify({ ok: true, ...stat }));
+      const seen = {};
+      const cards = [];
+      picked.forEach((l) => {
+        if (!l || l.id == null || seen[l.id]) return;
+        if (l.status && l.status !== 'on') return;
+        if (!Array.isArray(l.images) || !l.images[0]) return;
+        seen[l.id] = 1;
+        cards.push(listingCard(l));
+      });
+      return {
+        text: String(msg.content).trim(), quickReplies: QUICK, via: 'agent',
+        cards: cards.slice(0, 4),
+        rounds: round, model: stat.model, tools: stat.tools, toolErrors: stat.toolErrors
+      };
+    }
+
+    messages.push({ role: 'assistant', content: msg.content || '', tool_calls: calls });
+    for (let i = 0; i < calls.length; i++) {
+      const c = calls[i];
+      let args = {};
+      try { args = JSON.parse((c.function && c.function.arguments) || '{}'); } catch (e) { args = {}; }
+      const name = (c.function && c.function.name) || '';
+
+      const tt = Date.now();
+      const result = await Promise.race([
+        tools.runTool(name, args, user, onHits),
+        new Promise((res) => setTimeout(() => res({ error: '查询超时，请用已有信息作答，不要重复调用' }), AGENT_TOOL_TIMEOUT))
+      ]);
+      stat.toolMs += Date.now() - tt;
+      stat.tools.push(name);
+      if (result && result.error) stat.toolErrors.push(name + ': ' + String(result.error).slice(0, 60));
+
+      messages.push({
+        role: 'tool',
+        tool_call_id: c.id || ('call_' + round + '_' + i),
+        content: JSON.stringify(result)
+      });
+    }
+  }
+
+  stat.rounds = round;
+  stat.total = Date.now() - started;
+  console.log('[ai-agent]', JSON.stringify({ ok: false, reason: 'exhausted', ...stat }));
+  return null;
+}
+
+/**
+ * 生成回复：Agent（模型自己查）→ 单轮 → 规则引擎。
+ * 任何一步失败都往下落，保证永远有回复。
+ */
+async function generateReply(user, text) {
+  // 一次问答总预算 15 秒：Agent 9 秒 + 单轮 6 秒（只试 1 个模型）。
+  // 超了就回落规则引擎——宁可答得朴素，也不要让用户等 30 秒。
+  const started = Date.now();
+  let r = null;
+  if (agentEnabled()) {
+    try { r = await generateReplyAgent(user, text, { deadline: started + 9000 }); } catch (e) { r = null; }
+  }
+  if (!r || !r.text) {
+    r = await llmReply(user, text, { deadline: started + 15000, timeoutMs: 5000, maxModels: 1 });
+  }
+  if (r && r.text) return r;
   return rulesReply(user, text);
 }
 
-module.exports = { generateReply, rulesReply, llmReply, searchListings, listingCard };
+module.exports = {
+  generateReply, generateReplyAgent, agentEnabled, rulesReply, llmReply,
+  chatCompletion, modelChain, guessToolIntent, searchListings, listingCard
+};

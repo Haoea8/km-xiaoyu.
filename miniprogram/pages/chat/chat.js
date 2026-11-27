@@ -165,6 +165,7 @@ Page({
     app.off('user', this.onUser);
     clearTimeout(this.typingTimer);
     clearTimeout(this.pollTimer);
+    clearTimeout(this.scrollClearTimer);
     this.stopPolling();
     ws.closeMessages();
   },
@@ -487,15 +488,37 @@ Page({
     const r = this.mergeMessages(incoming);
     const patch = Object.assign({}, extra || {}, { messages: r.list });
     delete patch.forceScroll;   // 仅作控制用途，不写进 data
-    // 有新增、或调用方要求时，才滚动到底部
-    if (r.added || extra === undefined || extra.forceScroll) patch.scrollInto = this.lastId(r.list);
-    this.setData(patch);
+    delete patch.prepend;
+    /**
+     * 滚动策略。原先写的是 `r.added || extra === undefined || extra.forceScroll`，
+     * 而轮询（pullNew）恰好不传 extra —— 于是每 3 秒拉回一批重复消息也照样
+     * 把 scroll-into-view 指到最后一条，用户往上翻聊天记录时会被反复拽回底部。
+     * 现在只有两种情况滚：真的追加了新消息、或调用方明确要求。
+     */
+    const needScroll = !(extra && extra.prepend) && (r.added > 0 || !!(extra && extra.forceScroll));
+    if (needScroll) patch.scrollInto = this.lastId(r.list);
+    this.setData(patch, needScroll ? () => this.releaseScrollInto() : undefined);
     // 收到对方（含 AI）的新消息就立刻上报已读。
     // 放在这里而不是各调用点，是为了覆盖**所有**消息入口：
     // 发送接口返回值、轮询、实时订阅、事件推送 —— 漏掉任何一条，
     // 退出聊天后消息中心都会留着未读红点。
     if (r.gotPeer) this.markRead();
     return r;
+  },
+
+  /**
+   * 滚完之后把 scroll-into-view 清空。
+   *
+   * 这个属性是「粘性」的：值一直留着，列表每次重渲染（轮询带回重复消息、
+   * 时间分隔符重算等）都可能按它再滚一次。清空后用户才能自由上滑看历史，
+   * 下一条新消息来时再重新赋值即可正常触发。
+   */
+  releaseScrollInto() {
+    if (this.scrollClearTimer) clearTimeout(this.scrollClearTimer);
+    this.scrollClearTimer = setTimeout(() => {
+      this.scrollClearTimer = null;
+      if (this.data.scrollInto) this.setData({ scrollInto: '' });
+    }, 400);
   },
 
   appendMsg(m) {
@@ -537,7 +560,8 @@ Page({
         (at ? '&beforeAt=' + at : ''), null, { silent: true });
       const older = res.list || [];
       // 同样走合并：合并会自动把更早的消息按 id 排到列表**前面**
-      this.applyMessages(older);
+      // prepend：这是往头上插历史，绝不能滚到底——否则手指刚上滑就被弹回去
+      this.applyMessages(older, { prepend: true });
       this.setData({ hasMore: older.length >= 50, loadingMore: false });
     } catch (e) {
       this.setData({ loadingMore: false });
@@ -641,7 +665,8 @@ Page({
       content, timeText: '刚刚', read: false, quickReplies: null
     };
     const withTemp = this.data.messages.concat([temp]);
-    this.setData({ messages: withTemp, scrollInto: 'msg-' + tempId });
+    // 滚完就释放 scroll-into-view，否则它会一直粘在最后一条上，用户上滑翻历史时被弹回
+    this.setData({ messages: withTemp, scrollInto: 'msg-' + tempId }, () => this.releaseScrollInto());
 
     if (this.data.isAI) this.setData({ typing: true });
 
@@ -722,7 +747,7 @@ Page({
     this.setData({
       messages: this.data.messages.concat([temp]),
       scrollInto: 'msg-' + tempId
-    });
+    }, () => this.releaseScrollInto());
     if (this.data.isAI) this.setData({ typing: true });
 
     try {
@@ -765,7 +790,7 @@ Page({
         this.setData({
           messages: this.data.messages.concat([temp]),
           scrollInto: 'msg-' + tempId
-        });
+        }, () => this.releaseScrollInto());
         if (this.data.isAI) this.setData({ typing: true });
 
         try {

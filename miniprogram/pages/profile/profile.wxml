@@ -51,10 +51,10 @@
     <!-- 钱包 -->
     <view class="wallet-card" bindtap="goWallet">
       <view class="wc-left">
-        <view class="wc-label">校园钱包余额</view>
+        <view class="wc-label">校内余额记录</view>
         <view class="wc-amount"><text class="wc-yuan">¥</text>{{balanceText}}</view>
       </view>
-      <view class="wc-btn">充值 / 明细 ›</view>
+      <view class="wc-btn">明细 ›</view>
     </view>
 
     <!-- 我的订单 -->
@@ -65,28 +65,28 @@
       </view>
       <view class="order-grid">
         <view class="og-item" data-role="buyer" data-status="pending" bindtap="goOrders">
-          <view class="og-ico">💰</view>
-          <view class="og-label">待付款</view>
+          <view class="og-ico">📝</view>
+          <view class="og-label">待确认</view>
           <view wx:if="{{orders.pending}}" class="og-badge">{{orders.pending}}</view>
         </view>
         <view class="og-item" data-role="buyer" data-status="paid" bindtap="goOrders">
           <view class="og-ico">📦</view>
-          <view class="og-label">待发货</view>
+          <view class="og-label">待交付</view>
           <view wx:if="{{orders.paid}}" class="og-badge">{{orders.paid}}</view>
         </view>
         <view class="og-item" data-role="buyer" data-status="shipped" bindtap="goOrders">
-          <view class="og-ico">🚚</view>
-          <view class="og-label">待收货</view>
+          <view class="og-ico">🤝</view>
+          <view class="og-label">待完成</view>
           <view wx:if="{{orders.shipped}}" class="og-badge">{{orders.shipped}}</view>
         </view>
         <view class="og-item" data-role="buyer" data-status="refunding" bindtap="goOrders">
           <view class="og-ico">↩️</view>
-          <view class="og-label">退款</view>
+          <view class="og-label">处理中</view>
           <view wx:if="{{orders.refunding}}" class="og-badge">{{orders.refunding}}</view>
         </view>
         <view class="og-item" data-role="seller" data-status="all" bindtap="goOrders">
           <view class="og-ico">🏪</view>
-          <view class="og-label">我卖出的</view>
+          <view class="og-label">我发布的</view>
         </view>
       </view>
     </view>
@@ -101,7 +101,7 @@
         </view>
         <view class="mg-item" bindtap="goMyGroups">
           <view class="mg-ico" style="background:#FFF7E8">👥</view>
-          <text class="mg-label">我的拼团</text>
+          <text class="mg-label">我的拼单</text>
         </view>
         <view class="mg-item" bindtap="goCollection">
           <view class="mg-ico" style="background:#FFF3C4">⭐</view>
@@ -113,11 +113,11 @@
         </view>
         <view class="mg-item" bindtap="goAddress">
           <view class="mg-ico" style="background:#E6F8F0">📍</view>
-          <text class="mg-label">收货地址</text>
+          <text class="mg-label">交付地点</text>
         </view>
         <view class="mg-item" bindtap="goPublish">
           <view class="mg-ico" style="background:#F1EDFE">➕</view>
-          <text class="mg-label">发布宝贝</text>
+          <text class="mg-label">发布物品</text>
         </view>
       </view>
     </view>
@@ -155,7 +155,7 @@
       <view class="hero-glow"></view>
       <view class="guest-avatar">?</view>
       <view class="guest-name" bindtap="goLogin">点击登录 / 注册</view>
-      <view class="guest-sub">登录后可使用发布、下单、拼团、聊天等全部功能</view>
+      <view class="guest-sub">登录后可使用发布、记录、拼单、沟通等全部功能</view>
     </view>
 
     <view class="login-btn" bindtap="goLogin">微信一键登录</view>

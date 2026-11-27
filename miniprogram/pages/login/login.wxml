@@ -5,7 +5,7 @@
   <view class="logo-wrap" style="padding-top: {{statusBar + 52}}px;">
     <image class="logo" src="/static/app-logo.jpg" mode="aspectFill"></image>
     <view class="app-name">科贸小鱼</view>
-    <view class="app-slogan">校园生活服务与二手交易综合平台</view>
+    <view class="app-slogan">校园信息整理与互助平台</view>
   </view>
 
   <view class="main">
@@ -68,7 +68,7 @@
         </view>
         <view class="policy-item">
           <text class="policy-k">④ 边界：</text>
-          <text class="policy-v">本平台现阶段仅提供信息展示与沟通工具，不参与交易、不经手资金、不对物品质量与真伪作担保；在线交易等功能待完善后另行开放。现阶段交易须线下当面完成，请自行核实对方身份与物品状况，风险与纠纷由双方自行承担。</text>
+          <text class="policy-v">本平台现阶段仅提供信息展示与沟通工具，不参与交易撮合、不经手资金、不对物品质量与真伪作担保。所有物品均须线下当面交付完成，请自行核实对方身份与物品状况，风险与纠纷由双方自行承担。</text>
         </view>
       </scroll-view>
       <view class="policy-foot" bindtap="hideAgree">我知道了</view>

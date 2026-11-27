@@ -78,7 +78,14 @@ module.exports = function register(route) {
   route('POST', '/api/posts', async (ctx) => {
     const me = needUser(ctx);
     const b = ctx.body || {};
-    if (!util.clampText(b.content, 1000)) fail('写点什么再发布吧');
+    const content = util.clampText(b.content, 1000);
+    if (!content) fail('写点什么再发布吧');
+    // 帖子走**确定性规则审核**（11 条规则，毫秒级），不调大模型。
+    // 取舍：发帖是高频轻动作，模型往返 1~3 秒会明显拖慢，还可能撞云函数 60s 超时；
+    // 规则可解释、零 token、失败不影响主流程，足够拦住代考/证件买卖/站外付款这类硬违规。
+    // 发布物品走规则 + 大模型双判定（publish.js → /api/ai/moderate），两者的差异在说明文档里如实写明。
+    const chk = require('../ai-assist').ruleModerate('', content);
+    if (chk.level === 'high') fail('内容不合规：' + (chk.hits || []).join('、'));
     const reqId = String(b.reqId || '').trim();
     if (reqId) {
       const dup = await db.fetchByField('posts', 'reqId', reqId, 10);
@@ -89,7 +96,7 @@ module.exports = function register(route) {
     if (!circle) fail('圈子不存在');
     const post = db.insert('posts', Object.assign({
       circleId: circle.id, authorId: me.id,
-      content: util.clampText(b.content, 1000),
+      content,
       images: (b.images || []).slice(0, 9),
       topics: (b.topics || []).slice(0, 4),
       likes: [], likeBase: 0, commentCount: 0, createdAt: Date.now()

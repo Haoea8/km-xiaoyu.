@@ -1,21 +1,21 @@
 <view class="page-wrap">
-  <navbar title="拼团详情" back="{{true}}"></navbar>
+  <navbar title="拼单详情" back="{{true}}"></navbar>
 
   <block wx:if="{{!loading && group}}">
     <!-- 状态头 -->
     <view class="hero {{group.status}}">
-      <view class="hero-status">{{group.status === 'open' ? '拼团中' : (group.status === 'success' ? '拼团成功' : '拼团失败')}}</view>
+      <view class="hero-status">{{group.status === 'open' ? '拼单中' : (group.status === 'success' ? '拼单成功' : '拼单失败')}}</view>
       <view class="hero-msg">
-        <text wx:if="{{group.status === 'open'}}">还差 <text class="hl">{{group.needCount}}</text> 人成团，邀请同学一起拼</text>
-        <text wx:elif="{{group.status === 'success'}}">已凑满 {{group.targetCount}} 人，等待卖家发货</text>
-        <text wx:else>本团已到期未成团，款项将自动退回</text>
+        <text wx:if="{{group.status === 'open'}}">还差 <text class="hl">{{group.needCount}}</text> 人满员，邀请同学一起拼</text>
+        <text wx:elif="{{group.status === 'success'}}">已凑满 {{group.targetCount}} 人，等待约定交付</text>
+        <text wx:else>本次拼单已到期未满员，不产生任何费用</text>
       </view>
 
       <!-- 进度 -->
       <view class="progress">
         <view class="pg-bar"><view class="pg-fill" style="width:{{percent}}%"></view></view>
         <view class="pg-meta">
-          <text>已付款 {{group.paidCount}} / {{group.targetCount}} 人</text>
+          <text>已加入 {{group.paidCount}} / {{group.targetCount}} 人</text>
           <text class="pg-time">{{group.expireLeft}}</text>
         </view>
       </view>
@@ -33,7 +33,7 @@
 
     <!-- 成员 -->
     <view class="card">
-      <view class="card-title">拼团成员（{{members.length}}）</view>
+      <view class="card-title">拼单成员（{{members.length}}）</view>
       <view class="m-grid">
         <view class="m-item" wx:for="{{members}}" wx:key="userId" data-uid="{{item.userId}}" bindtap="goUser">
           <view class="m-avatar-wrap">
@@ -41,7 +41,7 @@
             <view wx:if="{{item.isLeader}}" class="m-crown">团长</view>
           </view>
           <view class="m-name ellipsis">{{item.nickname}}</view>
-          <view class="m-state {{item.paid ? 'paid' : ''}}">{{item.paid ? '已付款' : '待付款'}}</view>
+          <view class="m-state {{item.paid ? 'paid' : ''}}">{{item.paid ? '已加入' : '待确认'}}</view>
         </view>
         <!-- 空位 -->
         <view class="m-item empty" wx:for="{{group.needCount}}" wx:key="*this">
@@ -56,11 +56,11 @@
 
     <!-- 规则 -->
     <view class="card rule">
-      <view class="card-title">拼团规则</view>
-      <view class="rule-item">1. 参团后需完成付款才计入名额，未付款不占坑。</view>
-      <view class="rule-item">2. 满 {{group.targetCount}} 人即拼团成功，卖家统一发货 / 约定交付。</view>
-      <view class="rule-item">3. 到期未成团则自动全额退款，款项原路返回。</view>
-      <view class="rule-item">4. 货款由平台担保托管，确认收货后才打给卖家。</view>
+      <view class="card-title">拼单规则</view>
+      <view class="rule-item">1. 参与后需确认信息才计入名额，未确认不占坑。</view>
+      <view class="rule-item">2. 满 {{group.targetCount}} 人即拼单成功，卖家统一约定交付。</view>
+      <view class="rule-item">3. 到期未满员则自动退出，不产生任何费用。</view>
+      <view class="rule-item">4. 记录由双方各自保留，当面交付即为完成。</view>
     </view>
 
     <view class="footer-pad"></view>
@@ -70,13 +70,13 @@
       <view class="f-copy" bindtap="copyTip">复制文案</view>
       <button class="f-share" open-type="share">邀请同学</button>
       <block wx:if="{{canJoin}}">
-        <view class="f-main" bindtap="onJoin">参与拼团 ¥{{priceText}}</view>
+        <view class="f-main" bindtap="onJoin">参与拼单 ¥{{priceText}}</view>
       </block>
       <block wx:elif="{{isMine && !minePaid}}">
-        <view class="f-main" bindtap="onPay">去付款</view>
+        <view class="f-main" bindtap="onPay">去确认</view>
       </block>
       <block wx:elif="{{isMine && minePaid}}">
-        <view class="f-done">已参团 · {{group.status === 'success' ? '拼团成功' : '等待成团'}}</view>
+        <view class="f-done">已参与 · {{group.status === 'success' ? '拼单成功' : '等待满员'}}</view>
       </block>
       <view wx:if="{{isMine && !minePaid}}" class="f-quit" bindtap="onQuit">退出</view>
     </view>

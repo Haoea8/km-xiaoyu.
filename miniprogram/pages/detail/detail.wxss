@@ -160,8 +160,17 @@
 .d-f-warn::after { content: '!'; font-size: 30rpx; font-weight: 700; color: #FFB300; }
 /* 管理 */
 .d-f-gear::after { content: '⚙'; }
-.d-f-chat { flex: 1; height: 84rpx; font-size: 28rpx; }
-.d-f-buy { flex: 1.2; height: 84rpx; font-size: 29rpx; }
+.d-f-chat { flex: 1; height: 84rpx; font-size: 28rpx; padding: 0 24rpx; }
+/* 主按钮：flex 1.2 + 底部只留 20rpx 边距，实际宽度约 4~5 个汉字。
+   之前「预约当面取」5 字直接把按钮撑成两行（截图实测）。
+   两处一起治：
+   ① padding 从 .btn 的 40rpx 收到 24rpx —— 左右各让出 16rpx 给文字；
+   ② nowrap + 省略兜底，任何长度的文案都不会换行把按钮拉高。 */
+.d-f-buy {
+  flex: 1.2; height: 84rpx; font-size: 29rpx; padding: 0 24rpx;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
 .d-f-mine { flex: 1; height: 84rpx; font-size: 28rpx; }
 
 /* ---------- 骨架 ---------- */

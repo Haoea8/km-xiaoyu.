@@ -28,6 +28,19 @@ App({
     cloudDataReady: false,
     initRunning: false,
     booting: false,
+    /** 首次进入说明弹窗本次冷启动是否已展示过（首页 onLoad 判断用） */
+    introShown: false,
+    /** 公告/说明等全屏弹窗打开时压住底部 tabBar（全局状态，见 setTabBarMasked） */
+    tabbarMasked: false,
+    /**
+     * 压罩的「所有者」：打开全屏弹窗的那个页面路由（如 /pages/index/index）。
+     *
+     * 为什么必须记：masked 是全局单值，但弹窗只属于某一个页面。
+     * 若在 A 页弹窗打开压罩、用户却已经切到 B 页，B 页的 tabBar 会变灰且点不动，
+     * 而弹窗根本看不见 —— 用户直接卡死（实测踩过）。
+     * syncTabBar 会拿当前页路由与它比对，不一致就自动复位。
+     */
+    tabbarMaskOwner: '',
     envId: CLOUD_ENV
   },
 
@@ -345,10 +358,65 @@ App({
    */
   syncTabBar(page, key) {
     if (!page || !page.getTabBar) return;
+    // 先做越页复位：tabBar 可能还没挂载（tb 为 null），但那更说明本页没有弹窗压着，
+    // 保险必须在这之前跑，否则早期 onShow 会漏掉一次复位机会。
+    this._guardTabBarMask(page);
     const tb = page.getTabBar();
     if (!tb) return;
     if (typeof tb.setActive === 'function') tb.setActive(key);
     tb.setData({ unread: this.totalUnread() });
+  },
+
+  /**
+   * 兜底：压罩开着、但当前页不是压罩的所有者 → 复位。
+   *
+   * 场景（真实踩过）：首页 /api/home 还没回来，用户先切到「我的」；
+   * 接口回来后首页的 maybeAutoNotice() 仍会 setData(noticeOpen) 并压 tabBar，
+   * 而公告弹窗挂在已隐藏的首页上，用户看不见 -> 只看到「我的」的 tabBar 变灰点不动。
+   *
+   * 这里是最后一道保险：任何 tab 页 onShow 时都会走 syncTabBar，
+   * 一旦发现「压罩不属于我」，立刻解除。治根因的可见性判断在 pages/index/index.js。
+   */
+  _guardTabBarMask(page) {
+    if (!this.globalData.tabbarMasked) return;
+    const route = (page && page.route) ? '/' + page.route : '';
+    if (!route) return;
+    if (this.globalData.tabbarMaskOwner === route) return;
+    // 别的页面压着，与本页无关 —— 直接解开（本页此刻没有弹窗，解开是安全的）
+    this.setTabBarMasked(false);
+  },
+
+  /**
+   * 压住 / 恢复底部 tabBar。
+   *
+   * @param {boolean} on      true = 压住，false = 恢复
+   * @param {string}  owner   压罩的所有者页面路由（on=true 时传，如 '/pages/index/index'）。
+   *                          不传则沿用当前路由。用于 syncTabBar 里的越页复位判断。
+   */
+  setTabBarMasked(on, owner) {
+    this.globalData.tabbarMasked = !!on;
+    if (on) {
+      if (owner) {
+        this.globalData.tabbarMaskOwner = owner;
+      } else if (!this.globalData.tabbarMaskOwner) {
+        try {
+          const pages = getCurrentPages();
+          const cur = pages.length ? pages[pages.length - 1] : null;
+          this.globalData.tabbarMaskOwner = cur && cur.route ? '/' + cur.route : '';
+        } catch (e) { /* 忽略 */ }
+      }
+    } else {
+      this.globalData.tabbarMaskOwner = '';
+    }
+    // 每个 tab 页面各有一个 tabBar 实例，必须全部同步，
+    // 否则只有「最近 attached 的那个」会变，其他页切回来还是原样
+    const set = (tb) => { if (tb && tb.setData) tb.setData({ masked: !!on }); };
+    set(this.tabbar);
+    try {
+      getCurrentPages().forEach((p) => {
+        if (p && typeof p.getTabBar === 'function') set(p.getTabBar());
+      });
+    } catch (e) { /* 忽略 */ }
   },
 
   /** 打开聊天（统一入口，自动处理登录与 AI 会话） */

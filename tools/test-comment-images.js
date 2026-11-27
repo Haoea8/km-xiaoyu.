@@ -84,6 +84,8 @@ Module._load = function (request, parent, isMain) {
     if (request === './events') return { notifyUser() { }, lastPreview: () => '', sendChatMessage: () => null };
     if (request === './interactions') return itMock;
     if (request === './const') return { ZONES: [{ code: 'digital' }] };
+    // 发帖路由会调 ai-assist.ruleModerate 做规则审核；本测试只验评论配图，替身返回 low 即可
+    if (request === './ai-assist') return { ruleModerate: () => ({ level: 'low', hits: [] }) };
   }
   return orig.apply(this, arguments);
 };

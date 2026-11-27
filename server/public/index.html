@@ -1146,6 +1146,11 @@ const App = {
         '<div class="field"><label>API Key</label>' +
           '<input class="inp" id="aiKey" type="password" style="width:100%" ' +
             'placeholder="' + (c.ai && c.ai.hasKey ? '已配置（留空则不修改）' : '尚未配置') + '"></div>' +
+        '<div class="field" style="margin-top:14px"><label>工具调用（Agent）</label>' +
+          '<label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;line-height:1.6">' +
+            '<input type="checkbox" id="aiAgent" ' + (c.ai && c.ai.agentEnabled ? 'checked' : '') + ' style="margin-top:3px">' +
+            '<span class="muted" style="font-size:12.5px">默认开启。模型可自行查询「我的订单」「商品详情」，回答里能出现具体物品与对方昵称。取消勾选则退回单轮问答（回答只给摘要，不查明细）。</span>' +
+          '</label></div>' +
         '<div class="row" style="margin-top:18px">' +
           '<button class="btn" id="cSave">保存设置</button>' +
           '<span class="muted" style="font-size:12.5px" id="saveHint"></span>' +
@@ -1210,7 +1215,7 @@ const App = {
       try {
         await API.post('/admin-api/config', {
           autoApprove: $('#cAuto').checked,
-          ai: { baseUrl: $('#aiBase').value.trim(), model: $('#aiModel').value.trim(), apiKey: $('#aiKey').value.trim() }
+          ai: { baseUrl: $('#aiBase').value.trim(), model: $('#aiModel').value.trim(), apiKey: $('#aiKey').value.trim(), agentEnabled: $('#aiAgent').checked }
         });
         toast('设置已保存', 'ok');
         this.render_settings();

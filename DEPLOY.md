@@ -359,12 +359,13 @@ http://192.168.0.3:3100      ← 把 IP 换成你上一步查到的
    ```
    AI_BASE_URL = https://open.bigmodel.cn/api/paas/v4
    AI_MODEL    = glm-4-flash
-   AI_API_KEY  = 6c576fe3789444239bac699b50a7fb08.EhPpFFozQybOXXyK
+   AI_API_KEY  = <你自己的 key，形如 xxxxxxxx.yyyyyyyyyyyyyyyy>
    ```
 
-   > 上面这个 key 是**临时凭证**，可能已经失效。失效后去 `open.bigmodel.cn` 用手机号
-   > 注册（免费），新账号自带额度，1 分钟就能拿到新的 key，换掉环境变量再部署一次即可。
-   > 不配这三个变量也能跑，AI 三个功能会自动降级到内置规则引擎，接口不会报错。
+   > **不配也能用。** 代码内置了一份免费档 `glm-4-flash` 的演示 key（免费额度，可在模型平台
+   > 随时吊销），部署完直接可用，评委不需要注册任何账号。要换成自己的 key（额度独立、更稳），
+   > 去 `open.bigmodel.cn` 用手机号注册（免费），拿到的 key 填进云函数环境变量即可覆盖内置值。
+   > 环境变量配错时会继续往下落到内置 key，再落到规则引擎，接口不会报错。
 
 2. 保存后**重新部署一次云函数**（环境变量改动需要重新部署才生效）。
 

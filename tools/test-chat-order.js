@@ -74,6 +74,8 @@ Module._load = function (request, parent, isMain) {
     if (request === './deco') return { sellerBrief: (id) => ({ id, nickname: '小校助手', avatar: '' }), briefOf: (u) => u };
     if (request === './events') return { lastPreview: (m) => (m && (m.content || '[' + m.type + ']')) || '' };
     if (request === './interactions') return { TYPES: {}, decorate: (x) => x };
+    // 发帖路由会调 ai-assist.ruleModerate 做规则审核；本测试只验会话消息，替身返回 low 即可
+    if (request === './ai-assist') return { ruleModerate: () => ({ level: 'low', hits: [] }) };
   }
   return origLoad.apply(this, arguments);
 };

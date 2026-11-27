@@ -96,7 +96,7 @@ Page({
         cover: api.abs((x.images && x.images[0]) || ''),
         priceText: util.fmtPrice(x.price),
         modeText: x.tradeMode === 'sell' ? '' : ({
-          rent: '出租', barter: '置换', group: '拼团', service: '服务', free: '免费送'
+          rent: '出租', barter: '置换', group: '拼单', service: '服务', free: '免费送'
         })[x.tradeMode] || ''
       }));
       this.setData({

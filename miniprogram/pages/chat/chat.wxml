@@ -27,7 +27,7 @@
 
     <view wx:if="{{loadingMore}}" class="more-tip">正在加载更早的消息…</view>
     <view wx:elif="{{hasMore}}" class="more-tip">下拉查看更早的消息</view>
-    <view wx:else class="more-tip safe">请勿脱离平台交易 · 谨防诈骗</view>
+    <view wx:else class="more-tip safe">请在公开场合当面完成交付 · 注意核对物品</view>
 
     <block wx:for="{{messages}}" wx:key="id">
       <!-- 系统通知 -->
@@ -59,7 +59,7 @@
               <view class="cm-title">{{item.card.title}}</view>
               <view class="cm-price">¥{{item.cardPrice}}<text wx:if="{{item.card.priceUnit}}" class="cm-unit">/{{item.card.priceUnit}}</text></view>
             </view>
-            <view class="cm-badge">宝贝</view>
+            <view class="cm-badge">物品</view>
           </view>
 
           <view wx:elif="{{item.isOrder}}" class="card-msg" data-id="{{item.card.orderId}}" data-type="order" bindtap="tapCard">
@@ -120,7 +120,7 @@
       <input
         class="ib-input"
         value="{{input}}"
-        placeholder="{{isAI ? '问问小校助手，比如：怎么下单？' : '发消息，聊一聊…'}}"
+        placeholder="{{isAI ? '问问小校助手，比如：怎么记录？' : '发消息，聊一聊…'}}"
         placeholder-class="ib-ph"
         confirm-type="send"
         cursor-spacing="20"
@@ -166,7 +166,7 @@
           </view>
         </view>
 
-        <view class="panel-title" wx:if="{{isAI && myListings.length}}">把我的宝贝发给 AI 问问</view>
+        <view class="panel-title" wx:if="{{isAI && myListings.length}}">把我发布的物品发给 AI 问问</view>
         <scroll-view wx:if="{{isAI && myListings.length}}" class="my-list" scroll-x enable-flex>
           <view class="ml-item" wx:for="{{myListings}}" wx:key="id" data-id="{{item.id}}" bindtap="sendListing">
             <image class="ml-img" src="{{item.cover}}" mode="aspectFill"></image>
