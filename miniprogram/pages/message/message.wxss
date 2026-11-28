@@ -2,7 +2,7 @@
   font-size: 21rpx; color: var(--ink-3);
   padding: 4rpx 16rpx; border-radius: 999rpx; background: #F1F5F1;
 }
-.nb-dot.on { color: var(--green); background: #E6F8F0; }
+.nb-dot.on { color: var(--brand); background: var(--brand-soft); }
 
 /* ---------- 互动消息入口 ---------- */
 .it-card {

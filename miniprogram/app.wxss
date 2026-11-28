@@ -21,6 +21,8 @@ page {
   --bg: #FAF9F3;
   --card: #FFFFFF;
   --sunken: #F1F5F1;
+  --nav-grad: linear-gradient(180deg, #FFF5D8 0%, #FFFDF7 100%);   /* 顶栏淡黄渐变（A） */
+  --nav-line: transparent;   /* 改成 #F1E2BC 即为带金线收边的 F 方案 */
   --chip: #EDF4EF;
   --green: #22B573;
   --blue: #2AA9E0;
