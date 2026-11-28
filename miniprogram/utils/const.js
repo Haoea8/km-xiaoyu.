@@ -4,15 +4,15 @@
  */
 
 const ZONES = [
-  { code: 'used', name: '二手闲置', short: '二', color: '#FFB300', bg: 'linear-gradient(135deg,#FFD54F,#FFB300)', desc: '闲置好物流转' },
-  { code: 'errand', name: '代拿代跑', short: '代', color: '#29B6F6', bg: 'linear-gradient(135deg,#6FD3FF,#29B6F6)', desc: '快递外卖代取' },
-  { code: 'service', name: '校园服务', short: '服', color: '#26C6A0', bg: 'linear-gradient(135deg,#5FE0BD,#26C6A0)', desc: '技能与跑腿' },
-  { code: 'game', name: '游戏账号', short: '游', color: '#7A5AF8', bg: 'linear-gradient(135deg,#A58BFF,#7A5AF8)', desc: '账号代练交易' },
-  { code: 'rental', name: '物品租借', short: '租', color: '#FFA726', bg: 'linear-gradient(135deg,#FFC466,#FFA726)', desc: '按天租更划算' },
-  { code: 'barter', name: '以物换物', short: '换', color: '#EC5FA8', bg: 'linear-gradient(135deg,#FF8FC9,#EC5FA8)', desc: '不用钱也能换' },
-  { code: 'group', name: '拼单', short: '拼', color: '#EF5350', bg: 'linear-gradient(135deg,#FF8A80,#EF5350)', desc: '人多更省' },
-  { code: 'graduation', name: '毕业季', short: '毕', color: '#42A5F5', bg: 'linear-gradient(135deg,#7EC4FF,#42A5F5)', desc: '毕业清仓专区' },
-  { code: 'lost', name: '失物招领', short: '失', color: '#8D9AA8', bg: 'linear-gradient(135deg,#B7C3D0,#8D9AA8)', desc: '丢的捡的都在这' }
+  { code: 'used', tint: '#FFE8B3', name: '二手闲置', short: '二', color: '#FFB300', bg: 'linear-gradient(135deg,#FFD54F,#FFB300)', desc: '闲置好物流转' },
+  { code: 'errand', tint: '#C6E9FC', name: '代拿代跑', short: '代', color: '#29B6F6', bg: 'linear-gradient(135deg,#6FD3FF,#29B6F6)', desc: '快递外卖代取' },
+  { code: 'service', tint: '#C6ECE3', name: '校园服务', short: '服', color: '#26C6A0', bg: 'linear-gradient(135deg,#5FE0BD,#26C6A0)', desc: '技能与跑腿' },
+  { code: 'game', tint: '#CBC0FC', name: '游戏账号', short: '游', color: '#7A5AF8', bg: 'linear-gradient(135deg,#A58BFF,#7A5AF8)', desc: '账号代练交易' },
+  { code: 'rental', tint: '#FFE4C2', name: '物品租借', short: '租', color: '#FFA726', bg: 'linear-gradient(135deg,#FFC466,#FFA726)', desc: '按天租更划算' },
+  { code: 'barter', tint: '#FACDE5', name: '以物换物', short: '换', color: '#EC5FA8', bg: 'linear-gradient(135deg,#FF8FC9,#EC5FA8)', desc: '不用钱也能换' },
+  { code: 'group', tint: '#FCCDCB', name: '拼单', short: '拼', color: '#EF5350', bg: 'linear-gradient(135deg,#FF8A80,#EF5350)', desc: '人多更省' },
+  { code: 'graduation', tint: '#CCE3FD', name: '毕业季', short: '毕', color: '#42A5F5', bg: 'linear-gradient(135deg,#7EC4FF,#42A5F5)', desc: '毕业清仓专区' },
+  { code: 'lost', tint: '#DEE2E6', name: '失物招领', short: '失', color: '#8D9AA8', bg: 'linear-gradient(135deg,#B7C3D0,#8D9AA8)', desc: '丢的捡的都在这' }
 ];
 
 const ZONE_MAP = {};

@@ -74,15 +74,15 @@
   <!-- 通用 -->
   <view class="card list-card">
     <view class="list-row" bindtap="clearCache">
-      <view class="lr-left"><text class="lr-ico">🧹</text><text class="lr-label">清除缓存</text></view>
+      <view class="lr-left"><image class="lr-ico-img" src="/static/ui/clean.png" mode="aspectFit"/><text class="lr-label">清除缓存</text></view>
       <text class="lr-right">{{cacheSize}}</text>
     </view>
     <view class="list-row" bindtap="showEnv">
-      <view class="lr-left"><text class="lr-ico">☁️</text><text class="lr-label">云开发环境</text></view>
+      <view class="lr-left"><image class="lr-ico-img" src="/static/ui/cloud.png" mode="aspectFit"/><text class="lr-label">云开发环境</text></view>
       <text class="lr-right ellipsis">{{envId}}</text>
     </view>
     <view class="list-row" bindtap="about">
-      <view class="lr-left"><text class="lr-ico">ℹ️</text><text class="lr-label">关于我们</text></view>
+      <view class="lr-left"><image class="lr-ico-img" src="/static/ui/info.png" mode="aspectFit"/><text class="lr-label">关于我们</text></view>
       <text class="lr-right">v{{version}}</text>
     </view>
   </view>

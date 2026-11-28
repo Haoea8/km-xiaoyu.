@@ -6,9 +6,14 @@ const api = require('../../utils/api');
 const util = require('../../utils/util');
 const { ORDER_STATUS, ZONE_MAP, TRADE_MODES } = require('../../utils/const');
 
+/**
+ * 时间线每一步的图标 —— 值是 /static/ui/tl-<值>.png 的文件名片段。
+ * 语义配色跟订单状态一致：创建琥珀 / 付款蓝 / 交付橙 / 完成绿 /
+ * 取消红 / 退款中紫 / 已退款蓝。
+ */
 const TIMELINE_ICON = {
-  created: '📝', paid: '💰', shipped: '📦', done: '✅',
-  canceled: '🚫', refunding: '↩️', refunded: '💸'
+  created: 'created', paid: 'paid', shipped: 'shipped', done: 'done',
+  canceled: 'canceled', refunding: 'refunding', refunded: 'refunded'
 };
 
 const REPORT_ITEMS = ['虚假信息', '恶意拖欠', '商品与描述不符', '辱骂骚扰', '其他违规'];
@@ -91,7 +96,7 @@ Page({
         modeText: TRADE_MODES[o.snapshot.tradeMode] || '',
         timeline: (o.timeline || []).slice().reverse().map((t) => Object.assign({}, t, {
           timeText: util.fmtTime(t.time),
-          icon: TIMELINE_ICON[t.status] || '•'
+          icon: TIMELINE_ICON[t.status] || 'default'
         })),
         steps,
         stepIndex: idx,

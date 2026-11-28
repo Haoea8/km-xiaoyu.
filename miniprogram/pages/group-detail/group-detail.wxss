@@ -7,7 +7,7 @@
   box-shadow: 0 14rpx 34rpx rgba(23, 138, 74, 0.26);
 }
 .hero.success { background: linear-gradient(135deg, #5FD69B, #22B573); box-shadow: 0 14rpx 34rpx rgba(34, 181, 115, 0.26); }
-.hero.failed { background: linear-gradient(135deg, #A9B4C4, #8D9AA8); box-shadow: 0 14rpx 34rpx rgba(141, 154, 168, 0.24); }
+.hero.failed { background: linear-gradient(135deg, #A9B4C4, #8D9AA8); box-shadow: var(--shadow); }
 .hero-status { font-size: 48rpx; font-weight: 800; letter-spacing: 2rpx; }
 .hero-msg { font-size: 25rpx; opacity: 0.94; margin-top: 14rpx; }
 .hl { font-size: 40rpx; font-weight: 800; }
@@ -21,10 +21,10 @@
 /* ---------- 商品 ---------- */
 .card { margin: 20rpx 24rpx 0; padding: 28rpx; }
 .goods { display: flex; align-items: center; gap: 20rpx; }
-.g-img { width: 150rpx; height: 150rpx; border-radius: 18rpx; background: #F1F3F5; flex-shrink: 0; }
+.g-img { width: 150rpx; height: 150rpx; border-radius: 18rpx; background: #F1F5F1; flex-shrink: 0; }
 .g-main { flex: 1; min-width: 0; }
 .g-title { font-size: 28rpx; font-weight: 600; line-height: 1.45; }
-.g-price { font-size: 38rpx; color: var(--brand); font-weight: 700; margin-top: 14rpx; }
+.g-price { font-size: 38rpx; color: var(--price, #E09600); font-weight: 700; margin-top: 14rpx; }
 .yuan { font-size: 24rpx; }
 .g-go { font-size: 23rpx; color: var(--ink-3); flex-shrink: 0; }
 
@@ -33,11 +33,11 @@
 .m-grid { display: flex; flex-wrap: wrap; gap: 24rpx 0; }
 .m-item { width: 25%; display: flex; flex-direction: column; align-items: center; }
 .m-avatar-wrap { position: relative; }
-.m-avatar { width: 96rpx; height: 96rpx; border-radius: 28rpx; background: #EDEFF2; }
+.m-avatar { width: 96rpx; height: 96rpx; border-radius: 28rpx; background: #F1F5F1; }
 .m-placeholder {
   display: flex; align-items: center; justify-content: center;
   border: 3rpx dashed var(--ink-4); color: var(--ink-4);
-  font-size: 42rpx; background: #FAFBFC; box-sizing: border-box;
+  font-size: 42rpx; background: #F1F5F1; box-sizing: border-box;
 }
 .m-crown {
   position: absolute; bottom: -12rpx; left: 50%; transform: translateX(-50%);
@@ -59,7 +59,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   background: #fff; padding: 16rpx 20rpx calc(16rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 14rpx;
-  box-shadow: 0 -6rpx 24rpx rgba(31, 35, 40, 0.06);
+  box-shadow: var(--shadow-float);
 }
 .f-copy {
   height: 84rpx; padding: 0 26rpx; border-radius: 999rpx;

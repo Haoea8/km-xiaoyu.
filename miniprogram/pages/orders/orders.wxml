@@ -75,7 +75,13 @@
     </view>
   </view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="还没有相关订单" sub="去首页逛逛，发现校园好物"></empty>
+  <empty
+    wx:if="{{!loading && !list.length}}"
+    icon="order"
+    text="还没有相关订单"
+    sub="去首页逛逛，发现校园好物"
+    action="去首页逛逛"
+    bind:action="goExplore"></empty>
 
   <view wx:if="{{loading}}" class="skeleton-wrap">
     <view class="skeleton sk-card" wx:for="{{[1,2,3]}}" wx:key="*this"></view>

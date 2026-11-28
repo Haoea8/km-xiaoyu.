@@ -7,7 +7,7 @@
   padding: 24rpx 0; border-bottom: 2rpx solid var(--line);
 }
 .avatar-right { display: flex; align-items: center; gap: 12rpx; }
-.avatar-img { width: 96rpx; height: 96rpx; border-radius: 28rpx; background: #EDEFF2; }
+.avatar-img { width: 96rpx; height: 96rpx; border-radius: 28rpx; background: #F1F5F1; }
 .row-label { font-size: 28rpx; color: var(--ink); }
 
 /* open-type="chooseAvatar" 必须用 button 承载（微信规定），
@@ -72,3 +72,5 @@
   padding: 50rpx 40rpx calc(40rpx + env(safe-area-inset-bottom));
   line-height: 1.6;
 }
+
+.lr-ico-img { width: 34rpx; height: 34rpx; display: block; }

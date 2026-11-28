@@ -39,7 +39,10 @@
 
     <view class="sec" wx:if="{{hotWords.length}}">
       <view class="sec-head">
-        <text class="sec-title">🔥 校园热搜</text>
+        <view class="sec-title">
+          <image class="sec-title-ico" src="/static/ui/hot-fire.png" mode="aspectFit"></image>
+          <text>校园热搜</text>
+        </view>
       </view>
       <view class="words">
         <view class="word hot" wx:for="{{hotWords}}" wx:key="*this" data-w="{{item}}" bindtap="tapWord">{{item}}</view>
@@ -133,7 +136,13 @@
   <view wx:if="{{loadingMore}}" class="more-tip">正在加载…</view>
   <view wx:elif="{{!hasMore && list.length}}" class="more-tip">— 已经到底啦 —</view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="没有找到相关物品" sub="换个关键词，或者去发布一条"></empty>
+  <empty
+    wx:if="{{!loading && !list.length}}"
+    icon="search"
+    text="没有找到相关物品"
+    sub="换个关键词，或者去发布一条"
+    action="去发布"
+    bind:action="goPublish"></empty>
 
   <view wx:if="{{loading}}" class="skeleton-wrap">
     <view class="skeleton sk-row" wx:for="{{[1,2,3,4]}}" wx:key="*this"></view>

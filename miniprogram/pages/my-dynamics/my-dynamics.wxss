@@ -15,9 +15,11 @@
 }
 .dy-head { display: flex; align-items: center; justify-content: space-between; }
 .dy-type {
-  font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 8rpx;
-  background: rgba(255, 122, 69, 0.1); color: var(--brand);
+  display: inline-flex; align-items: center; gap: 6rpx;
+  font-size: 22rpx; padding: 4rpx 14rpx 4rpx 10rpx; border-radius: 8rpx;
+  background: rgba(31, 164, 91, 0.1); color: var(--brand);
 }
+.dy-type-ico { width: 26rpx; height: 26rpx; display: block; flex-shrink: 0; }
 /* 三种类型给一点色差，扫一眼能分清发的是什么 */
 .dy-type.t-wall { background: rgba(23, 138, 74, 0.1); color: #2FBE6E; }
 .dy-type.t-resource { background: rgba(58, 118, 212, 0.1); color: #3A76D4; }
@@ -29,7 +31,7 @@
 .dy-meta { margin-top: 12rpx; font-size: 22rpx; color: var(--ink-4); }
 .dy-cover {
   width: 150rpx; height: 150rpx; border-radius: 16rpx;
-  background: #EDEFF2; flex-shrink: 0;
+  background: #F1F5F1; flex-shrink: 0;
 }
 
 .pad { height: calc(40rpx + env(safe-area-inset-bottom)); }

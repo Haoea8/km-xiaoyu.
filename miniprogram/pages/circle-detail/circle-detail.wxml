@@ -3,7 +3,9 @@
 
   <!-- 圈子信息头 -->
   <view class="c-hero" wx:if="{{circle}}">
-    <view class="c-ico" style="background:{{circle.color}}22;color:{{circle.color}}">{{initial}}</view>
+    <view class="c-ico" style="background:{{circle.color}}22">
+      <image class="c-ico-img" src="/static/circle/{{circle.icon || 'bag'}}.png" mode="aspectFit"></image>
+    </view>
     <view class="c-main">
       <view class="c-name">{{circle.name}}</view>
       <view class="c-desc">{{circle.desc}}</view>
@@ -49,7 +51,13 @@
   <view wx:if="{{loadingMore}}" class="more-tip">正在加载…</view>
   <view wx:elif="{{!hasMore && posts.length}}" class="more-tip">— 到底啦 —</view>
 
-  <empty wx:if="{{!loading && !posts.length}}" text="这里还没有帖子" sub="来发第一条吧"></empty>
+  <empty
+    wx:if="{{!loading && !posts.length}}"
+    icon="chat"
+    text="这里还没有帖子"
+    sub="来发第一条吧"
+    action="发第一条"
+    bind:action="goCreate"></empty>
 
   <view wx:if="{{loading}}" class="skeleton-wrap">
     <view class="skeleton sk-post" wx:for="{{[1,2,3]}}" wx:key="*this"></view>

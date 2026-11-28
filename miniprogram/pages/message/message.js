@@ -219,5 +219,8 @@ Page({
     });
   },
 
-  goLogin() { wx.navigateTo({ url: '/pages/login/login' }); }
+  goLogin() { wx.navigateTo({ url: '/pages/login/login' }); },
+
+  /** 空态按钮：回首页逛 */
+  goExplore() { wx.switchTab({ url: '/pages/index/index' }); }
 });

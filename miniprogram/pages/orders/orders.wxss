@@ -56,7 +56,7 @@
 .o-status { font-size: 25rpx; font-weight: 600; }
 
 .o-goods { display: flex; gap: 20rpx; }
-.o-img { width: 160rpx; height: 160rpx; border-radius: 16rpx; background: #F1F3F5; flex-shrink: 0; }
+.o-img { width: 160rpx; height: 160rpx; border-radius: 16rpx; background: #F1F5F1; flex-shrink: 0; }
 .o-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .o-title {
   font-size: 28rpx; font-weight: 500; line-height: 1.45;
@@ -72,7 +72,7 @@
   margin-top: 20rpx; padding-top: 20rpx; border-top: 2rpx solid var(--line);
 }
 .o-amount-label { font-size: 24rpx; color: var(--ink-3); }
-.o-amount-val { font-size: 34rpx; color: var(--brand); font-weight: 700; }
+.o-amount-val { font-size: 34rpx; color: var(--price, #E09600); font-weight: 700; }
 .o-yuan { font-size: 24rpx; }
 .o-time { font-size: 21rpx; color: var(--ink-4); margin-top: 8rpx; }
 

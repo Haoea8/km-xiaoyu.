@@ -54,21 +54,21 @@
          这里统一成「空心 ↔ 实心 + 变红」，一眼能看出当前状态。 -->
     <view class="p-actions">
       <view class="pa-item {{liked ? 'on' : ''}}" bindtap="onLike">
-        <text class="pa-ico">{{liked ? '♥' : '♡'}}</text>
+        <image class="pa-ico-img" src="/static/ui/{{liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
         <text>{{likeCount}}</text>
       </view>
       <view class="pa-item">
-        <text class="pa-ico">💬</text>
+        <image style="width:34rpx;height:34rpx;display:block" src="/static/ui/chat.png" mode="aspectFit"/>
         <!-- 用 commentTotal（含回复），与「全部评论（N）」一致；
              原来用 comments.length，改成两级结构后会只剩顶层数 -->
         <text>{{commentTotal}}</text>
       </view>
       <view class="pa-item {{fav ? 'on' : ''}}" bindtap="onFav">
-        <text class="pa-ico">{{fav ? '★' : '☆'}}</text>
+        <image class="pa-ico-img" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
         <text>{{fav ? '已收藏' : '收藏'}}</text>
       </view>
       <view class="pa-item" bindtap="chatAuthor">
-        <text class="pa-ico">✉</text>
+        <image style="width:34rpx;height:34rpx;display:block" src="/static/ui/mail.png" mode="aspectFit"/>
         <text>私信</text>
       </view>
     </view>
@@ -176,7 +176,7 @@
   <!-- 首屏加载失败：留在本页说明原因 + 重新加载 -->
   <!-- 原来这里会 setTimeout(navigateBack) —— 用户看到的是"页面自己退回去了、评论也没了" -->
   <view wx:elif="{{error}}" class="load-err">
-    <view class="le-ico">😕</view>
+    <image style="width:72rpx;height:72rpx;display:block" src="/static/ui/sad.png" mode="aspectFit"/>
     <view class="le-txt">{{error}}</view>
     <view class="le-btn" bindtap="retry">重新加载</view>
   </view>

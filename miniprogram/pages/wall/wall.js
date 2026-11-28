@@ -186,5 +186,11 @@ Page({
 
   onShareAppMessage() {
     return { title: '校园墙 · 匿名说出心里话', path: '/pages/wall/wall' };
+  },
+
+  /** 空态按钮：打开写帖面板（默认万能墙，进去可切） */
+  goWrite() {
+    if (!app.guard()) return;
+    this.setData({ showPost: true, postType: 'all' });
   }
 });

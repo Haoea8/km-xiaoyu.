@@ -4,7 +4,7 @@
   margin: 8rpx 24rpx 0; padding: 40rpx 32rpx;
   background: linear-gradient(130deg, #2B3242 0%, #3D3350 60%, #4A2E43 100%);
   border-radius: var(--radius-lg);
-  box-shadow: 0 14rpx 36rpx rgba(43, 50, 66, 0.28);
+  box-shadow: var(--shadow-float);
 }
 .bc-glow {
   position: absolute; right: -70rpx; top: -70rpx;
@@ -78,7 +78,7 @@
      见 tools/check-adaptive.js。 */
   width: calc(33.333% - 14rpx); box-sizing: border-box;
   height: 104rpx; border-radius: 18rpx;
-  border: 2rpx solid var(--line); background: #FAFBFC;
+  border: 2rpx solid var(--line); background: #F1F5F1;
   display: flex; align-items: center; justify-content: center;
 }
 .amt.on { border-color: var(--brand); background: var(--brand-soft); }
@@ -89,7 +89,7 @@
 .custom-label { font-size: 26rpx; color: var(--ink-3); flex-shrink: 0; }
 .custom-input-wrap {
   flex: 1; display: flex; align-items: center; gap: 8rpx;
-  height: 84rpx; background: #F4F6F8; border-radius: 999rpx; padding: 0 26rpx;
+  height: 84rpx; background: #F1F5F1; border-radius: 999rpx; padding: 0 26rpx;
 }
 .yuan { font-size: 28rpx; color: var(--brand); font-weight: 700; }
 .custom-input { flex: 1; font-size: 28rpx; }
@@ -103,3 +103,5 @@
 }
 .sheet-tip { text-align: center; font-size: 21rpx; color: var(--ink-4); margin-top: 16rpx; }
 .bottom-pad { height: 80rpx; }
+
+.tip-ico-img { width: 26rpx; height: 26rpx; display: block; flex-shrink: 0; }

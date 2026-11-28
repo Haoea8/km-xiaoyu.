@@ -13,7 +13,7 @@
   padding: 24rpx; margin-bottom: 16rpx;
   box-shadow: var(--shadow);
 }
-.it-row:active { background: #FAFBFC; }
+.it-row:active { background: #F1F5F1; }
 /* 本次进入页面时才看到的未读：淡品牌色底 + 左侧竖条 */
 .it-row.is-new {
   background: var(--brand-soft);
@@ -31,7 +31,7 @@
 .it-av-img {
   position: absolute; left: 0; top: 0;
   width: 92rpx; height: 92rpx; border-radius: 30rpx;
-  background: #EDEFF2;
+  background: #F1F5F1;
 }
 .it-ico {
   position: absolute; right: -8rpx; bottom: -8rpx;
@@ -39,8 +39,10 @@
   background: #fff; border: 2rpx solid var(--line);
   display: flex; align-items: center; justify-content: center;
   font-size: 22rpx; line-height: 1;
-  box-shadow: 0 2rpx 8rpx rgba(31, 35, 40, 0.08);
+  box-shadow: var(--shadow);
 }
+/* 40rpx 圆里放 22rpx 图标：留 9rpx 边，视觉跟原来的 emoji 一样居中 */
+.it-ico-img { width: 22rpx; height: 22rpx; display: block; }
 
 /* ---------- 正文 ---------- */
 .it-main { flex: 1; min-width: 0; }
@@ -55,7 +57,7 @@
 .it-sub { font-size: 22rpx; color: var(--ink-4); margin-top: 6rpx; }
 
 /* ---------- 右侧缩略图 / 箭头 ---------- */
-.it-thumb { width: 104rpx; height: 104rpx; border-radius: 16rpx; background: #F1F3F5; flex-shrink: 0; }
+.it-thumb { width: 104rpx; height: 104rpx; border-radius: 16rpx; background: #F1F5F1; flex-shrink: 0; }
 .it-arrow { font-size: 36rpx; color: var(--ink-4); flex-shrink: 0; padding-right: 6rpx; }
 
 .list-end { text-align: center; font-size: 22rpx; color: var(--ink-4); padding: 24rpx 0 8rpx; }
@@ -76,3 +78,5 @@
 .skeleton-wrap { padding: 8rpx 24rpx 0; }
 .sk-row { height: 140rpx; margin-bottom: 16rpx; border-radius: var(--radius); }
 .bottom-pad { height: 60rpx; }
+
+.guest-ico-img { width: 96rpx; height: 96rpx; display: block; margin: 0 auto; }

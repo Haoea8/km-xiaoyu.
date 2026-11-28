@@ -25,7 +25,23 @@
   </view>
 
   <!-- 列表 -->
-  <view class="list">
+  <view wx:if="{{loading}}" class="list">
+    <view class="sk-item sk-item-col" wx:for="{{[1,2]}}" wx:key="*this">
+      <view class="sk-bar-sm skeleton" style="width:24%;height:28rpx"></view>
+      <view style="display:flex;gap:18rpx;margin-top:20rpx">
+        <view class="skeleton" style="width:150rpx;height:150rpx;border-radius:16rpx;flex-shrink:0"></view>
+        <view style="flex:1">
+          <view class="sk-bar skeleton" style="width:92%"></view>
+          <view class="sk-bar skeleton" style="width:58%;margin-top:16rpx"></view>
+          <view class="sk-bar skeleton" style="width:40%;margin-top:16rpx;height:30rpx"></view>
+        </view>
+      </view>
+      <view class="skeleton" style="width:100%;height:12rpx;border-radius:6rpx;margin-top:24rpx"></view>
+      <view class="sk-bar-sm skeleton" style="width:44%;margin-top:16rpx"></view>
+    </view>
+  </view>
+
+  <view class="list" wx:else>
     <view class="g-card" wx:for="{{filtered}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
       <view class="g-head">
         <view class="g-status {{item.status}}">
@@ -61,9 +77,13 @@
     </view>
   </view>
 
-  <empty wx:if="{{!loading && !filtered.length}}" text="还没有拼单记录" sub="去拼单专区看看，找人一起拼更省"></empty>
-
-  <view wx:if="{{!loading && !list.length}}" class="go-zone" bindtap="goZone">去逛拼单专区 ›</view>
+  <empty
+    wx:if="{{!loading && !filtered.length}}"
+    icon="follow"
+    text="还没有拼单记录"
+    sub="去拼单专区看看，找人一起拼更省"
+    action="去拼单专区"
+    bind:action="goZone"></empty>
 
   <view class="bottom-pad"></view>
 </view>

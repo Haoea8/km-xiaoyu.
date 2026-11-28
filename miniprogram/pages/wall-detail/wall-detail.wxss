@@ -19,7 +19,7 @@
 .w-to { color: #E09600; font-weight: 600; }
 
 .w-images { display: flex; flex-direction: column; gap: 16rpx; margin-top: 22rpx; }
-.w-img { width: 100%; height: 380rpx; border-radius: 18rpx; background: #F1F3F5; }
+.w-img { width: 100%; height: 380rpx; border-radius: 18rpx; background: #F1F5F1; }
 
 .w-actions {
   display: flex; align-items: center; gap: 50rpx;
@@ -73,7 +73,7 @@
 }
 .checkbox.on .tick { opacity: 1; }
 .c-input {
-  flex: 1; height: 72rpx; background: #F4F6F8; border-radius: 999rpx;
+  flex: 1; height: 72rpx; background: #F1F5F1; border-radius: 999rpx;
   padding: 0 28rpx; font-size: 28rpx;
 }
 .c-ph { color: var(--ink-4); font-size: 26rpx; }
@@ -85,3 +85,6 @@
 .c-send.on { background: linear-gradient(135deg, #FFD24D, #F5A623); font-weight: 600; }
 
 .skeleton-wrap { padding-top: 20rpx; }
+
+.wa-ico-img { width: 28rpx; height: 28rpx; }
+.c-like-ico-img { width: 24rpx; height: 24rpx; }

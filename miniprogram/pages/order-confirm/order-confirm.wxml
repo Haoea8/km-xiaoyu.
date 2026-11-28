@@ -12,7 +12,7 @@
          isGroup 来自商品 tradeMode，isPreOrder 来自「已带着 orderId 进来」，
          两者都成立才是「确实占到位」。 -->
     <view class="group-banner" wx:if="{{isGroup && isPreOrder}}">
-      <text class="gb-ico">🎉</text>
+      <image class="gb-ico-img" src="/static/ui/celebrate.png" mode="aspectFit"/>
       <view class="gb-main">
         <view class="gb-title">已为你占好拼单位置</view>
         <view class="gb-sub">满员后统一通知，{{groupInfo || '满员即拼单成功'}}</view>
@@ -21,7 +21,7 @@
 
     <!-- 交付方式 -->
     <view class="card addr-card">
-      <view class="addr-icon">📍</view>
+      <view class="addr-icon"><image class="addr-icon-img" src="/static/ui/place.png" mode="aspectFit"/></view>
       <view class="addr-main">
         <view class="addr-title">{{tradeMethod || '校内面交'}}</view>
         <view class="addr-sub">{{listing.location || '校内'}} · 确认后卖家会与你约定具体地点时间</view>
@@ -120,7 +120,7 @@
       </view>
     </view>
 
-    <view class="safe-tip">🛡 当面交付确认后双方完成 · 平台不经手款项</view>
+    <view class="safe-tip"><image class="ic" src="/static/ui/shield.png" mode="aspectFit"/> 当面交付确认后双方完成 · 平台不经手款项</view>
     <view class="footer-pad"></view>
 
     <!-- 底部提交栏 -->

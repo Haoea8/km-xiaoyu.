@@ -33,9 +33,9 @@
 
       <view class="w-actions">
         <view class="wa {{wall.liked ? 'on' : ''}}" bindtap="onLike">
-          <text class="wa-ico">♥</text><text>{{wall.likeCount || 0}} 赞</text>
+          <image class="wa-ico-img" src="/static/ui/{{wall.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{wall.likeCount || 0}} 赞</text>
         </view>
-        <view class="wa"><text class="wa-ico">💬</text><text>{{comments.length}} 评论</text></view>
+        <view class="wa"><image class="wa-ico-img" src="/static/ui/chat.png" mode="aspectFit"/><text>{{comments.length}} 评论</text></view>
       </view>
     </view>
 
@@ -51,7 +51,7 @@
           <view class="c-meta">
             <text class="c-time">{{item.timeText}}</text>
             <view class="c-like {{item.liked ? 'on' : ''}}" data-id="{{item.id}}" catchtap="likeComment">
-              <text class="c-like-ico">♥</text><text>{{item.likeCount || 0}}</text>
+              <image class="c-like-ico-img" src="/static/ui/{{item.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{item.likeCount || 0}}</text>
             </view>
           </view>
         </view>

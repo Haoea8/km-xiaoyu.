@@ -32,7 +32,7 @@
 
 /* ---------- 上传者 ---------- */
 .uploader-card { display: flex; align-items: center; gap: 20rpx; }
-.u-avatar { width: 84rpx; height: 84rpx; border-radius: 26rpx; background: #EDEFF2; flex-shrink: 0; }
+.u-avatar { width: 84rpx; height: 84rpx; border-radius: 26rpx; background: #F1F5F1; flex-shrink: 0; }
 .u-main { flex: 1; min-width: 0; }
 .u-name { font-size: 29rpx; font-weight: 600; }
 .u-sub { font-size: 22rpx; color: var(--ink-3); margin-top: 6rpx; }
@@ -78,7 +78,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   background: #fff; padding: 16rpx 20rpx calc(16rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 14rpx;
-  box-shadow: 0 -6rpx 24rpx rgba(31, 35, 40, 0.06);
+  box-shadow: var(--shadow-float);
 }
 .f-btn {
   height: 84rpx; padding: 0 26rpx; border-radius: 999rpx; flex-shrink: 0;
@@ -87,7 +87,7 @@
 }
 .f-like {
   width: 84rpx; height: 84rpx; border-radius: 50%; flex-shrink: 0;
-  background: #F4F6F8; display: flex; align-items: center; justify-content: center;
+  background: #F1F5F1; display: flex; align-items: center; justify-content: center;
 }
 .fl-ico { font-size: 34rpx; color: var(--ink-4); line-height: 1; }
 .f-like.on { background: #FFE9EF; }
@@ -102,3 +102,5 @@
 .f-main.disabled { opacity: 0.6; }
 
 .skeleton-wrap { padding-top: 20rpx; }
+
+.fl-ico-img { width: 32rpx; height: 32rpx; }

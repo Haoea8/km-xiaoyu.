@@ -25,7 +25,7 @@
     <view class="card">
       <view class="esc-head">
         <view class="esc-title-row">
-          <view class="esc-shield">🛡</view>
+          <image class="esc-shield-img" src="/static/ui/shield.png" mode="aspectFit"/>
           <text class="esc-title">记录保障说明</text>
         </view>
         <view class="esc-status {{escrowStatus}}">{{escrowText}}</view>
@@ -61,7 +61,7 @@
 
     <!-- 交付信息 -->
     <view class="card addr-card">
-      <view class="addr-icon">📍</view>
+      <view class="addr-icon"><image class="addr-icon-img" src="/static/ui/place.png" mode="aspectFit"/></view>
       <view class="addr-main">
         <view class="addr-title">{{order.tradeMethod || '校内面交'}}</view>
         <view class="addr-sub">{{order.location || '校内'}}{{order.remark ? ' · 留言：' + order.remark : ''}}</view>
@@ -114,7 +114,7 @@
       <view class="tl">
         <view class="tl-item" wx:for="{{timeline}}" wx:key="time">
           <view class="tl-left">
-            <view class="tl-ico">{{item.icon}}</view>
+            <view class="tl-ico"><image class="tl-ico-img" src="/static/ui/tl-{{item.icon}}.png" mode="aspectFit"></image></view>
             <view class="tl-line" wx:if="{{index < timeline.length - 1}}"></view>
           </view>
           <view class="tl-body">

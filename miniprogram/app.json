@@ -32,13 +32,13 @@
   ],
   "window": {
     "navigationStyle": "custom",
-    "backgroundColor": "#F5F6F8",
+    "backgroundColor": "#FAF9F3",
     "backgroundTextStyle": "dark",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
     "custom": true,
-    "color": "#9AA0A6",
+    "color": "#8B9691",
     "selectedColor": "#1FA45B",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",

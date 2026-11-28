@@ -16,7 +16,7 @@
 .u-row { position: relative; display: flex; align-items: center; gap: 22rpx; }
 .u-avatar {
   width: 132rpx; height: 132rpx; border-radius: 42rpx;
-  border: 4rpx solid rgba(255, 255, 255, 0.5); background: #EDEFF2; flex-shrink: 0;
+  border: 4rpx solid rgba(255, 255, 255, 0.5); background: #F1F5F1; flex-shrink: 0;
 }
 .u-main { flex: 1; min-width: 0; }
 .u-name { font-size: 38rpx; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
@@ -42,7 +42,7 @@
   font-size: 29rpx; font-weight: 600;
 }
 .act-btn.follow { background: var(--brand-soft); color: var(--brand); }
-.act-btn.follow.on { background: #F2F4F7; color: var(--ink-3); font-weight: 400; }
+.act-btn.follow.on { background: #EDF4EF; color: var(--ink-3); font-weight: 400; }
 .act-btn.chat { background: var(--brand-grad); color: #fff; box-shadow: 0 8rpx 20rpx rgba(31, 164, 91, 0.26); }
 .act-btn.wide { flex: 1; background: var(--brand-soft); color: var(--brand); }
 
@@ -62,9 +62,9 @@
 .sec-title { font-size: 30rpx; font-weight: 700; }
 
 /* 宝贝区筛选：在售 / 全部（仅本人可见） */
-.tabs { display: flex; gap: 6rpx; padding: 4rpx; background: #F1F3F5; border-radius: 999rpx; }
+.tabs { display: flex; gap: 6rpx; padding: 4rpx; background: #EDF4EF; border-radius: 999rpx; }
 .tab { font-size: 22rpx; color: #6B7280; padding: 8rpx 22rpx; border-radius: 999rpx; line-height: 1.2; }
-.tab.on { background: #fff; color: var(--brand, #FF5A36); font-weight: 700; box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, .08); }
+.tab.on { background: #fff; color: var(--brand, #FF5A36); font-weight: 700; box-shadow: var(--shadow); }
 .grid { display: flex; flex-wrap: wrap; padding: 0 24rpx; gap: 20rpx; }
 /* ⚠️ 14rpx 不能改小。
    卡片宽度必须**略小于**容器的一半：
@@ -79,10 +79,10 @@
   box-shadow: var(--shadow);
 }
 .g-card:active { transform: scale(0.985); }
-.g-img { width: 100%; height: 320rpx; background: #F1F3F5; display: block; }
+.g-img { width: 100%; height: 320rpx; background: #F1F5F1; display: block; }
 .g-body { padding: 18rpx 20rpx 20rpx; }
 .g-title { font-size: 27rpx; line-height: 1.42; }
-.g-price { font-size: 32rpx; color: var(--brand); font-weight: 700; margin-top: 12rpx; }
+.g-price { font-size: 32rpx; color: var(--price, #E09600); font-weight: 700; margin-top: 12rpx; }
 .yuan { font-size: 22rpx; }
 
 .uid { text-align: center; font-size: 21rpx; color: var(--ink-4); padding: 34rpx 0 0; }

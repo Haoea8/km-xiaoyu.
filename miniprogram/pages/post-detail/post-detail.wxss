@@ -4,7 +4,7 @@
   margin: 8rpx 24rpx 0; padding: 26rpx 28rpx;
   background: #fff; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
-.p-avatar { width: 84rpx; height: 84rpx; border-radius: 26rpx; background: #EDEFF2; flex-shrink: 0; }
+.p-avatar { width: 84rpx; height: 84rpx; border-radius: 26rpx; background: #F1F5F1; flex-shrink: 0; }
 .p-author-main { flex: 1; min-width: 0; }
 .p-name { font-size: 30rpx; font-weight: 600; display: flex; align-items: center; gap: 10rpx; }
 .p-cert {
@@ -22,7 +22,7 @@
 }
 .p-content { font-size: 31rpx; line-height: 1.75; white-space: pre-wrap; word-break: break-all; }
 .p-images { display: flex; flex-direction: column; gap: 16rpx; margin-top: 22rpx; }
-.p-img { width: 100%; border-radius: 18rpx; background: #F1F3F5; }
+.p-img { width: 100%; border-radius: 18rpx; background: #F1F5F1; }
 .p-topics { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 24rpx; }
 .p-topic { font-size: 24rpx; color: var(--brand); background: var(--brand-soft); padding: 8rpx 22rpx; border-radius: 999rpx; }
 
@@ -67,14 +67,14 @@
 .c-hint { font-size: 24rpx; color: var(--brand); text-align: center; padding: 32rpx 0; }
 .c-item { display: flex; gap: 18rpx; padding: 22rpx 0; border-bottom: 2rpx solid var(--line); }
 .c-item:last-child { border-bottom: none; }
-.c-avatar { width: 64rpx; height: 64rpx; border-radius: 20rpx; background: #EDEFF2; flex-shrink: 0; }
+.c-avatar { width: 64rpx; height: 64rpx; border-radius: 20rpx; background: #F1F5F1; flex-shrink: 0; }
 .c-main { flex: 1; min-width: 0; }
 .c-name { font-size: 24rpx; color: var(--ink-2); font-weight: 500; }
 .c-text { font-size: 28rpx; line-height: 1.6; margin-top: 8rpx; word-break: break-all; }
 /* 回复关系：显示「回复 @某人：被回复内容摘要」，让人一眼看懂上下文 */
 .c-quote {
   margin-top: 8rpx; padding: 8rpx 14rpx; border-radius: 10rpx;
-  background: #F4F6F8; font-size: 23rpx; color: var(--ink-3);
+  background: #F1F5F1; font-size: 23rpx; color: var(--ink-3);
   word-break: break-all;
 }
 
@@ -120,7 +120,7 @@
 .c-reply-cancel { color: var(--brand); font-size: 28rpx; }
 .c-bar-row { display: flex; align-items: center; gap: 16rpx; }
 .c-input {
-  flex: 1; height: 72rpx; background: #F4F6F8; border-radius: 999rpx;
+  flex: 1; height: 72rpx; background: #F1F5F1; border-radius: 999rpx;
   padding: 0 28rpx; font-size: 28rpx;
 }
 .c-ph { color: var(--ink-4); font-size: 26rpx; }
@@ -138,12 +138,12 @@
 
 /* ---------- 评论配图（最多 3 张） ---------- */
 .c-imgs { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; }
-.c-img { width: 132rpx; height: 132rpx; border-radius: 12rpx; background: #EDEFF2; }
+.c-img { width: 132rpx; height: 132rpx; border-radius: 12rpx; background: #F1F5F1; }
 
 /* 输入条里已选的图 */
 .c-picked { display: flex; align-items: center; gap: 14rpx; padding: 12rpx 4rpx 0; }
 .cp-item { position: relative; width: 108rpx; height: 108rpx; }
-.cp-img { width: 108rpx; height: 108rpx; border-radius: 12rpx; background: #EDEFF2; }
+.cp-img { width: 108rpx; height: 108rpx; border-radius: 12rpx; background: #F1F5F1; }
 .cp-del {
   position: absolute; right: -8rpx; top: -8rpx;
   width: 36rpx; height: 36rpx; border-radius: 50%;
@@ -156,3 +156,5 @@
   display: flex; align-items: center; justify-content: center;
   font-size: 23rpx; color: var(--ink-3); background: #F2F3F5;
 }
+
+.pa-ico-img { width: 34rpx; height: 34rpx; }

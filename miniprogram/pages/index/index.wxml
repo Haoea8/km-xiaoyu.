@@ -20,7 +20,7 @@
     <view class="hero-sub-row">
       <view class="hero-sub">物品 · 代跑 · 拼单 · 租借 · 换物 · 交流</view>
       <view class="hero-groups" bindtap="goMyGroups">
-        <text class="hg-ico">👥</text>
+        <image class="hg-ico-img" src="/static/ui/group-white.png" mode="aspectFit"/>
         <text>我的拼单</text>
       </view>
     </view>
@@ -49,8 +49,18 @@
   <!-- 金刚区 -->
   <view class="kingkong">
     <view class="kk-item" wx:for="{{zones}}" wx:key="code" data-zone="{{item.code}}" bindtap="goZone">
-      <view class="kk-ico" style="background:{{item.bg}}">{{item.short}}</view>
+      <view class="kk-ico" style="background:{{item.tint}}">
+        <image class="kk-ico-img" src="/static/icons/{{item.code}}.png" mode="aspectFit"/>
+      </view>
       <text class="kk-name">{{item.name}}</text>
+    </view>
+    <!-- 客服反馈：第 10 格补齐 5+5 两行。跳 AI 客服会话（小校助手），
+         app.openChat({}) 不带 peerId 时服务端返回的就是 AI 会话。 -->
+    <view class="kk-item" bindtap="goService">
+      <view class="kk-ico" style="background:#C6E4E3">
+        <image class="kk-ico-img" src="/static/icons/support.png" mode="aspectFit"/>
+      </view>
+      <text class="kk-name">客服反馈</text>
     </view>
   </view>
 
@@ -63,7 +73,7 @@
         <view class="ai-badge">AI</view>
         <text class="sec-title">为你推荐</text>
       </view>
-      <view class="sec-more" bindtap="refreshRecommend">换一批 ⟳</view>
+      <view class="sec-more ic-row" bindtap="refreshRecommend"><text>换一批</text><image class="ic" src="/static/ui/refresh.png" mode="aspectFit"/></view>
     </view>
 
     <view class="rec-reason">
@@ -140,7 +150,7 @@
             <image wx:if="{{item.author.avatar}}" class="hp-av-img" src="{{item.author.avatar}}" mode="aspectFill"></image>
           </view>
           <text class="hp-name" data-id="{{item.author.id}}" catchtap="goUser">{{item.author.nickname}}</text>
-          <text class="hp-stat">♥ {{item.likeCount}} · 💬 {{item.commentCount}}</text>
+          <view class="hp-stat ic-row"><image class="ic" src="/static/ui/heart.png" mode="aspectFit"/><text>{{item.likeCount}}</text><text class="hp-dot">·</text><image class="ic" src="/static/ui/chat.png" mode="aspectFit"/><text>{{item.commentCount}}</text></view>
         </view>
       </view>
     </view>
@@ -188,8 +198,8 @@
     <view class="skeleton sk-block" style="height:300rpx;border-radius:24rpx"></view>
   </view>
 
-  <!-- 悬浮发布 -->
-  <view class="fab" bindtap="goPublish">＋</view>
+  <!-- 悬浮发布已移除：与 tabBar 中间「发布」重复（两者都是发商品）。
+       圈子/校园墙/资料等页面的 FAB 保留，各自发对应内容。 -->
   <view class="bottom-pad"></view>
 
   <!-- 公告弹窗（点首页公告横幅弹出）。

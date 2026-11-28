@@ -7,7 +7,7 @@
     <!-- 互动消息入口（点赞/评论/回复/收藏/想要/关注） -->
     <view class="it-card" bindtap="openInteraction">
       <view class="it-card-ico">
-        <text>🔔</text>
+        <image class="it-card-ico-img" src="/static/ui/bell.png" mode="aspectFit"/>
         <view wx:if="{{interactionUnread}}" class="badge it-card-badge">{{interactionUnread > 99 ? '99+' : interactionUnread}}</view>
       </view>
       <view class="it-card-main">
@@ -64,12 +64,18 @@
       </view>
     </view>
 
-    <empty wx:if="{{!loading && !people.length}}" text="还没有私信" sub="去逛逛好物，和卖家聊一聊吧"></empty>
+    <empty
+      wx:if="{{!loading && !people.length}}"
+      icon="mail"
+      text="还没有私信"
+      sub="去逛逛好物，和卖家聊一聊吧"
+      action="去逛逛好物"
+      bind:action="goExplore"></empty>
   </block>
 
   <!-- 未登录 -->
   <view wx:else class="guest">
-    <view class="guest-ico">💬</view>
+    <image class="guest-ico-img" src="/static/ui/chat-dk.png" mode="aspectFit"/>
     <view class="guest-title">登录后查看消息</view>
     <view class="guest-sub">和同学实时聊天、咨询 AI 客服</view>
     <view class="guest-btn" bindtap="goLogin">微信一键登录</view>

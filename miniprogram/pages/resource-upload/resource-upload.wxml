@@ -7,7 +7,7 @@
   <view class="card">
     <view class="card-title">资料文件</view>
     <view wx:if="{{!file}}" class="file-picker" bindtap="chooseFile">
-      <view class="fp-ico">📄</view>
+      <view class="fp-ico"><image class="fp-ico-img" src="/static/ui/doc.png" mode="aspectFit"/></view>
       <view class="fp-title">选择要分享的文件</view>
       <view class="fp-sub">支持 PDF / Word / PPT / Excel / ZIP / 代码等，最大 30MB</view>
     </view>

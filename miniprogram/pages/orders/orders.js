@@ -303,5 +303,8 @@ Page({
     const idx = e.currentTarget.dataset.idx;
     const key = 'list[' + idx + '].counterpart.avatar';
     this.setData({ [key]: '' });
-  }
+  },
+
+  /** 空态按钮：回首页逛 */
+  goExplore() { wx.switchTab({ url: '/pages/index/index' }); }
 });

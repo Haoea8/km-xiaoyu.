@@ -1,9 +1,18 @@
-<view class="empty-wrap">
-  <view class="empty-art empty-art-{{icon}}">
-    <view class="ea-body"></view>
-    <view class="ea-deco"></view>
+<!--
+  空态组件（升级版）
+  · 默认：浅绿圆底 + 图标 + 主文案 + 副文案 + 绿胶囊按钮
+    —— 不传 action 就自动退化成"只有文案"的极简态
+  · compact：白卡内嵌、图标在左文案在右，用在页面里的局部区块
+  · 图标默认按 icon 名取 /static/empty/<icon>.png（box / chat / order / search / net / star），
+    也可以直接传 src 指定任意图片
+-->
+<view class="empty-wrap {{compact ? 'is-compact' : ''}}">
+  <view class="empty-art">
+    <image class="empty-art-img" src="{{src || '/static/empty/' + icon + '.png'}}" mode="aspectFit"></image>
   </view>
-  <view class="empty-text">{{text}}</view>
-  <view class="empty-tip" wx:if="{{tip}}">{{tip}}</view>
-  <view class="empty-action" wx:if="{{action}}" bindtap="onAction">{{action}}</view>
+  <view class="empty-main">
+    <view class="empty-text">{{text}}</view>
+    <view class="empty-tip" wx:if="{{tip || sub}}">{{tip || sub}}</view>
+    <view class="empty-action" wx:if="{{action}}" bindtap="onAction">{{action}}</view>
+  </view>
 </view>

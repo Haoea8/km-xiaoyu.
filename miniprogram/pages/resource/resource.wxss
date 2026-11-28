@@ -48,7 +48,7 @@
 .course {
   flex-shrink: 0; margin-right: 14rpx;
   font-size: 23rpx; color: var(--ink-3);
-  background: #F4F6F8; padding: 10rpx 24rpx; border-radius: 999rpx;
+  background: #F1F5F1; padding: 10rpx 24rpx; border-radius: 999rpx;
 }
 .course.on { background: #E4F6EC; color: #178A4A; font-weight: 600; }
 .course-n { font-size: 19rpx; opacity: 0.7; }
@@ -66,7 +66,7 @@
   padding: 24rpx; margin-bottom: 20rpx;
   box-shadow: var(--shadow);
 }
-.r-card:active { background: #FAFBFC; }
+.r-card:active { background: #F1F5F1; }
 .r-type {
   width: 128rpx; height: 128rpx; border-radius: 22rpx; flex-shrink: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6rpx;

@@ -33,8 +33,13 @@
     <post-card wx:for="{{list}}" wx:key="id" post="{{item}}" bind:like="onLike" />
   </view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="{{type==='listing' ? '还没有收藏的物品' : '还没有收藏的帖子'}}" sub="看到喜欢的点个收藏吧"></empty>
-  <view wx:if="{{!loading && !list.length}}" class="go-btn" bindtap="goExplore">去首页逛逛 ›</view>
+  <empty
+    wx:if="{{!loading && !list.length}}"
+    icon="star"
+    text="{{type==='listing' ? '还没有收藏的物品' : '还没有收藏的帖子'}}"
+    sub="看到喜欢的点个收藏吧"
+    action="去首页逛逛"
+    bind:action="goExplore"></empty>
 
   <view wx:if="{{loading}}" class="skeleton-wrap">
     <view class="skeleton sk-row" wx:for="{{[1,2,3]}}" wx:key="*this"></view>

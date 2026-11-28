@@ -18,7 +18,7 @@
         <view class="it-av" data-uid="{{item.actorId}}" catchtap="openActor">
           <view class="it-av-bg" style="background:{{item.av.bg}};color:{{item.av.fg}}">{{item.av.letter}}</view>
           <image wx:if="{{item.avatar}}" class="it-av-img" src="{{item.avatar}}" mode="aspectFill"></image>
-          <view class="it-ico">{{item.icon}}</view>
+          <view class="it-ico"><image class="it-ico-img" src="/static/ui/nt-{{item.icon}}.png" mode="aspectFit"></image></view>
         </view>
 
         <view class="it-main">
@@ -40,14 +40,20 @@
       <view class="skeleton sk-row" wx:for="{{[1,2,3,4]}}" wx:key="*this"></view>
     </view>
 
-    <empty wx:if="{{!loading && !list.length}}" text="还没有互动消息" sub="别人点赞、评论、收藏了你的内容就会出现在这里"></empty>
+    <empty
+      wx:if="{{!loading && !list.length}}"
+      icon="heart"
+      text="还没有互动消息"
+      sub="别人点赞、评论、收藏了你的内容就会出现在这里"
+      action="去逛逛"
+      bind:action="goExplore"></empty>
 
     <view wx:if="{{!loading && list.length && !hasMore}}" class="list-end">没有更多了</view>
   </block>
 
   <!-- 未登录 -->
   <view wx:else class="guest">
-    <view class="guest-ico">🔔</view>
+    <image class="guest-ico-img" src="/static/ui/bell.png" mode="aspectFit"/>
     <view class="guest-title">登录后查看互动消息</view>
     <view class="guest-sub">谁赞了你、评论了你、收藏了你，都会在这里</view>
     <view class="guest-btn" bindtap="goLogin">微信一键登录</view>

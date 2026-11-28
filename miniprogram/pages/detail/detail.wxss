@@ -1,7 +1,7 @@
 /* ---------- 轮播 ---------- */
 .d-swiper { position: relative; }
 .d-swiper-box { width: 100%; height: 750rpx; }
-.d-img { width: 100%; height: 750rpx; background: #EDEFF2; }
+.d-img { width: 100%; height: 750rpx; background: #F1F5F1; }
 .d-count {
   position: absolute; right: 28rpx; bottom: 28rpx;
   background: rgba(0, 0, 0, 0.42); color: #fff;
@@ -19,14 +19,16 @@
 /* ---------- 主信息 ---------- */
 .d-main { margin: -40rpx 24rpx 0; position: relative; padding: 30rpx 28rpx; border-radius: var(--radius-lg); }
 .d-price-row { display: flex; align-items: baseline; gap: 12rpx; flex-wrap: wrap; }
-.d-big { font-size: 56rpx; }
-.d-unit { font-size: 22rpx; color: var(--ink-3); margin-left: 6rpx; }
+/* A 方案：价格压过标题 —— 68 / 30 / 20 三级字号拉开，标题只做说明 */
+.d-big { font-size: 68rpx; letter-spacing: -1rpx; }
+.d-main .price-sym { font-size: 28rpx; }
+.d-unit { font-size: 20rpx; color: var(--ink-3); margin-left: 6rpx; }
 .d-mode {
   font-size: 21rpx; padding: 4rpx 16rpx; border-radius: 8rpx;
   margin-left: auto; font-weight: 600;
 }
-.d-title { font-size: 34rpx; font-weight: 700; line-height: 1.45; margin-top: 20rpx; }
-.d-stats { display: flex; gap: 28rpx; font-size: 22rpx; color: var(--ink-4); margin-top: 18rpx; }
+.d-title { font-size: 30rpx; font-weight: 600; line-height: 1.5; margin-top: 16rpx; color: var(--ink); }
+.d-stats { display: flex; gap: 24rpx; font-size: 20rpx; color: var(--ink-4); margin-top: 20rpx; }
 .d-tags { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
 
 /* ---------- 通用卡片 ---------- */
@@ -52,13 +54,13 @@
 .g-list { display: flex; flex-direction: column; gap: 18rpx; }
 .g-item {
   display: flex; align-items: center; gap: 18rpx;
-  padding: 20rpx; border-radius: 18rpx; background: #FAFBFC;
+  padding: 20rpx; border-radius: 18rpx; background: #F1F5F1;
 }
-.g-item:active { background: #F2F4F7; }
+.g-item:active { background: #F1F5F1; }
 .g-avatars { display: flex; flex-shrink: 0; }
 .g-avatar {
   width: 56rpx; height: 56rpx; border-radius: 50%;
-  border: 3rpx solid #fff; background: #EDEFF2;
+  border: 3rpx solid #fff; background: #F1F5F1;
   margin-left: -16rpx;
 }
 .g-avatar:first-child { margin-left: 0; }
@@ -129,7 +131,7 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .d-rel-item:active { transform: scale(0.97); box-shadow: var(--shadow-hover); }
-.d-rel-img { width: 100%; height: 220rpx; border-radius: 14rpx; background: #F1F3F5; }
+.d-rel-img { width: 100%; height: 220rpx; border-radius: 14rpx; background: #F1F5F1; }
 .d-rel-title { font-size: 24rpx; margin-top: 12rpx; }
 .d-rel-item .price { margin-top: 6rpx; display: block; }
 
@@ -138,7 +140,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   background: #fff; padding: 16rpx 20rpx calc(16rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 14rpx;
-  box-shadow: 0 -6rpx 24rpx rgba(31, 35, 40, 0.06);
+  box-shadow: var(--shadow-float);
 }
 .d-f-btn { display: flex; flex-direction: column; align-items: center; gap: 4rpx; width: 84rpx; flex-shrink: 0; }
 .d-f-btn text { font-size: 19rpx; color: var(--ink-3); }
@@ -154,6 +156,7 @@
 .d-f-star::after { content: '☆'; }
 .d-f-star.on::after { content: '★'; color: var(--brand); }
 /* 想要：未想要空心爱心 → 已想要实心爱心 */
+.d-f-ico-img { width: 34rpx; height: 34rpx; }
 .d-f-heart::after { content: '♡'; }
 .d-f-heart.on::after { content: '♥'; color: #FF3B6B; }
 /* 举报：感叹号（用 ASCII 字符，任何机型都有字形且可着色） */

@@ -17,7 +17,8 @@
       <view class="tb-pub-text">发布</view>
     </block>
     <block wx:else>
-      <view class="tb-ico tb-ico-{{item.key}}">
+      <view class="tb-ico">
+        <image class="tb-img" src="/static/tabbar/{{item.key}}{{selected === index ? '-on' : ''}}.png" mode="aspectFit"/>
         <view class="tb-badge" wx:if="{{item.key === 'message' && unread > 0}}">{{unread > 99 ? '99+' : unread}}</view>
       </view>
       <view class="tb-text">{{item.text}}</view>

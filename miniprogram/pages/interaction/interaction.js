@@ -16,12 +16,17 @@ const app = getApp();
 const api = require('../../utils/api');
 const util = require('../../utils/util');
 
-/** 每行头像右下角的小角标 —— 一眼看出是「赞」还是「评论」还是「关注」 */
+/**
+ * 每行头像右下角的小角标 —— 一眼看出是「赞」还是「评论」还是「关注」
+ * 值是 /static/ui/nt-<值>.png 的文件名片段（图标在 wxml 里拼路径）。
+ * 语义配色：赞红 #F0484A · 评论蓝 #2A9EE0 · 回复灰 #929AA5 ·
+ *          收藏琥珀 #FFB300 · 想要/关注绿 #1FA45B · 默认通知琥珀 #E09600
+ */
 const TYPE_ICON = {
-  post_like: '👍', post_comment: '💬', comment_reply: '↩️', comment_like: '👍',
-  wall_like: '👍', wall_comment: '💬', wall_comment_like: '👍',
-  listing_fav: '⭐', listing_want: '🤝', post_fav: '⭐',
-  resource_like: '👍', follow: '➕'
+  post_like: 'like', post_comment: 'comment', comment_reply: 'reply', comment_like: 'like',
+  wall_like: 'like', wall_comment: 'comment', wall_comment_like: 'like',
+  listing_fav: 'fav', listing_want: 'want', post_fav: 'fav',
+  resource_like: 'like', follow: 'follow'
 };
 
 /** 「原帖 / 商品 / 墙贴」—— 有评论正文时，用它标出评论挂在哪个内容下面 */
@@ -116,7 +121,7 @@ Page({
     const srcName = SRC_NAME[r.targetType] || '';
     return {
       id: r.id,
-      icon: TYPE_ICON[r.type] || '🔔',
+      icon: TYPE_ICON[r.type] || 'default',
       actorId: Number(actor.id) || 0,
       actorName: actor.nickname || '有用户',
       avatar: api.abs(actor.avatar || ''),
@@ -154,5 +159,8 @@ Page({
     wx.navigateTo({ url: '/pages/user/user?id=' + uid });
   },
 
-  goLogin() { wx.navigateTo({ url: '/pages/login/login' }); }
+  goLogin() { wx.navigateTo({ url: '/pages/login/login' }); },
+
+  /** 空态按钮：回首页逛 */
+  goExplore() { wx.switchTab({ url: '/pages/index/index' }); }
 });

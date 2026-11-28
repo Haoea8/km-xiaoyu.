@@ -14,14 +14,26 @@
 
   <!-- 说明 -->
   <view class="tip">
-    <text class="tip-ico">🛡</text>
+    <image class="tip-ico-img" src="/static/ui/shield.png" mode="aspectFit"/>
     <text>余额仅供记录，不涉及真实资金流转；记录可自行清空或调整。</text>
   </view>
 
   <!-- 明细 -->
   <view class="card">
     <view class="card-title">变动明细</view>
-    <view wx:if="{{!loading && !transactions.length}}" class="empty-tx">还没有记录</view>
+    <block wx:if="{{loading}}">
+      <view class="tx sk-tx" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="tx-left">
+          <view class="sk-bar skeleton" style="width:180rpx"></view>
+          <view class="sk-bar-sm skeleton" style="width:120rpx;margin-top:12rpx"></view>
+        </view>
+        <view class="tx-right">
+          <view class="sk-bar skeleton" style="width:110rpx"></view>
+          <view class="sk-bar-sm skeleton" style="width:96rpx;margin-top:12rpx"></view>
+        </view>
+      </view>
+    </block>
+    <view wx:elif="{{!transactions.length}}" class="empty-tx">还没有记录</view>
     <view class="tx" wx:for="{{transactions}}" wx:key="id">
       <view class="tx-left">
         <view class="tx-note">{{item.note || item.typeText}}</view>

@@ -3,7 +3,7 @@
   background: #fff;
 }
 .nb-transparent { background: transparent; }
-.nb-line { box-shadow: 0 1rpx 0 rgba(0, 0, 0, 0.05); }
+.nb-line { box-shadow: var(--shadow); }
 .nb-inner {
   display: flex; align-items: center; justify-content: center;
   padding: 0 24rpx; position: relative;

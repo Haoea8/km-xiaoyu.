@@ -4,11 +4,22 @@
   </navbar>
 
   <view class="tip">
-    <text class="tip-ico">📍</text>
+    <image class="tip-ico-img" src="/static/ui/place.png" mode="aspectFit"/>
     <text>校内交付建议约定公共场所（宿舍楼下 / 图书馆门口 / 食堂），更安全也更方便。</text>
   </view>
 
-  <view class="list">
+  <view wx:if="{{loading}}" class="list">
+    <view class="sk-item sk-item-col" wx:for="{{[1,2]}}" wx:key="*this">
+      <view style="display:flex;align-items:center;gap:16rpx">
+        <view class="sk-bar skeleton" style="width:150rpx"></view>
+        <view class="sk-bar-sm skeleton" style="width:180rpx"></view>
+      </view>
+      <view class="sk-bar skeleton" style="width:76%;margin-top:18rpx"></view>
+      <view class="sk-bar-sm skeleton" style="width:46%;margin-top:24rpx"></view>
+    </view>
+  </view>
+
+  <view class="list" wx:else>
     <view class="a-card" wx:for="{{list}}" wx:key="id">
       <view class="a-main" data-id="{{item.id}}" bindtap="openEdit">
         <view class="a-head">
@@ -26,7 +37,11 @@
     </view>
   </view>
 
-  <empty wx:if="{{!loading && !list.length}}" text="还没有保存交付地点" sub="添加后确认时可以一键选择"></empty>
+  <empty
+    wx:if="{{!loading && !list.length}}"
+    icon="place"
+    text="还没有保存交付地点"
+    sub="点下方按钮添加，确认订单时可以一键选择"></empty>
 
   <view class="bottom-pad"></view>
   <view class="fab-text" bindtap="openAdd">＋ 新增交付地点</view>

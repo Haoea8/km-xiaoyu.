@@ -65,7 +65,7 @@ Page({
         id: 'post-' + p.id,
         type: 'post',
         typeText: '圈子帖子',
-        icon: '💬',
+        icon: 'chat',
         title: String(p.content || '').replace(/\s+/g, ' ').slice(0, 80) || '（无正文）',
         cover: api.abs((p.images && p.images[0]) || ''),
         meta: '赞 ' + ((p.likes || []).length) + ' · 评论 ' + (p.commentCount || 0),
@@ -80,7 +80,7 @@ Page({
         id: 'wall-' + w.id,
         type: 'wall',
         typeText: '校园墙',
-        icon: '❤️',
+        icon: 'heart',
         title: String(w.content || '').replace(/\s+/g, ' ').slice(0, 80) || '（无正文）',
         cover: '',
         meta: '赞 ' + Math.round((w.likeBase || 0) + (w.likes || []).length) + ' · 评论 ' + (w.commentCount || 0),
@@ -95,7 +95,7 @@ Page({
         id: 'res-' + r.id,
         type: 'resource',
         typeText: '学习资料',
-        icon: '📚',
+        icon: 'book',
         title: r.title || '（无标题）',
         cover: api.abs(r.cover || ''),
         meta: '下载 ' + (r.downloads || 0) + ' · 赞 ' + (r.likes || 0),
@@ -128,5 +128,10 @@ Page({
     const item = this.data.list[Number(e.currentTarget.dataset.i)];
     if (!item || !item.link) return;
     wx.navigateTo({ url: item.link, fail: () => wx.showToast({ title: '内容可能已被删除', icon: 'none' }) });
+  },
+
+  /** 空态按钮：自己看自己 → 去发帖；看别人 → 空字符串（按钮不渲染） */
+  goPostCreate() {
+    wx.navigateTo({ url: '/pages/post-create/post-create' });
   }
 });

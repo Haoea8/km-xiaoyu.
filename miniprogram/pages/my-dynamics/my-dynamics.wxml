@@ -10,12 +10,22 @@
       bindtap="onTab">{{item.label}}</view>
   </view>
 
-  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <!-- 加载态：骨架跟真实卡片同结构（标签行 + 标题 + meta），不闪白屏 -->
+  <view wx:if="{{loading}}" class="sk-list">
+    <view class="sk-item sk-item-col" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="sk-bar-sm skeleton" style="width:32%;height:30rpx"></view>
+      <view class="sk-bar skeleton" style="width:92%;margin-top:22rpx"></view>
+      <view class="sk-bar skeleton" style="width:64%;margin-top:14rpx"></view>
+    </view>
+  </view>
 
   <block wx:elif="{{list.length}}">
     <view class="dyn" wx:for="{{list}}" wx:key="id" data-i="{{index}}" bindtap="open">
       <view class="dy-head">
-        <text class="dy-type t-{{item.type}}">{{item.icon}} {{item.typeText}}</text>
+        <view class="dy-type t-{{item.type}}">
+          <image class="dy-type-ico" src="/static/ui/type-{{item.icon}}.png" mode="aspectFit"></image>
+          <text>{{item.typeText}}</text>
+        </view>
         <text class="dy-time">{{item.timeText}}</text>
       </view>
       <view class="dy-body">
@@ -28,7 +38,14 @@
     </view>
   </block>
 
-  <empty wx:else text="还没有发过动态" sub="{{isMe ? '去圈子发个帖、或到校园墙说两句' : 'TA 还没发过内容'}}"></empty>
+  <empty
+    wx:else
+    icon="mood"
+    text="还没有发过动态"
+    sub="{{isMe ? '去圈子发个帖、或到校园墙说两句' : 'TA 还没发过内容'}}"
+    action="{{isMe ? '去圈子发帖' : ''}}"
+    bind:action="goPostCreate"
+  ></empty>
 
   <view class="pad"></view>
 </view>

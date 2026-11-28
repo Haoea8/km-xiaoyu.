@@ -1,6 +1,6 @@
 .nb-dot {
   font-size: 21rpx; color: var(--ink-3);
-  padding: 4rpx 16rpx; border-radius: 999rpx; background: #F2F4F7;
+  padding: 4rpx 16rpx; border-radius: 999rpx; background: #F1F5F1;
 }
 .nb-dot.on { color: var(--green); background: #E6F8F0; }
 
@@ -11,7 +11,7 @@
   background: #fff; border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
-.it-card:active { background: #FAFBFC; }
+.it-card:active { background: #F1F5F1; }
 .it-card-ico {
   position: relative; width: 84rpx; height: 84rpx; border-radius: 28rpx;
   background: var(--brand-soft);
@@ -34,7 +34,7 @@
   background: linear-gradient(120deg, #2B3242 0%, #3D3350 55%, #4A2E43 100%);
   border-radius: var(--radius-lg);
   display: flex; align-items: center; gap: 22rpx;
-  box-shadow: 0 14rpx 36rpx rgba(43, 50, 66, 0.28);
+  box-shadow: var(--shadow-float);
 }
 .ai-glow {
   position: absolute; right: -60rpx; top: -60rpx;
@@ -75,10 +75,10 @@
   padding: 26rpx 24rpx; margin-bottom: 16rpx;
   box-shadow: var(--shadow);
 }
-.conv:active { background: #FAFBFC; }
+.conv:active { background: #F1F5F1; }
 
 .conv-avatar-wrap { position: relative; flex-shrink: 0; }
-.conv-avatar { width: 92rpx; height: 92rpx; border-radius: 30rpx; background: #EDEFF2; display: block; }
+.conv-avatar { width: 92rpx; height: 92rpx; border-radius: 30rpx; background: #F1F5F1; display: block; }
 .conv-initial {
   display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, #A9B4C4, #8D9AA8);
@@ -108,3 +108,6 @@
 .skeleton-wrap { padding: 24rpx; }
 .sk-row { height: 144rpx; margin-bottom: 16rpx; border-radius: var(--radius); }
 .bottom-pad { height: calc(180rpx + env(safe-area-inset-bottom)); }
+
+.it-card-ico-img { width: 40rpx; height: 40rpx; display: block; }
+.guest-ico-img { width: 96rpx; height: 96rpx; display: block; margin: 0 auto; }

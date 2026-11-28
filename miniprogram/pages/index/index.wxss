@@ -159,11 +159,11 @@
 }
 .kk-item:active { transform: scale(0.94); }
 .kk-ico {
-  width: 88rpx; height: 88rpx; border-radius: 28rpx;
+  width: 88rpx; height: 88rpx; border-radius: 34rpx;
   display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 34rpx; font-weight: 700;
-  box-shadow: 0 3rpx 8rpx rgba(31, 35, 40, 0.06), 0 10rpx 20rpx rgba(31, 35, 40, 0.12);
 }
+/* 实心图标（浅色底方案）：分区色 15% 底 + 深色实心 PNG */
+.kk-ico-img { width: 40rpx; height: 40rpx; }
 .kk-name { font-size: 22rpx; color: var(--ink-2); margin-top: 12rpx; text-align: center; }
 
 /* ---------- 特色入口 ---------- */
@@ -219,7 +219,7 @@
   font-size: 19rpx; color: var(--purple); background: #F1EDFE;
   padding: 3rpx 14rpx; border-radius: 999rpx;
 }
-.rr-tag.cold { color: var(--ink-3); background: #F2F4F7; }
+.rr-tag.cold { color: var(--ink-3); background: #EDF4EF; }
 
 .rt-scroll { white-space: nowrap; display: flex; padding: 0 24rpx 20rpx;
   height: 86rpx;
@@ -241,7 +241,7 @@
 .wf-card:active { transform: scale(0.985); }
 /* 图片高度固定 → 卡片高度只由「固定行数的标题」决定。
    高度用 rpx，随屏幕宽度等比缩放，所以换机型时比例完全一致。 */
-.wf-img { width: 100%; height: 320rpx; background: #F1F3F5; display: block; }
+.wf-img { width: 100%; height: 320rpx; background: #F1F5F1; display: block; }
 .wf-body { padding: 18rpx 20rpx 20rpx; }
 /* ⚠️ 标题必须恒定占 2 行高度（height = 2 × line-height = 2 × 38rpx）。
    原来只靠 ellipsis2 自适应 1~2 行，于是「1 行标题」的卡片比「2 行标题」的
@@ -277,7 +277,7 @@
   background: #fff; border-radius: var(--radius);
   padding: 22rpx 24rpx; box-shadow: var(--shadow);
 }
-.topic-card:active { background: #FAFBFC; }
+.topic-card:active { background: #F1F5F1; }
 .tc-name { font-size: 27rpx; font-weight: 600; color: var(--brand); }
 .tc-count { font-size: 21rpx; color: var(--ink-4); margin-top: 6rpx; }
 
@@ -288,12 +288,12 @@
   background: #fff; border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.hot-post:active { background: #FAFBFC; }
-.hp-img { width: 150rpx; height: 150rpx; border-radius: 16rpx; background: #F1F3F5; flex-shrink: 0; }
+.hot-post:active { background: #F1F5F1; }
+.hp-img { width: 150rpx; height: 150rpx; border-radius: 16rpx; background: #F1F5F1; flex-shrink: 0; }
 .hp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .hp-content { font-size: 27rpx; line-height: 1.5; }
 .hp-meta { display: flex; align-items: center; gap: 10rpx; margin-top: auto; padding-top: 14rpx; }
-.hp-avatar { width: 36rpx; height: 36rpx; border-radius: 50%; background: #EDEFF2; }
+.hp-avatar { width: 36rpx; height: 36rpx; border-radius: 50%; background: #F1F5F1; }
 /* 头像字标兜底：字标在下、图片盖上（图片空/失败就露出首字，不会是白块） */
 .hp-av { position: relative; overflow: hidden; flex-shrink: 0; width: 36rpx; height: 36rpx; border-radius: 50%; }
 .hp-av-txt {
@@ -310,3 +310,5 @@
 .skeleton-wrap { padding: 0 24rpx; }
 .sk-block { margin-bottom: 24rpx; }
 .bottom-pad { height: calc(180rpx + env(safe-area-inset-bottom)); }
+
+.hg-ico-img { width: 24rpx; height: 24rpx; display: block; }

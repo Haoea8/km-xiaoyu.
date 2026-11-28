@@ -49,7 +49,7 @@
       <view class="g-auto" wx:if="{{listing.status === 'on' && !isMine}}" bindtap="onJoinGroup">自动拼单</view>
     </view>
 
-    <view class="g-tip" wx:if="{{autoTip}}">💡 {{autoTip}}</view>
+    <view class="g-tip" wx:if="{{autoTip}}"><image class="ic" src="/static/ui/bulb.png" mode="aspectFit"/> {{autoTip}}</view>
 
     <view class="g-list" wx:if="{{groups.length}}">
       <view class="g-item" wx:for="{{groups}}" wx:key="id" data-id="{{item.id}}" bindtap="goGroup">
@@ -152,11 +152,11 @@
   <!-- 底部操作栏 -->
   <view class="d-footer">
     <view class="d-f-btn" bindtap="onFav">
-      <view class="d-f-ico d-f-star {{fav ? 'on' : ''}}"></view>
+      <image class="d-f-ico-img" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
       <text>{{fav ? '已收藏' : '收藏'}}</text>
     </view>
     <view class="d-f-btn" bindtap="onWant">
-      <view class="d-f-ico d-f-heart {{want ? 'on' : ''}}"></view>
+      <image class="d-f-ico-img" src="/static/ui/{{want ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
       <text>{{want ? '已想要' : '想要'}}</text>
     </view>
     <view class="d-f-btn" bindtap="onReport" wx:if="{{!isMine}}">
@@ -164,7 +164,7 @@
       <text>举报</text>
     </view>
     <view class="d-f-btn" bindtap="onManage" wx:if="{{isMine}}">
-      <view class="d-f-ico d-f-gear"></view>
+      <image class="d-f-ico-img" src="/static/ui/gear.png" mode="aspectFit"/>
       <text>管理</text>
     </view>
     <block wx:if="{{!isMine}}">

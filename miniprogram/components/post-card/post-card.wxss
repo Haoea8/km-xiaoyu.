@@ -1,4 +1,4 @@
-.pc { background: #fff; border-radius: 24rpx; padding: 28rpx; box-shadow: 0 6rpx 24rpx rgba(31, 35, 40, 0.06); }
+.pc { background: var(--card); border-radius: 24rpx; padding: 28rpx; box-shadow: var(--shadow); }
 .pc:active { transform: scale(0.99); }
 .pc-head { display: flex; align-items: center; }
 /* 头像：字标在底、图片盖在上面（图片空/失败就露出字标，避免白圆） */
@@ -20,7 +20,7 @@
 }
 .pc-content { margin-top: 20rpx; font-size: 28rpx; line-height: 1.6; color: #333941; }
 .pc-imgs { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 20rpx; }
-.pc-img { border-radius: 14rpx; background: #F1F3F5; }
+.pc-img { border-radius: 14rpx; background: #F1F5F1; }
 .pc-foot { display: flex; align-items: center; gap: 40rpx; margin-top: 24rpx; }
 /* 点击区域用小内边距放大，避免细图标难点中 */
 .pc-act { display: flex; align-items: center; font-size: 24rpx; color: #7A828E; gap: 8rpx; padding: 6rpx 4rpx; }

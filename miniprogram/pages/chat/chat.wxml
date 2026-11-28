@@ -127,7 +127,7 @@
         bindinput="onInput"
         bindconfirm="onSend"
         bindblur="onBlur" />
-      <view class="ib-emoji" bindtap="toggleEmoji">☺</view>
+      <view class="ib-emoji" bindtap="toggleEmoji"><image class="ib-emoji-img" src="/static/ui/mood.png" mode="aspectFit"/></view>
       <view class="ib-send {{input?'on':''}}" bindtap="onSend">发送</view>
     </view>
 
@@ -149,19 +149,19 @@
       <block wx:else>
         <view class="more-actions">
           <view class="ma-item" bindtap="sendImage">
-            <view class="ma-ico ico-img">🖼</view>
+            <view class="ma-ico ico-img"><image class="ma-ico-img" src="/static/ui/img-blue.png" mode="aspectFit"/></view>
             <text class="ma-label">图片</text>
           </view>
           <view class="ma-item" bindtap="toggleQuick">
-            <view class="ma-ico ico-quick">💬</view>
+            <view class="ma-ico ico-quick"><image class="ma-ico-img" src="/static/ui/chat-green.png" mode="aspectFit"/></view>
             <text class="ma-label">常用语</text>
           </view>
           <view class="ma-item" bindtap="goOrder">
-            <view class="ma-ico ico-order">📋</view>
+            <view class="ma-ico ico-order"><image class="ma-ico-img" src="/static/ui/receipt-purple.png" mode="aspectFit"/></view>
             <text class="ma-label">我的订单</text>
           </view>
           <view class="ma-item" bindtap="goMine">
-            <view class="ma-ico ico-mine">🧑</view>
+            <view class="ma-ico ico-mine"><image class="ma-ico-img" src="/static/ui/person-teal.png" mode="aspectFit"/></view>
             <text class="ma-label">我的主页</text>
           </view>
         </view>

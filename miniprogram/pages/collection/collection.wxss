@@ -17,8 +17,8 @@
   padding: 22rpx; margin-bottom: 20rpx;
   box-shadow: var(--shadow);
 }
-.f-card:active { background: #FAFBFC; }
-.f-img { width: 190rpx; height: 190rpx; border-radius: 18rpx; background: #F1F3F5; flex-shrink: 0; }
+.f-card:active { background: #F1F5F1; }
+.f-img { width: 190rpx; height: 190rpx; border-radius: 18rpx; background: #F1F5F1; flex-shrink: 0; }
 .f-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .f-title { font-size: 28rpx; font-weight: 600; line-height: 1.42; }
 .f-meta { display: flex; align-items: center; gap: 16rpx; margin-top: 12rpx; }

@@ -88,3 +88,5 @@
   box-shadow: 0 10rpx 26rpx rgba(31, 164, 91, 0.3);
 }
 .sheet-submit.disabled { opacity: 0.6; }
+
+.tip-ico-img { width: 26rpx; height: 26rpx; display: block; flex-shrink: 0; }

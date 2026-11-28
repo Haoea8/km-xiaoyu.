@@ -12,8 +12,8 @@
         <view class="h-title">{{r.title}}</view>
         <view class="h-meta">
           <text wx:if="{{r.course}}" class="h-course">{{r.course}}</text>
-          <text class="h-stat">⬇ {{r.downloads || 0}} 次下载</text>
-          <text class="h-stat">♥ {{r.likeCount || 0}}</text>
+          <view class="h-stat ic-row"><image class="ic" src="/static/ui/download.png" mode="aspectFit"/><text>{{r.downloads || 0}} 次下载</text></view>
+          <view class="h-stat ic-row"><image class="ic" src="/static/ui/{{r.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{r.likeCount || 0}}</text></view>
         </view>
       </view>
     </view>
@@ -60,7 +60,7 @@
           <view class="rel-type" style="background:{{item.typeColor}}1A;color:{{item.typeColor}}">{{item.typeText}}</view>
           <view class="rel-main">
             <view class="rel-title ellipsis">{{item.title}}</view>
-            <view class="rel-meta">{{item.course || '通用'}} · ⬇ {{item.downloads || 0}}</view>
+            <view class="rel-meta ic-row" style="display:flex;align-items:center;gap:6rpx">{{item.course || '通用'}} · <image class="ic" src="/static/ui/download.png" mode="aspectFit"/>{{item.downloads || 0}}</view>
           </view>
         </view>
       </view>
@@ -73,7 +73,7 @@
       <view class="f-btn" bindtap="onPreview">复制链接</view>
       <view class="f-btn" bindtap="onReport">{{r.isMine ? '删除' : '举报'}}</view>
       <view class="f-like {{r.liked ? 'on' : ''}}" bindtap="onLike">
-        <text class="fl-ico">♥</text>
+        <image class="fl-ico-img" src="/static/ui/{{r.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
       </view>
       <view class="f-main {{downloading ? 'disabled' : ''}}" bindtap="onDownload">
         {{downloading ? '下载中…' : '下载资料'}}

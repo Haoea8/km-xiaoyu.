@@ -236,6 +236,12 @@ Page({
     wx.navigateTo({ url: '/pages/zone/zone?zone=' + e.currentTarget.dataset.zone });
   },
 
+  /** 金刚区「客服反馈」：直接进 AI 客服（小校助手）会话 */
+  goService() {
+    if (!app.guard()) return;
+    app.openChat({});
+  },
+
   goDetail(e) {
     wx.navigateTo({ url: '/pages/detail/detail?id=' + e.currentTarget.dataset.id });
   },

@@ -1,6 +1,6 @@
 .nb-submit {
   font-size: 24rpx; color: var(--ink-4);
-  padding: 8rpx 26rpx; border-radius: 999rpx; background: #F2F4F7;
+  padding: 8rpx 26rpx; border-radius: 999rpx; background: #EDF4EF;
 }
 .nb-submit.on { color: #fff; background: linear-gradient(135deg, #4CD08A, #1FA45B); font-weight: 600; }
 
@@ -47,7 +47,7 @@
 .arrow { color: var(--ink-4); font-size: 32rpx; margin-left: 8rpx; }
 .field-textarea {
   width: 100%; min-height: 160rpx; font-size: 27rpx; line-height: 1.65;
-  margin-top: 16rpx; background: #FAFBFC; border-radius: 16rpx; padding: 20rpx; box-sizing: border-box;
+  margin-top: 16rpx; background: #F1F5F1; border-radius: 16rpx; padding: 20rpx; box-sizing: border-box;
 }
 .ph { color: var(--ink-4); }
 
@@ -60,7 +60,7 @@
 .ts-del { font-size: 26rpx; }
 .tag-input-row { display: flex; align-items: center; gap: 16rpx; }
 .tag-input {
-  flex: 1; height: 72rpx; background: #F4F6F8; border-radius: 999rpx;
+  flex: 1; height: 72rpx; background: #EDF4EF; border-radius: 999rpx;
   padding: 0 26rpx; font-size: 27rpx;
 }
 .tag-add {
@@ -69,7 +69,7 @@
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .hot-tags { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 22rpx; }
-.ht { font-size: 23rpx; color: var(--ink-2); background: #F4F6F8; padding: 10rpx 22rpx; border-radius: 999rpx; }
+.ht { font-size: 23rpx; color: var(--ink-2); background: #F1F5F1; padding: 10rpx 22rpx; border-radius: 999rpx; }
 .ht:active { background: #E4F6EC; color: #178A4A; }
 
 /* ---------- 说明 ---------- */
@@ -82,7 +82,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   background: #fff; padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 18rpx;
-  box-shadow: 0 -6rpx 24rpx rgba(31, 35, 40, 0.06);
+  box-shadow: var(--shadow-float);
 }
 .btn-cancel {
   flex: 1; height: 88rpx; border-radius: 999rpx;
@@ -97,3 +97,5 @@
   box-shadow: 0 8rpx 20rpx rgba(29, 111, 208, 0.26);
 }
 .btn-submit.disabled { opacity: 0.6; }
+
+.fp-ico-img { width: 60rpx; height: 60rpx; display: block; margin: 0 auto; }

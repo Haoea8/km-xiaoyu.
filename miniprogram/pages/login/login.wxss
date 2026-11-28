@@ -74,8 +74,8 @@
   padding: 20rpx 8rpx 16rpx; text-align: center;
   box-shadow: var(--shadow);
 }
-.acc:active { transform: scale(0.95); background: #FAFBFC; }
-.acc-avatar { width: 76rpx; height: 76rpx; border-radius: 24rpx; background: #EDEFF2; }
+.acc:active { transform: scale(0.95); background: #F1F5F1; }
+.acc-avatar { width: 76rpx; height: 76rpx; border-radius: 24rpx; background: #F1F5F1; }
 .acc-name { font-size: 22rpx; font-weight: 600; margin-top: 10rpx; }
 .acc-college { font-size: 17rpx; color: var(--ink-4); margin-top: 2rpx; }
 
@@ -90,7 +90,7 @@
   width: 620rpx; max-height: 74vh;
   background: #fff; border-radius: 28rpx;
   display: flex; flex-direction: column; overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-float);
 }
 .policy-title {
   font-size: 32rpx; font-weight: 700; color: #1A1D22;
@@ -99,13 +99,13 @@
 .policy-body { max-height: 54vh; padding: 0 36rpx; box-sizing: border-box; }
 .policy-lead {
   font-size: 28rpx; line-height: 1.75; color: var(--ink-2);
-  padding-bottom: 20rpx; border-bottom: 1rpx solid #F0F2F5; margin-bottom: 22rpx;
+  padding-bottom: 20rpx; border-bottom: 1rpx solid #E4EBE6; margin-bottom: 22rpx;
 }
 .policy-item { margin-bottom: 20rpx; }
 .policy-k { font-size: 28rpx; font-weight: 700; color: #1A1D22; }
 .policy-v { font-size: 28rpx; line-height: 1.75; color: var(--ink-2); }
 .policy-foot {
-  border-top: 1rpx solid #EFF1F4;
+  border-top: 1rpx solid #E4EBE6;
   text-align: center; font-size: 30rpx; font-weight: 600; color: var(--brand);
   padding: 28rpx 0 30rpx;
 }
