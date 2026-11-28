@@ -5,7 +5,7 @@
     <!-- 状态头 -->
     <view class="hero">
       <view class="hero-status">{{statusText}}</view>
-      <view class="hero-sub" wx:if="{{order.status==='pending'}}">{{countdownText ? '请在 30 分钟内完成确认，超时系统将自动关闭' : '请尽快与对方确认交易，完成后点击确认'}}</view>
+      <view class="hero-sub" wx:if="{{order.status==='pending'}}">{{countdownText ? '请在倒计时结束前完成确认，超时系统将自动关闭' : '请尽快与对方确认交易，完成后点击确认'}}</view>
       <view class="hero-sub" wx:elif="{{order.status==='paid'}}">已记录，等待卖家当面交付</view>
       <view class="hero-sub" wx:elif="{{order.status==='shipped'}}">卖家已交付，确认无误后请点击确认完成</view>
       <view class="hero-sub" wx:elif="{{order.status==='done'}}">本次记录已完成</view>

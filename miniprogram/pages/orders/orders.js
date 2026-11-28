@@ -6,6 +6,9 @@ const api = require('../../utils/api');
 const util = require('../../utils/util');
 const { ORDER_STATUS } = require('../../utils/const');
 
+/** 倒计时进入「快超时」的阈值：最后 5 分钟标红 */
+const URGENT_MS = 5 * 60 * 1000;
+
 const ROLE_TABS = [
   { key: 'buyer', label: '我买到的' },
   { key: 'seller', label: '我卖出的' }
@@ -83,6 +86,17 @@ function peerIdOf(o, role) {
   return (isBuyer ? o.sellerId : o.buyerId) || (brief && brief.id) || 0;
 }
 
+/**
+ * 把剩余毫秒格式化成 mm:ss。
+ * 只负责格式，不做任何状态判断 —— 到点该不该关单由后端说了算。
+ */
+function fmtLeft(left) {
+  const total = Math.max(0, Math.floor(left / 1000));
+  const mm = Math.floor(total / 60);
+  const ss = total % 60;
+  return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+}
+
 Page({
   data: {
     roleTabs: ROLE_TABS,
@@ -105,12 +119,23 @@ Page({
     this.fetch();
   },
 
+  onHide() { this.stopCountdowns(); },
+  onUnload() { this.stopCountdowns(); },
+
   onPullDownRefresh() { this.fetch().then(() => wx.stopPullDownRefresh()); },
 
   async fetch() {
     this.setData({ loading: true });
     try {
       const res = await api.get('/api/orders?role=' + this.data.role + '&status=' + this.data.status);
+      /**
+       * 服务端时间与手机时间的差值。
+       * 倒计时一律用「服务端时刻 + 差值」推算，不用手机本地时间直算：
+       * 用户把手机时间调快半小时，倒计时不能因此重来一轮。
+       */
+      const first = (res.items || [])[0];
+      const clockSkew = (first && first.serverNow ? first.serverNow : Date.now()) - Date.now();
+      this._skew = clockSkew;
       const role = this.data.role;
       const list = (res.items || []).map((o) => {
         const st = ORDER_STATUS[o.status] || { text: o.status, color: '#9AA0A6' };
@@ -128,13 +153,72 @@ Page({
             avatar: api.abs((cp && cp.avatar) || ''),
             avatarErr: false
           }),
-          acts: actionsOf(o, role)
+          acts: actionsOf(o, role),
+          // 待确认订单的倒计时：初始值在这里就算好，避免进页面先空 1 秒
+          countdownText: (o.status === 'pending' && o.expireAt)
+            ? fmtLeft(o.expireAt - (Date.now() + clockSkew)) : '',
+          countdownUrgent: (o.status === 'pending' && o.expireAt)
+            ? (o.expireAt - (Date.now() + clockSkew)) <= URGENT_MS : false
         });
       });
       this.setData({ list, loading: false });
+      this.startCountdowns();
     } catch (e) {
+      this.stopCountdowns();
       this.setData({ list: [], loading: false });
     }
+  },
+
+  /**
+   * 列表倒计时：一个定时器驱动所有待确认订单，不做「每单一个 setInterval」。
+   *
+   * 只在文本真变了才 setData（秒数不变时不动数据），避免每秒把整张列表重刷一遍。
+   * 归零只负责重拉列表 —— 真正把订单置为已取消的是后端 sweepStaleOrders，
+   * 前端不自己改状态，否则本地改了库里没改，刷新又变回待确认。
+   */
+  startCountdowns() {
+    this.stopCountdowns();
+    const tick = () => {
+      const list = this.data.list || [];
+      const skew = this._skew || 0;
+      const now = Date.now();
+      const patch = {};
+      let dirty = false;
+      let expired = false;
+
+      list.forEach((o, i) => {
+        if (o.status !== 'pending' || !o.expireAt) return;
+        const left = o.expireAt - (now + skew);
+        if (left <= 0) { expired = true; return; }
+        const text = fmtLeft(left);
+        if (text !== o.countdownText) {
+          patch['list[' + i + '].countdownText'] = text;
+          dirty = true;
+        }
+        const urgent = left <= URGENT_MS;
+        if (urgent !== !!o.countdownUrgent) {
+          patch['list[' + i + '].countdownUrgent'] = urgent;
+          dirty = true;
+        }
+      });
+
+      if (dirty) this.setData(patch);
+      if (expired && !this._cdRefreshing) {
+        this._cdRefreshing = true;
+        this.stopCountdowns();
+        wx.showToast({ title: '有订单超时已关闭', icon: 'none' });
+        this.fetch().then(() => { this._cdRefreshing = false; },
+          () => { this._cdRefreshing = false; });
+      }
+    };
+
+    // 时钟偏移在 fetch 里算好（_skew），这里只取用
+    this._cdTimer = setInterval(tick, 1000);
+    tick();
+  },
+
+  stopCountdowns() {
+    if (this._cdTimer) { clearInterval(this._cdTimer); this._cdTimer = null; }
   },
 
   onRole(e) {

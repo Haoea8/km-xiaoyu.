@@ -1,13 +1,13 @@
 .nb {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
   /*
-   * 顶栏底色 = 淡黄渐变（A 方案）：上暖下透，底部化到近白，跟页底 #FAF9F3 接得住。
+   * 顶栏底色 = 淡黄渐变 + 金线收边（F 方案）：上暖下透，底部化到近白，跟页底 #FAF9F3 接得住。
    * ⚠️ 渐变必须写在这一层：.nb 自带 padding-top = 状态栏高度，
    *    状态栏和标题行才共用同一个渐变；写在内层 .nb-inner 上会裂成"两块"。
    */
-  background: var(--nav-grad, linear-gradient(180deg, #FFF5D8 0%, #FFFDF7 100%));
-  /* 收边：默认透明（A）。把 --nav-line 设成 #F1E2BC 即为"带金线"的 F 方案 */
-  border-bottom: 1rpx solid var(--nav-line, transparent);
+  background: var(--nav-grad, linear-gradient(180deg, #FFF8E2 0%, #FFFDF5 100%));
+  /* 收边：--nav-line = #F1E2BC（金线）；设成 transparent 即无线的 A 方案 */
+  border-bottom: 1rpx solid var(--nav-line, #F1E2BC);
 }
 .nb-transparent { background: transparent; border-bottom-color: transparent; }
 /* 收边用 1rpx 实线，不要用 --shadow：那是向下投影，会把导航"浮起来"并糊住内容 */

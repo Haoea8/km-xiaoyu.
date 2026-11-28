@@ -292,8 +292,9 @@ module.exports = function register(route) {
       o.id !== skip)[0] || null;
   }
 
-  /** 未付款订单有效期：30 分钟（与云函数 route-trade.js 保持一致） */
-  const ORDER_TTL_MS = 30 * 60 * 1000;
+  /** 未付款订单有效期：与云函数 route-trade.js 保持一致（30 分钟；测超时流程可临时改 1） */
+  const ORDER_TTL_MINUTES = 30;
+  const ORDER_TTL_MS = ORDER_TTL_MINUTES * 60 * 1000;
 
   /**
    * 惰性过期：把超过 30 分钟仍未付款的 pending 单关掉。
@@ -304,7 +305,7 @@ module.exports = function register(route) {
     const stale = db.find('orders', (o) => o.status === 'pending' && o.expireAt && o.expireAt <= now);
     stale.forEach((o) => {
       const timeline = (o.timeline || []).concat([{
-        status: 'canceled', time: now, note: '超过 30 分钟未付款，系统自动关闭'
+        status: 'canceled', time: now, note: '超过 ' + ORDER_TTL_MINUTES + ' 分钟未付款，系统自动关闭'
       }]);
       db.update('orders', o.id, { status: 'canceled', canceledBy: 'system', timeline });
     });
@@ -335,10 +336,23 @@ module.exports = function register(route) {
     const tradeMethod = util.clampText(b.tradeMethod, 20) || (l.tradeMethods || ['校内面交'])[0];
     const remark = util.clampText(b.remark, 100);
 
-    // ① 我自己已有待付款单 → 复用。必须排在锁定检查之前，
+    // ① 我自己已有「还没超时的待付款单」→ 复用。必须排在锁定检查之前，
     //    否则我自己的待付款单会把我自己挡住。
-    const existing = db.find('orders', (o) =>
+    //    ⚠️ 只有「pending + 有 expireAt + 未到期」才复用；取消掉/超时/无有效期的旧单一律新建。
+    let existing = db.find('orders', (o) =>
       o.buyerId === me.id && o.listingId === l.id && o.status === 'pending')[0];
+    if (existing) {
+      const now0 = Date.now();
+      const alive = existing.expireAt && existing.expireAt > now0;
+      if (!alive) {
+        const timeline = (existing.timeline || []).concat([{
+          status: 'canceled', time: now0,
+          note: existing.expireAt ? '超过 ' + ORDER_TTL_MINUTES + ' 分钟未付款，系统自动关闭' : '订单未完成，重新下单前已关闭'
+        }]);
+        db.update('orders', existing.id, { status: 'canceled', canceledBy: 'system', timeline });
+        existing = null;
+      }
+    }
     if (existing) {
       const patch = { tradeMethod, remark };
       if (existing.qty !== qty) {

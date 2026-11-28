@@ -11,7 +11,7 @@
 }
 .role-tab.on {
   background: var(--brand-grad); color: #fff; border-color: transparent;
-  font-weight: 600; box-shadow: 0 8rpx 18rpx rgba(255, 90, 60, 0.24);
+  font-weight: 600; box-shadow: 0 8rpx 18rpx rgba(31, 164, 91, 0.26);
 }
 
 /* ---------- 状态筛选 ---------- */
@@ -30,7 +30,7 @@
 }
 .status-chip.on {
   background: var(--brand-soft); color: var(--brand);
-  border-color: rgba(255, 90, 60, 0.3); font-weight: 600;
+  border-color: rgba(31, 164, 91, 0.28); font-weight: 600;
 }
 
 /* ---------- 订单卡片 ---------- */
@@ -74,7 +74,25 @@
 .o-amount-label { font-size: 24rpx; color: var(--ink-3); }
 .o-amount-val { font-size: 34rpx; color: var(--price, #E09600); font-weight: 700; }
 .o-yuan { font-size: 24rpx; }
-.o-time { font-size: 21rpx; color: var(--ink-4); margin-top: 8rpx; }
+.o-time {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  font-size: 21rpx; color: var(--ink-4); margin-top: 8rpx;
+}
+/* 倒计时胶囊：跟「记录时间」同一行右端，不额外占一行高度 */
+.o-cd {
+  display: flex; align-items: baseline; gap: 6rpx; flex-shrink: 0;
+  padding: 4rpx 14rpx; border-radius: 8rpx;
+  background: var(--chip, #EDF4EF);
+}
+.o-cd-t {
+  font-size: 22rpx; font-weight: 700; color: var(--price, #E09600);
+  font-family: "DIN Alternate", -apple-system, sans-serif; letter-spacing: 0.5rpx;
+}
+.o-cd-s { font-size: 19rpx; color: var(--ink-3); }
+/* 最后 5 分钟转红，是"要来不及了"的唯一提示 */
+.o-cd.urgent { background: rgba(240, 72, 74, 0.10); }
+.o-cd.urgent .o-cd-t { color: #F0484A; }
+.o-cd.urgent .o-cd-s { color: #C0504A; }
 
 .o-acts {
   display: flex; align-items: center; justify-content: flex-end;
@@ -88,7 +106,7 @@
 }
 .o-btn-main {
   background: var(--brand-grad); color: #fff; border-color: transparent;
-  font-weight: 600; box-shadow: 0 6rpx 16rpx rgba(255, 90, 60, 0.24);
+  font-weight: 600; box-shadow: 0 6rpx 16rpx rgba(31, 164, 91, 0.24);
 }
 .o-btn:active { opacity: 0.86; }
 

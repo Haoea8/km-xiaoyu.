@@ -16,8 +16,10 @@ function fail(message, status) { const e = new Error(message); e.status = status
 /**
  * 未付款订单的有效期。
  * 二手校园交易场景取 30 分钟：够买家下课后回到手机，又不至于让商品被长期占住。
+ * 想快速验证超时流程，把这里临时改成 1 即可（前端倒计时、关单提示都读这个值）。
  */
-const ORDER_TTL_MS = 30 * 60 * 1000;
+const ORDER_TTL_MINUTES = 30;
+const ORDER_TTL_MS = ORDER_TTL_MINUTES * 60 * 1000;
 
 /**
  * 惰性过期：把「超过 30 分钟还没付款」的 pending 订单关掉。
@@ -39,14 +41,14 @@ async function sweepStaleOrders() {
   let closed = 0;
   for (const o of stale) {
     const timeline = (o.timeline || []).concat([{
-      status: 'canceled', time: now, note: '超过 30 分钟未付款，系统自动关闭'
+      status: 'canceled', time: now, note: '超过 ' + ORDER_TTL_MINUTES + ' 分钟未付款，系统自动关闭'
     }]);
     const saved = await db.updateFresh('orders', o.id, { status: 'canceled', canceledBy: 'system', timeline });
     if (!saved) continue;
     closed += 1;
     try {
       const title = (o.snapshot && o.snapshot.title) || '';
-      ws.notifyUser(o.buyerId, '订单已自动关闭：「' + title + '」，超过 30 分钟未付款', { orderId: o.id, title, amount: o.payAmount });
+      ws.notifyUser(o.buyerId, '订单已自动关闭：「' + title + '」，超过 ' + ORDER_TTL_MINUTES + ' 分钟未付款', { orderId: o.id, title, amount: o.payAmount });
       ws.notifyUser(o.sellerId, '买家未按时付款，订单已自动关闭：「' + title + '」，商品重新上架', { orderId: o.id, title, amount: o.payAmount });
     } catch (e) { /* 通知失败不影响关单 */ }
   }
@@ -497,10 +499,35 @@ module.exports = function register(route) {
     const tradeMethod = util.clampText(b.tradeMethod, 20) || (l.tradeMethods || ['校内面交'])[0];
     const remark = util.clampText(b.remark, 100);
 
-    // ① 我自己已有待付款单 → 复用（数量/方式/留言变了就更新，不新建）。
+    // ① 我自己已有「还没超时的待付款单」→ 复用（数量/方式/留言变了就更新，不新建）。
     //    这一步必须排在锁定检查**之前**：否则我自己的待付款单会把我自己挡住。
-    const existing = db.find('orders', (o) =>
+    //
+    // ⚠️ 复用有三个硬条件，缺一不可（历史事故：取消掉的旧单被"复活"成待确认）：
+    //    a. 必须读**库里的最新状态**。本实例内存可能还停在 pending，
+    //       而别的实例刚把它取消/刚被 sweepStaleOrders 关掉 —— 只看内存就会复活旧单。
+    //    b. 状态必须真的是 pending（已取消/已完成/已退款一律新建，不能续用）。
+    //    c. 必须还在有效期内。没有 expireAt 的老单不复用：它既不会自动关闭，
+    //       也显示不出倒计时，续用它等于把问题留在页面上。
+    const memHit = db.find('orders', (o) =>
       o.buyerId === me.id && o.listingId === l.id && o.status === 'pending')[0];
+    let existing = null;
+    if (memHit) {
+      let fresh = null;
+      try { fresh = await db.findByIdFresh('orders', memHit.id); } catch (e) { /* 读库失败就用内存 */ }
+      const cand = fresh || memHit;
+      const now = Date.now();
+      const alive = cand && cand.status === 'pending' && cand.expireAt && cand.expireAt > now;
+      if (alive) {
+        existing = cand;
+      } else if (cand && cand.status === 'pending') {
+        // 已过期（或没有有效期）却还挂着 pending → 就地关掉，别再让它占位
+        const timeline = (cand.timeline || []).concat([{
+          status: 'canceled', time: now,
+          note: cand.expireAt ? '超过 ' + ORDER_TTL_MINUTES + ' 分钟未付款，系统自动关闭' : '订单未完成，重新下单前已关闭'
+        }]);
+        try { await db.updateFresh('orders', cand.id, { status: 'canceled', canceledBy: 'system', timeline }); } catch (e) { /* 关不掉也要继续新建 */ }
+      }
+    }
     if (existing) {
       const patch = { tradeMethod, remark };
       if (existing.qty !== qty) {
@@ -508,8 +535,8 @@ module.exports = function register(route) {
         patch.amount = amount;
         patch.payAmount = amount;
       }
-      db.update('orders', existing.id, patch);
-      db.saveSoon();
+      // 走 updateFresh：只写这几个字段，避免把内存里的旧状态整份刷回库里
+      try { await db.updateFresh('orders', existing.id, patch); } catch (e) { db.update('orders', existing.id, patch); db.saveSoon(); }
       return { order: deco.decorateOrder(existing, me), reused: true };
     }
 
