@@ -180,7 +180,8 @@ Page({
         acts.push({ act: 'confirm', label: '确认完成', main: true });
       } else {
         acts.push({ act: 'chat', label: '联系买家', ghost: true });
-        acts.push({ act: 'remind', label: '提醒收货', main: true });
+        // 与「我的订单」列表页保持同一叫法：状态叫「待完成」，按钮就叫「提醒完成」
+        acts.push({ act: 'remind', label: '提醒完成', main: true });
       }
     } else if (o.status === 'refunding') {
       if (isBuyer) acts.push({ act: 'chat', label: '联系卖家', ghost: true });
