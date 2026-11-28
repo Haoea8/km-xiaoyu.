@@ -13,6 +13,46 @@ function needUser(ctx) {
 }
 function fail(message, status) { const e = new Error(message); e.status = status || 400; throw e; }
 
+/**
+ * 未付款订单的有效期。
+ * 二手校园交易场景取 30 分钟：够买家下课后回到手机，又不至于让商品被长期占住。
+ */
+const ORDER_TTL_MS = 30 * 60 * 1000;
+
+/**
+ * 惰性过期：把「超过 30 分钟还没付款」的 pending 订单关掉。
+ *
+ * 为什么不靠定时触发器：
+ *   任何读取订单的入口（列表 / 详情 / 下单前查占用）都会先扫一遍，
+ *   所以用户看到的永远是正确状态；触发器只影响"没人看时库里的陈旧数据"，
+ *   属于整洁度问题，不值得多一次部署风险。
+ *
+ * 只处理带 expireAt 的订单 —— 改造前的老订单没有这个字段，
+ * 直接拿 createdAt 兜底会把演示/种子数据一次性全关掉。
+ */
+async function sweepStaleOrders() {
+  const now = Date.now();
+  let all = null;
+  try { all = await db.readAllFromDb('orders'); } catch (e) { /* 忽略，退回内存 */ }
+  if (!all || !all.length) all = db.find('orders', () => true);
+  const stale = all.filter((o) => o.status === 'pending' && o.expireAt && o.expireAt <= now);
+  let closed = 0;
+  for (const o of stale) {
+    const timeline = (o.timeline || []).concat([{
+      status: 'canceled', time: now, note: '超过 30 分钟未付款，系统自动关闭'
+    }]);
+    const saved = await db.updateFresh('orders', o.id, { status: 'canceled', canceledBy: 'system', timeline });
+    if (!saved) continue;
+    closed += 1;
+    try {
+      const title = (o.snapshot && o.snapshot.title) || '';
+      ws.notifyUser(o.buyerId, '订单已自动关闭：「' + title + '」，超过 30 分钟未付款', { orderId: o.id, title, amount: o.payAmount });
+      ws.notifyUser(o.sellerId, '买家未按时付款，订单已自动关闭：「' + title + '」，商品重新上架', { orderId: o.id, title, amount: o.payAmount });
+    } catch (e) { /* 通知失败不影响关单 */ }
+  }
+  return closed;
+}
+
 module.exports = function register(route) {
   /* ---------- 首页聚合 ---------- */
   route('GET', '/api/home', async (ctx) => {
@@ -417,7 +457,15 @@ module.exports = function register(route) {
       }
     } catch (e) { /* 直查失败就用内存里的，不阻断主流程 */ }
     const skip = Number(exceptOrderId) || 0;
-    return list.filter((o) => hit(o) && o.id !== skip)[0] || null;
+    /**
+     * 超时未付款的 pending 不再占用商品。
+     * 这里只做「不认它」，不落库 —— 落库由 sweepStaleOrders 在订单入口完成。
+     * 好处：别人浏览这件商品时立刻能买，不必等谁打开订单页触发清扫；
+     * 而且这条路径不额外读库，商品详情是最热的接口。
+     */
+    const now = Date.now();
+    const usable = (o) => hit(o) && !(o.status === 'pending' && o.expireAt && o.expireAt <= now);
+    return list.filter((o) => usable(o) && o.id !== skip)[0] || null;
   }
 
   /**
@@ -438,6 +486,7 @@ module.exports = function register(route) {
    */
   route('POST', '/api/orders', async (ctx) => {
     const me = needUser(ctx);
+    await sweepStaleOrders();   // 过期单必须先释放商品，否则这件东西永远「已被拍下」
     const b = ctx.body || {};
     const l = db.findById('listings', b.listingId);
     if (!l) fail('商品不存在');
@@ -493,6 +542,7 @@ module.exports = function register(route) {
       snapshot: { title: l.title, image: l.images[0], price: l.price, priceUnit: l.priceUnit, zone: l.zone, tradeMode: l.tradeMode },
       qty, amount, payAmount: amount,
       status: 'pending', payType: null,
+      expireAt: Date.now() + ORDER_TTL_MS,   // 超时（30 分钟未付款）由 sweepStaleOrders 自动关闭
       tradeMethod, location: l.location, remark,
       timeline: [{ status: 'created', time: Date.now(), note: '订单已创建' }]
     });
@@ -502,6 +552,7 @@ module.exports = function register(route) {
 
   route('GET', '/api/orders', async (ctx) => {
     const me = needUser(ctx);
+    await sweepStaleOrders();   // 先把超时未付款的关掉，列表状态才不会停在「待确认」
     const role = ctx.query.get('role') || 'buyer';
     const status = ctx.query.get('status') || 'all';
     // 直查数据库：别人刚在你商品下订单（或你在别人那儿刚下单）时，
@@ -520,6 +571,7 @@ module.exports = function register(route) {
 
   route('GET', '/api/orders/:id', async (ctx) => {
     const me = needUser(ctx);
+    await sweepStaleOrders();   // 倒计时到点后前端会重拉一次，这里负责真正落库
     /**
      * ⚠️ 内存 → 数据库兜底。
      *
@@ -555,6 +607,11 @@ module.exports = function register(route) {
     const o = await db.findByIdFresh('orders', ctx.params.id);
     if (!o || o.buyerId !== me.id) fail('订单不存在', 404);
     if (o.status !== 'pending') fail('订单状态不允许支付');
+    // 页面可能开着很久才点支付：到点就直接关单，别让过期单付成功
+    if (o.expireAt && o.expireAt <= Date.now()) {
+      await sweepStaleOrders();
+      fail('订单已超时关闭，请重新下单');
+    }
 
     // --- 重复支付防护 ---
     //

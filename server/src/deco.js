@@ -53,6 +53,9 @@ function decorateOrder(o, me) {
   out.isSelfOrder = String(o.buyerId) === String(o.sellerId); // 自买自卖的历史单，不提供联系对方入口
   out.statusText = ORDER_STATUS[o.status] || o.status;
   out.timeText = require('./util').relTime(o.createdAt);
+  // 倒计时：截止时间 + 服务端当前时间（前端用两者差值，避免手机时钟不准）
+  out.expireAt = o.expireAt || 0;
+  out.serverNow = Date.now();
   return out;
 }
 

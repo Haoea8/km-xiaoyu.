@@ -175,3 +175,17 @@
 
 .esc-shield-img { width: 30rpx; height: 30rpx; display: block; }
 .addr-icon-img { width: 30rpx; height: 30rpx; display: block; }
+
+/* 待确认倒计时：白底 18% 胶囊，跟状态头同色系，不抢"待确认"本身的重量 */
+.hero-count {
+  display: inline-flex; align-items: center; gap: 8rpx;
+  margin-top: 16rpx; padding: 8rpx 20rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999rpx;
+}
+.hc-label { font-size: 22rpx; color: rgba(255, 255, 255, 0.82); }
+.hc-time {
+  font-size: 28rpx; font-weight: 700; color: #fff;
+  font-family: "DIN Alternate", -apple-system, sans-serif;
+  letter-spacing: 1rpx;
+}

@@ -282,10 +282,33 @@ module.exports = function register(route) {
     const states = (opts && opts.includeDone)
       ? ACTIVE_ORDER_STATES.concat(['done'])
       : ACTIVE_ORDER_STATES;
+    const now = Date.now();
+    // 超时未付款的 pending 不再占用商品（落库由 sweepStaleOrders 负责，这里只"不认它"）
+    const usable = (o) => !(o.status === 'pending' && o.expireAt && o.expireAt <= now);
     return db.find('orders', (o) =>
       o.listingId === listingId &&
       states.indexOf(o.status) > -1 &&
+      usable(o) &&
       o.id !== skip)[0] || null;
+  }
+
+  /** 未付款订单有效期：30 分钟（与云函数 route-trade.js 保持一致） */
+  const ORDER_TTL_MS = 30 * 60 * 1000;
+
+  /**
+   * 惰性过期：把超过 30 分钟仍未付款的 pending 单关掉。
+   * 与云端同一套口径 —— 不依赖定时任务，任一订单入口先扫一次。
+   */
+  function sweepStaleOrders() {
+    const now = Date.now();
+    const stale = db.find('orders', (o) => o.status === 'pending' && o.expireAt && o.expireAt <= now);
+    stale.forEach((o) => {
+      const timeline = (o.timeline || []).concat([{
+        status: 'canceled', time: now, note: '超过 30 分钟未付款，系统自动关闭'
+      }]);
+      db.update('orders', o.id, { status: 'canceled', canceledBy: 'system', timeline });
+    });
+    return stale.length;
   }
 
   /**
@@ -357,6 +380,7 @@ module.exports = function register(route) {
       snapshot: { title: l.title, image: l.images[0], price: l.price, priceUnit: l.priceUnit, zone: l.zone, tradeMode: l.tradeMode },
       qty, amount, payAmount: amount,
       status: 'pending', payType: null,
+      expireAt: Date.now() + ORDER_TTL_MS,
       tradeMethod, location: l.location, remark,
       timeline: [{ status: 'created', time: Date.now(), note: '订单已创建' }]
     });
@@ -365,6 +389,7 @@ module.exports = function register(route) {
   });
 
   route('GET', '/api/orders', (ctx) => {
+    sweepStaleOrders();
     const me = needUser(ctx);
     const role = ctx.query.get('role') || 'buyer';
     const status = ctx.query.get('status') || 'all';
@@ -376,6 +401,7 @@ module.exports = function register(route) {
   });
 
   route('GET', '/api/orders/:id', async (ctx) => {
+    sweepStaleOrders();
     const me = needUser(ctx);
     // 详情必须读最新状态：镜像命中也可能是旧值（已发货显示待发货、还能再发货）
     const o = (await db.findByIdFresh('orders', ctx.params.id))
@@ -401,6 +427,10 @@ module.exports = function register(route) {
     const o = await db.findByIdFresh('orders', ctx.params.id);
     if (!o || o.buyerId !== me.id) fail('订单不存在', 404);
     if (o.status !== 'pending') fail('订单状态不允许支付');
+    if (o.expireAt && o.expireAt <= Date.now()) {
+      sweepStaleOrders();
+      fail('订单已超时关闭，请重新下单');
+    }
 
     // --- 重复支付防护 ---
     //

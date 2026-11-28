@@ -60,6 +60,10 @@ function decorateOrder(o, me) {
   out.isSelfOrder = String(o.buyerId) === String(o.sellerId);
   out.statusText = ORDER_STATUS[o.status] || o.status;
   out.timeText = require('./util').relTime(o.createdAt);
+  // 倒计时用：expireAt(截止) + serverNow(服务端当前时间)
+  // 前端拿 serverNow 与本地时间算差值，避免手机时钟不准导致倒计时偏快/偏慢
+  out.expireAt = o.expireAt || 0;
+  out.serverNow = Date.now();
   return out;
 }
 

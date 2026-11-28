@@ -45,7 +45,8 @@ Page({
     escrowText: '',
     escrowStatus: 'none',
     guarantee: [],
-    showGuarantee: false
+    showGuarantee: false,
+    countdownText: ''      // 待确认订单的剩余时间 mm:ss
   },
 
   onLoad(opts) {
@@ -60,6 +61,9 @@ Page({
     if (!this.data.id || this.data.loading) return;
     this.fetch();
   },
+
+  onHide() { this.stopCountdown(); },
+  onUnload() { this.stopCountdown(); },
 
   onPullDownRefresh() { this.fetch().then(() => wx.stopPullDownRefresh()); },
 
@@ -111,10 +115,48 @@ Page({
         guarantee: esc ? esc.guarantee : [],
         loading: false
       });
+      this.startCountdown(o);
     } catch (e) {
       this.setData({ loading: false });
       setTimeout(() => wx.navigateBack(), 900);
     }
+  },
+
+  /**
+   * 待确认订单倒计时。
+   *
+   * 用服务端返回的 serverNow 与 expireAt 算剩余，不依赖手机时钟
+   * （用户把时间调快半小时，倒计时不能因此重来一轮）。
+   * 归零后重拉订单，由后端 sweepStaleOrders 真正落库成「已取消」——
+   * 前端只负责显示，不自己改状态。
+   */
+  startCountdown(o) {
+    this.stopCountdown();
+    if (!o || o.status !== 'pending' || !o.expireAt) {
+      if (this.data.countdownText) this.setData({ countdownText: '' });
+      return;
+    }
+    const skew = (o.serverNow || Date.now()) - Date.now();
+    const tick = () => {
+      const left = o.expireAt - (Date.now() + skew);
+      if (left <= 0) {
+        this.stopCountdown();
+        this.setData({ countdownText: '' });
+        wx.showToast({ title: '订单已超时关闭', icon: 'none' });
+        this.fetch();
+        return;
+      }
+      const total = Math.floor(left / 1000);
+      const mm = Math.floor(total / 60);
+      const ss = total % 60;
+      this.setData({ countdownText: (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss });
+    };
+    tick();
+    this._cdTimer = setInterval(tick, 1000);
+  },
+
+  stopCountdown() {
+    if (this._cdTimer) { clearInterval(this._cdTimer); this._cdTimer = null; }
   },
 
   actions(o) {
