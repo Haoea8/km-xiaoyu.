@@ -54,17 +54,19 @@
         </view>
       </view>
 
-      <!-- 金额 -->
+      <!-- 金额行：左侧带记录时间，省掉独立一行，下方只留操作按钮 -->
       <view class="o-amount">
-        <text class="o-amount-label">合计金额</text>
-        <view class="o-amount-val"><text class="o-yuan">¥</text>{{item.payText}}</view>
-      </view>
-      <view class="o-time">
-        <text>记录时间 {{item.timeText2}}</text>
-        <!-- 待确认订单的剩余时间：到点由后端自动关单，这里只做显示 -->
-        <view class="o-cd {{item.countdownUrgent?'urgent':''}}" wx:if="{{item.countdownText}}">
-          <text class="o-cd-t">剩余 {{item.countdownText}}</text>
-          <text class="o-cd-s">自动关闭</text>
+        <view class="o-time">
+          <text>记录时间 {{item.timeText2}}</text>
+          <!-- 待确认订单的剩余时间：到点由后端自动关单，这里只做显示 -->
+          <view class="o-cd {{item.countdownUrgent?'urgent':''}}" wx:if="{{item.countdownText}}">
+            <text class="o-cd-t">剩余 {{item.countdownText}}</text>
+            <text class="o-cd-s">自动关闭</text>
+          </view>
+        </view>
+        <view class="o-amount-right">
+          <text class="o-amount-label">合计金额</text>
+          <view class="o-amount-val"><text class="o-yuan">¥</text>{{item.payText}}</view>
         </view>
       </view>
 

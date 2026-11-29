@@ -34,6 +34,10 @@ Page({
     statusBar: 20,
     zones: ZONES,
     zone: '',
+    /** 分区 chip 行是否已滑到最右：到了就关掉右缘渐隐 */
+    zoneAtEnd: false,
+    /** AI 找货卡片行同上 */
+    aiAtEnd: false,
     zoneName: '全部好物',
     zoneColor: '#1FA45B',
     keyword: '',
@@ -74,6 +78,54 @@ Page({
     });
     this.loadHot();
     this.fetch(true);
+    this.measureZoneMax();
+  },
+
+  /* 分区 chip 行右缘渐隐：滑到最右收掉，往回滑恢复。
+     不用 scrolltolower（横滑视图里常不触发），直接量「内容宽 − 可视宽」。 */
+  measureZoneMax() {
+    setTimeout(() => {
+      wx.createSelectorQuery().in(this)
+        .select('.zone-scroll').boundingClientRect()
+        .select('.zone-scroll').scrollOffset()
+        .exec((res) => {
+          const box = res && res[0];
+          const off = res && res[1];
+          if (!box || !off) return;
+          this._zoneMax = Math.max(0, (off.scrollWidth || 0) - box.width);
+          const atEnd = (off.scrollLeft || 0) >= this._zoneMax - 2;
+          if (atEnd !== this.data.zoneAtEnd) this.setData({ zoneAtEnd: atEnd });
+        });
+    }, 80);
+  },
+
+  onZoneScroll(e) {
+    if (this._zoneMax == null) return;
+    const atEnd = e.detail.scrollLeft >= this._zoneMax - 2;
+    if (atEnd !== this.data.zoneAtEnd) this.setData({ zoneAtEnd: atEnd });
+  },
+
+  /* AI 找货卡片行同理：结果出来后量一次宽，滑到最右收掉渐隐 */
+  measureAiMax() {
+    setTimeout(() => {
+      wx.createSelectorQuery().in(this)
+        .select('.ai-scroll').boundingClientRect()
+        .select('.ai-scroll').scrollOffset()
+        .exec((res) => {
+          const box = res && res[0];
+          const off = res && res[1];
+          if (!box || !off) return;
+          this._aiMax = Math.max(0, (off.scrollWidth || 0) - box.width);
+          const atEnd = (off.scrollLeft || 0) >= this._aiMax - 2;
+          if (atEnd !== this.data.aiAtEnd) this.setData({ aiAtEnd: atEnd });
+        });
+    }, 80);
+  },
+
+  onAiScroll(e) {
+    if (this._aiMax == null) return;
+    const atEnd = e.detail.scrollLeft >= this._aiMax - 2;
+    if (atEnd !== this.data.aiAtEnd) this.setData({ aiAtEnd: atEnd });
   },
 
   async loadHot() {
@@ -144,13 +196,19 @@ Page({
     const seq = (this._aiSeq = (this._aiSeq || 0) + 1);
     this.setData({ aiBusy: true });
     if (!quiet) wx.showLoading({ title: 'AI 找货中', mask: true });
-    try {
-      const out = await api.post('/api/ai/search', { query: q }, { silent: true });
-      if (seq !== this._aiSeq) {                       // 期间用户已换了搜索，这次结果作废
-        this.setData({ aiBusy: false });               // 必须清 busy，否则按钮永久变灰
-        return;
-      }
-      if (!quiet) wx.hideLoading();
+      try {
+        const out = await api.post('/api/ai/search', { query: q }, { silent: true });
+        if (seq !== this._aiSeq) {                       // 期间用户已换了搜索，这次结果作废
+          // ⚠️ 这里必须先关 loading 再 return。
+          // 原代码直接 return，把 showLoading({mask:true}) 留下的全屏透明遮罩
+          // 永久留在了页面上 —— 之后点任何地方（包括左上角返回）都没反应，
+          // 看起来就是"退不出去"。触发条件是"AI 搜索还没回来就再搜一次"，
+          // 完全取决于用户手速，所以表现成随机复现。
+          if (!quiet) wx.hideLoading();
+          this.setData({ aiBusy: false });               // 必须清 busy，否则按钮永久变灰
+          return;
+        }
+        if (!quiet) wx.hideLoading();
       const items = (out.items || []).map(decoCard);
       /**
        * hideList 只在「用户主动点 AI 找货」时为 true。
@@ -167,6 +225,7 @@ Page({
         aiItems: items,
         aiSource: out.source || 'rule'
       }, (!quiet && items.length) ? { total: items.length } : {}));
+      this.measureAiMax();
     } catch (e) {
       if (!quiet) wx.hideLoading();
       this.setData({ aiBusy: false });

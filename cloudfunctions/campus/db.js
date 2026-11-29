@@ -386,6 +386,66 @@ async function warmFavorites(userId) {
 }
 
 /**
+ * 把某条文档的 `likes` 数组**以数据库为准**同步进内存。
+ *
+ * 为什么需要（真实 bug，2026-11-29）：
+ *   `deco.decoratePost` / `decorateWall` / `decorateResource` 里的
+ *   `liked` 是**同步**算的（`p.likes.indexOf(me.id)`），只能读本实例内存。
+ *   而内存是**冷启动快照、永不刷新**（见 load()）。点赞又只改内存 + saveSoon，
+ *   要等本次请求结束的 flush 才落库。于是：
+ *
+ *     我在列表页点了赞 → 实例 A 改内存、flush 落库 ✅
+ *     点进详情 → 请求落到实例 B，B 的 posts 快照还是**点之前**的
+ *       → `liked` 算出 false、`likeCount` 少 1
+ *       → 用户看到「在外面点了赞，点进去却没有」
+ *     下拉刷新 → 恰好落到 A（内存是新的）→ 又有了
+ *       → 用户看到「刷新一下就有了，重进又没了」
+ *
+ *   这跟 `warmFavorites` 是同一类问题（收藏早就有这个修复，点赞一直没有，
+ *   所以同一页面里收藏状态是对的、点赞状态是错的）。
+ *
+ * ⚠️ 只替换 `likes` 一个字段，**不整份覆盖文档**：
+ *    本实例可能刚改过这条文档的别的字段（views 自增、commentCount 等），
+ *    整份覆盖会把这些改动冲掉。
+ *
+ * ⚠️ 本实例刚改过这条文档（在 dirty 里、还没落库）时**直接跳过**：
+ *    这时库里是旧值，拿旧值刷内存会把刚点的赞抹掉。
+ *
+ * 查库失败时不动内存，宁可保留旧判断，也不要凭空把点赞清空。
+ *
+ * @param {string} name 集合名（posts / walls / resources / wallComments / comments）
+ * @param {number|string} id 文档 id
+ */
+async function warmDocLikes(name, id) {
+  const n = Number(id);
+  if (!n) return null;
+  if (isLocallyRemoved(name, n)) return null;
+  // 本实例有未落库的改动 → 内存里的 likes 比库里新，不能反着刷
+  if (dirty[name] && dirty[name].has(String(n))) return null;
+
+  let fresh = null;
+  try { fresh = await findByIdFresh(name, n); } catch (e) { return null; }
+  if (!fresh) return null;
+
+  // likes 统一归一化成数字：
+  // 历史数据/不同实例写入的 id 可能是字符串（"5"）也可能是数字（5），
+  // 而 deco 里用的是 `indexOf(me.id)` 严格比较 —— 混着就永远命不中，
+  // 表现成「明明赞过却显示没赞」「点一下数字不减反增」。这里顺手抹平。
+  const likes = (Array.isArray(fresh.likes) ? fresh.likes : [])
+    .map((x) => Number(x)).filter((x) => x > 0);
+  const hit = get(name).find((x) => x.id === n);
+  if (!hit) {
+    // 内存里压根没有这条（别的实例新建的）→ 整条补进来
+    const o = Object.assign({}, fresh, { likes });
+    get(name).push(o);
+    get(name).sort((a, b) => (a.id || 0) - (b.id || 0));
+    return o;
+  }
+  hit.likes = likes;
+  return hit;
+}
+
+/**
  * 直查数据库取某个用户对某类目标的收藏记录。
  *
  * 用于 **toggle / 判断是否已收藏** 这类「读后写」的场景 ——
@@ -1157,6 +1217,8 @@ module.exports = {
   warmUsers, refreshUsers,
   /** 把某用户的收藏补进内存 / 直查某条收藏（toggle 等「读后写」场景必须直查） */
   warmFavorites, findFavorites,
+  /** 把某条文档的 likes 以数据库为准刷进内存（deco 的 liked 是同步读内存的） */
+  warmDocLikes,
   /** 统计类接口用：直查数据库取整个集合，不改动内存镜像 */
   readAllFromDb,
   /** 管理端写操作用：先直查最新再打补丁，避免用过期镜像覆盖别人的改动 */

@@ -73,13 +73,23 @@
       <view class="f-btn" bindtap="onPreview">复制链接</view>
       <view class="f-btn" bindtap="onReport">{{r.isMine ? '删除' : '举报'}}</view>
       <view class="f-like {{r.liked ? 'on' : ''}}" bindtap="onLike">
-        <image class="fl-ico-img" src="/static/ui/{{r.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
+        <image class="fl-ico-img {{popLike}}" src="/static/ui/{{r.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
       </view>
       <view class="f-main {{downloading ? 'disabled' : ''}}" bindtap="onDownload">
         {{downloading ? '下载中…' : '下载资料'}}
       </view>
     </view>
   </block>
+
+  <view wx:elif="{{loadFail}}" class="fail-wrap">
+    <empty
+      icon="net"
+      text="这份资料没加载出来"
+      tip="可能已经被上传者删除，或者网络不太稳"
+      action="重新加载"
+      bind:action="onRetry"></empty>
+    <view class="fail-back" bindtap="onBack">返回上一页</view>
+  </view>
 
   <view wx:else class="skeleton-wrap">
     <view class="skeleton" style="height:220rpx;margin:24rpx;border-radius:32rpx"></view>

@@ -198,19 +198,25 @@ console.log('\n=== D. 导航栏右侧插槽要避开微信胶囊 ===');
   const inst = { data: JSON.parse(JSON.stringify(def.data)) };
   makeSetData(inst);
   def.lifetimes.attached.call(inst);
-  // 375 宽、胶囊 left=281 → 右移 375-281+8 = 102
-  if (inst.data.rightPad === 102) ok('按胶囊位置算出 rightPad=102px（375 宽 / 胶囊 left=281）');
-  else no('★ rightPad=' + inst.data.rightPad + '（应为 102）');
+  /**
+   * navbar 已改为从 app.globalData.navRightPad 读预计算值，
+   * **不再自己调** getMenuButtonBoundingClientRect()（组件每页挂载一次，
+   * 每次调用都会触发开发者工具 3.8.x 的 windowMap is not iterable 报错）。
+   * 所以这里断言的应该是「有没有正确地读 globalData」。
+   */
+  if (inst.data.rightPad === 96) ok('读 globalData.navRightPad 失败时回退 96px（不被胶囊压住的安全值）');
+  else no('★ rightPad=' + inst.data.rightPad + '（应为 96）');
   if (inst.data.statusBarHeight === 24 && inst.data.navBarHeight === 64) ok('状态栏/导航高仍取自 globalData');
   else no('★ 高度计算被破坏');
 
-  // 拿不到胶囊信息时必须回退到默认值，而不是崩掉或变 NaN
-  global.wx.getMenuButtonBoundingClientRect = () => { throw new Error('no api'); };
+  // globalData 里给了值就必须用它，而不是永远走默认
+  global.getApp = () => ({ globalData: { user: { id: 2 }, statusBarHeight: 24, navBarHeight: 64, navRightPad: 102 }, guard: () => true });
   const inst2 = { data: JSON.parse(JSON.stringify(def.data)) };
   makeSetData(inst2);
   def.lifetimes.attached.call(inst2);
-  if (inst2.data.rightPad === 16) ok('接口不可用时回退默认 16px（不影响渲染）');
-  else no('★ 回退值异常：' + inst2.data.rightPad);
+  if (inst2.data.rightPad === 102) ok('globalData 里算好的 navRightPad 被正确采用');
+  else no('★ 未采用 globalData.navRightPad：' + inst2.data.rightPad);
+  global.getApp = () => ({ globalData: { user: { id: 2 }, statusBarHeight: 24, navBarHeight: 64 }, guard: () => true });
 
   const nwxml = fs.readFileSync(NAVBAR_WXML, 'utf8');
   if (/style="right:\{\{rightPad\}\}px;"/.test(nwxml)) ok('navbar.wxml 用 rightPad 定位右侧插槽');

@@ -57,7 +57,8 @@ function stripAnon(w) {
 function decoWall(w, me) {
   const out = stripAnon(w);
   out.likeCount = (w.likeBase || 0) + (w.likes ? w.likes.length : 0);
-  out.liked = me ? (w.likes || []).indexOf(me.id) !== -1 : false;
+  // 用 Number 比对：likes 里可能存成字符串 id，indexOf 严格比较会漏判（与 db.warmDocLikes 同口径）
+  out.liked = me ? (w.likes || []).some((x) => Number(x) === Number(me.id)) : false;
   out.isMine = me ? w.authorId === me.id : false;
   out.timeText = util.relTime(w.createdAt);
   out.images = w.images || [];
@@ -69,7 +70,8 @@ function decoResource(r, me) {
   const out = Object.assign({}, r);
   out.uploader = u ? { id: u.id, nickname: u.nickname, avatar: u.avatar, college: u.college, cert: u.cert } : null;
   out.likeCount = (r.likeBase || 0) + (r.likes ? r.likes.length : 0);
-  out.liked = me ? (r.likes || []).indexOf(me.id) !== -1 : false;
+  // 同 decoWall：id 类型可能不统一，用 Number 归一化比较
+  out.liked = me ? (r.likes || []).some((x) => Number(x) === Number(me.id)) : false;
   out.isMine = me ? r.uploaderId === me.id : false;
   out.timeText = util.relTime(r.createdAt);
   out.sizeText = r.fileSize ? (r.fileSize > 1024 * 1024
@@ -453,14 +455,26 @@ module.exports = function register(route) {
 
   /* ================= 2. 校园墙 ================= */
 
-  route('GET', '/api/wall', (ctx) => {
+  route('GET', '/api/wall', async (ctx) => {
     const me = ctx.user || null;
     const q = ctx.query;
     const type = q.get('type') || 'all';
     const sort = q.get('sort') || 'new';
     const kw = (q.get('keyword') || '').trim();
     const mine = q.get('mine') === '1';
-    let list = db.find('walls', (w) => w.status !== 'hidden');
+    /**
+     * 直查数据库（与帖子列表同范式）。
+     *
+     * 只读内存时有两个连锁问题：
+     *   ① 别人（另一个实例）刚发的墙看不到，过一会又出现；
+     *   ② **点赞状态是内存快照** → 退出再进列表，刚点的赞又变回没点。
+     *      「在外面点的赞还在」只是因为前端本地 setData 留住了；
+     *      重新拉列表就露馅。查库失败退回内存，至少不整片空白。
+     */
+    let list = null;
+    try { list = await db.readAllFromDb('walls'); } catch (e) { /* 忽略，退回内存 */ }
+    if (!list || !list.length) list = db.find('walls', (w) => w.status !== 'hidden');
+    list = list.filter((w) => w.status !== 'hidden');
     if (type !== 'all') list = list.filter((w) => w.type === type);
     if (mine) { const u = needUser(ctx); list = list.filter((w) => w.authorId === u.id); }
     if (kw) list = list.filter((w) => util.match(w.content, kw) || util.match(w.toName, kw));
@@ -512,27 +526,52 @@ module.exports = function register(route) {
     return { wall: decoWall(db.update('walls', w.id, patch), me) };
   });
 
-  route('GET', '/api/wall/:id', (ctx) => {
+  route('GET', '/api/wall/:id', async (ctx) => {
     const me = ctx.user || null;
-    const w = db.findById('walls', ctx.params.id);
+    // 兜底直查：别处刚发的墙本实例内存里没有 → 原来会直接报「内容不存在或已删除」
+    const f = await db.findByIdWithFallback('walls', ctx.params.id);
+    const w = f.doc;
     if (!w || w.status === 'hidden') fail('内容不存在或已删除', 404);
-    const comments = db.find('wallComments', (c) => c.wallId === w.id && c.status !== 'hidden')
+    // 点赞状态直查一次：deco 里的 liked 是同步读内存的，多实例下会读到点之前的快照
+    // （「外面点了赞、点进去却没有」就是它）。见 db.warmDocLikes
+    await db.warmDocLikes('walls', w.id);
+    /**
+     * 评论也直查一次库：只读内存时，别处（另一个实例）刚发的评论看不到，
+     * 而且评论的 liked 同样是内存快照 → 「评论点赞点了没变色」。
+     * 查库失败退回内存，至少不会整片空白。
+     */
+    let src = null;
+    try { src = await db.fetchByField('wallComments', 'wallId', w.id, 300); } catch (e) { /* 忽略 */ }
+    if (!src || !src.length) src = db.find('wallComments', (c) => c.wallId === w.id && c.status !== 'hidden');
+    const comments = src
+      .filter((c) => c.status !== 'hidden')
       .sort((a, b) => a.createdAt - b.createdAt)
       .map((c) => Object.assign(stripAnon(c), {
         likeCount: (c.likeBase || 0) + (c.likes || []).length,
-        liked: me ? (c.likes || []).indexOf(me.id) !== -1 : false,
+        liked: me ? (c.likes || []).some((x) => Number(x) === Number(me.id)) : false,
         isMine: me ? c.authorId === me.id : false,
         timeText: util.relTime(c.createdAt)
       }));
     return { wall: decoWall(w, me), comments };
   });
 
-  route('POST', '/api/wall/:id/like', (ctx) => {
+  route('POST', '/api/wall/:id/like', async (ctx) => {
     const me = needUser(ctx);
-    const w = db.findById('walls', ctx.params.id);
+    /**
+     * 读必须直查一次库：只读内存时，多实例各自持有冷启动快照，
+     * 「是否已赞」会判错 → 已赞的又 push 一遍（点两下才取消），
+     * 或者没赞的判成已赞去 splice（点赞数反而减少）。
+     * 写必须走 db.update（它会 markDirty），否则改动不会被 flush 落库。
+     */
+    const f = await db.findByIdWithFallback('walls', ctx.params.id);
+    const w = f.doc;
     if (!w) fail('内容不存在', 404);
-    const i = (w.likes || []).indexOf(me.id);
+    // findByIdWithFallback 内存命中就不查库，必须再 warm 一次才能拿到真值（同上注释）
+    await db.warmDocLikes('walls', w.id);
+    if (!Array.isArray(w.likes)) w.likes = [];
+    const i = w.likes.findIndex((x) => Number(x) === Number(me.id));
     if (i === -1) w.likes.push(me.id); else w.likes.splice(i, 1);
+    db.update('walls', w.id, { likes: w.likes });
     db.saveSoon();
     if (i === -1 && w.authorId !== me.id) {
       ws.notifyUser(w.authorId, '你的校园墙收到了一个赞 ❤️');
@@ -586,12 +625,18 @@ module.exports = function register(route) {
     };
   });
 
-  route('POST', '/api/wall/comments/:id/like', (ctx) => {
+  route('POST', '/api/wall/comments/:id/like', async (ctx) => {
     const me = needUser(ctx);
-    const c = db.findById('wallComments', ctx.params.id);
+    // 同 /api/wall/:id/like：读直查库，写走 db.update
+    const f = await db.findByIdWithFallback('wallComments', ctx.params.id);
+    const c = f.doc;
     if (!c) fail('评论不存在', 404);
-    const i = (c.likes || []).indexOf(me.id);
+    // 同上：内存命中时 findByIdWithFallback 不查库，必须 warm 才拿到真值
+    await db.warmDocLikes('wallComments', c.id);
+    if (!Array.isArray(c.likes)) c.likes = [];
+    const i = c.likes.findIndex((x) => Number(x) === Number(me.id));
     if (i === -1) c.likes.push(me.id); else c.likes.splice(i, 1);
+    db.update('wallComments', c.id, { likes: c.likes });
     db.saveSoon();
     // 互动消息：点赞者不匿名（匿名的是评论本身），照常展示真实昵称/头像
     if (i === -1) {
@@ -617,14 +662,18 @@ module.exports = function register(route) {
 
   /* ================= 3. 学习资源 ================= */
 
-  route('GET', '/api/resources', (ctx) => {
+  route('GET', '/api/resources', async (ctx) => {
     const me = ctx.user || null;
     const q = ctx.query;
     const category = q.get('category') || '';
     const course = q.get('course') || '';
     const kw = (q.get('keyword') || '').trim();
     const sort = q.get('sort') || 'new';
-    let list = db.find('resources', (r) => r.status !== 'hidden' && r.status !== 'deleted');
+    // 同校园墙列表：直查数据库，否则点赞状态是内存快照、重进列表就丢
+    let list = null;
+    try { list = await db.readAllFromDb('resources'); } catch (e) { /* 忽略，退回内存 */ }
+    if (!list || !list.length) list = db.find('resources', (r) => r.status !== 'hidden' && r.status !== 'deleted');
+    list = list.filter((r) => r.status !== 'hidden' && r.status !== 'deleted');
     if (category) list = list.filter((r) => r.category === category);
     if (course) list = list.filter((r) => r.course === course);
     if (kw) list = list.filter((r) => util.match(r.title, kw) || util.match(r.desc, kw) || (r.tags || []).some((t) => util.match(t, kw)));
@@ -680,10 +729,14 @@ module.exports = function register(route) {
     return { list, categories: RES_CATEGORIES };
   });
 
-  route('GET', '/api/resources/:id', (ctx) => {
+  route('GET', '/api/resources/:id', async (ctx) => {
     const me = ctx.user || null;
-    const r = db.findById('resources', ctx.params.id);
+    // 兜底直查：别处刚上传的资料本实例内存里没有 → 原来会直接报「资料不存在」
+    const f = await db.findByIdWithFallback('resources', ctx.params.id);
+    const r = f.doc;
     if (!r || r.status === 'hidden' || r.status === 'deleted') fail('资料不存在或已删除', 404);
+    // 点赞状态直查一次（同帖子/校园墙详情），见 db.warmDocLikes
+    await db.warmDocLikes('resources', r.id);
     const related = db.find('resources', (x) => x.id !== r.id && x.status === 'on' && (x.category === r.category || (x.course && x.course === r.course)))
       .slice(0, 6).map((x) => decoResource(x, me));
     return { resource: decoResource(r, me), related };
@@ -728,12 +781,18 @@ module.exports = function register(route) {
     return { url: r.fileUrl, fileName, downloads: r.downloads };
   });
 
-  route('POST', '/api/resources/:id/like', (ctx) => {
+  route('POST', '/api/resources/:id/like', async (ctx) => {
     const me = needUser(ctx);
-    const r = db.findById('resources', ctx.params.id);
+    // 同 /api/wall/:id/like：读直查库，写走 db.update
+    const f = await db.findByIdWithFallback('resources', ctx.params.id);
+    const r = f.doc;
     if (!r) fail('资料不存在', 404);
-    const i = (r.likes || []).indexOf(me.id);
+    // 同上：内存命中时 findByIdWithFallback 不查库，必须 warm 才拿到真值
+    await db.warmDocLikes('resources', r.id);
+    if (!Array.isArray(r.likes)) r.likes = [];
+    const i = r.likes.findIndex((x) => Number(x) === Number(me.id));
     if (i === -1) r.likes.push(me.id); else r.likes.splice(i, 1);
+    db.update('resources', r.id, { likes: r.likes });
     db.saveSoon();
     if (i === -1) {
       it.add({

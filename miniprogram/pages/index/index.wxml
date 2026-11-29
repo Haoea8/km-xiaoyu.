@@ -83,9 +83,15 @@
       <text wx:else class="rr-tag cold">热门</text>
     </view>
 
-    <scroll-view wx:if="{{recTags.length}}" class="rt-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view class="rt" wx:for="{{recTags}}" wx:key="*this" data-name="{{item}}" bindtap="goTopic">#{{item}}</view>
-    </scroll-view>
+    <view class="rt-wrap" wx:if="{{recTags.length}}">
+      <scroll-view class="rt-scroll {{rtAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+        bindscroll="onRtScroll">
+        <view class="rt" wx:for="{{recTags}}" wx:key="*this" data-name="{{item}}" bindtap="goTopic">#{{item}}</view>
+        <!-- 尾部占位：scroll-view 的右侧 padding 在部分基础库不算进可滚动宽度，
+             滑到最右时最后一个标签会被屏幕边缘切掉。用实体占位撑出尾部空间。 -->
+        <view class="rt-tail"></view>
+      </scroll-view>
+    </view>
 
     <view class="waterfall">
       <view class="wf-col">
@@ -164,7 +170,7 @@
     </view>
     <view class="waterfall">
       <view class="wf-col">
-        <view class="wf-card" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 0}}" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="wf-card stagger-a" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 0}}" data-id="{{item.id}}" bindtap="goDetail">
           <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>
@@ -176,7 +182,7 @@
         </view>
       </view>
       <view class="wf-col">
-        <view class="wf-card" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 1}}" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="wf-card stagger-b" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 1}}" data-id="{{item.id}}" bindtap="goDetail">
           <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>

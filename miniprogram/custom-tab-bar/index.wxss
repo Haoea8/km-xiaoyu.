@@ -1,4 +1,4 @@
-.tb {
+.tb{
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
   height: 104rpx; padding-bottom: env(safe-area-inset-bottom);
   background: rgba(255, 255, 255, 0.98);
@@ -10,7 +10,7 @@
    颜色与 page 里 .np-mask 的 rgba(0,0,0,0.45) 完全一致 —— 两层的透明度
    必须相同，否则交界处会出现一条明显的色差缝。
    盖住整条 tabBar（含底部安全区），所以用 top/bottom 撑满而不是 height。 */
-.tb-veil {
+.tb-veil{
   position: absolute; left: 0; right: 0; top: 0; bottom: 0;
   background: rgba(0, 0, 0, 0.45);
   z-index: 1;
@@ -20,55 +20,55 @@
    压罩只盖容器内部，结果圆被切成「上半亮、下半暗」两截（截图实测）。
    做法：按钮浮到压罩之上（z-index:2），再套一层同浓度的暗层，
    整个圆一次性均匀变暗。 */
-.is-masked .tb-plus {
+.is-masked .tb-plus{
   z-index: 2;
   box-shadow: none;                      /* 去掉绿色光晕，否则暗圆外还挂着一圈亮边 */
 }
-.tb-plus-dim {
+.tb-plus-dim{
   position: absolute; left: 0; right: 0; top: 0; bottom: 0;
   border-radius: 50%;                    /* 跟随圆形按钮 */
   background: rgba(0, 0, 0, 0.45);       /* 与压罩、页面遮罩同浓度 */
   /* 必须高于十字线：白色十字是后面两个子节点，不盖住的话暗圆里会戳着两条纯白亮线 */
   z-index: 3;
 }
-.is-masked .tb-pub-text { color: #6E747B; }
+.is-masked .tb-pub-text{ color: #6E747B; }
 /* 触摸拦截层：透明，铺满整条 tabBar 并向上多探 48rpx（覆盖发布按钮凸出的圆顶）。
    ⚠️ 必须放在最上层（z-index:9）：
    发布按钮为了整体均匀变暗已经浮到 z-index:2，若拦截层压在下面，
    圆在容器内的下半截又能点了。视觉上的变暗由 .tb-veil 和 .tb-plus-dim 负责，
    这一层只吃触摸。 */
-.tb-veil-touch {
+.tb-veil-touch{
   position: absolute; left: 0; right: 0; top: -48rpx; bottom: 0;
   background: transparent;
   z-index: 9;
 }
-.tb-item {
+.tb-item{
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 4rpx;
   position: relative;
   transition: opacity 0.15s ease;
 }
 .tb-item:active { opacity: 0.7; }
-.tb-text { font-size: 20rpx; color: #9AA0A6; line-height: 1.2; transition: color 0.15s ease; }
-.tb-active .tb-text { color: #1FA45B; font-weight: 600; }
+.tb-text{ font-size: 20rpx; color: #9AA0A6; line-height: 1.4; transition: color 0.15s ease; }
+.tb-active .tb-text{ color: #1FA45B; font-weight: 600; }
 
 /* ---- 图标（矢量 PNG，D 方案：线稿 + 选中浅绿胶囊底） ---- */
-.tb-ico {
+.tb-ico{
   min-width: 76rpx; height: 48rpx; padding: 0 16rpx; box-sizing: border-box;
   position: relative; border-radius: 999rpx;
   display: flex; align-items: center; justify-content: center;
   transition: background 0.2s ease;
 }
-.tb-active .tb-ico { background: #E4F6EC; }
-.tb-img { width: 40rpx; height: 40rpx; display: block; }
-.tb-badge {
+.tb-active .tb-ico{ background: #E4F6EC; }
+.tb-img{ width: 40rpx; height: 40rpx; display: block; }
+.tb-badge{
   position: absolute; top: -8rpx; right: -2rpx;
   min-width: 30rpx; height: 30rpx; padding: 0 8rpx; box-sizing: border-box;
   background: #FF3B30; color: #fff; font-size: 18rpx; border-radius: 999rpx;
   display: flex; align-items: center; justify-content: center;
 }
 
-.tb-plus {
+.tb-plus{
   width: 88rpx; height: 88rpx; border-radius: 50%;
   background: linear-gradient(135deg, #FFD24D 0%, #FFB300 45%, #7FD97B 80%, #22B573 100%);
   box-shadow: 0 10rpx 24rpx rgba(23, 138, 74, 0.35), inset 0 4rpx 8rpx rgba(255, 255, 255, 0.35);
@@ -77,9 +77,9 @@
   transition: transform 0.15s ease;
 }
 .tb-plus:active { transform: scale(0.93); }
-.tb-plus-h, .tb-plus-v {
-  position: absolute; background: #fff; border-radius: 4rpx;
+.tb-plus-h, .tb-plus-v{
+  position: absolute; background: #fff; border-radius: 12rpx;
 }
-.tb-plus-h { width: 36rpx; height: 6rpx; }
-.tb-plus-v { width: 6rpx; height: 36rpx; }
-.tb-pub-text { font-size: 20rpx; color: #9AA0A6; margin-top: 2rpx; }
+.tb-plus-h{ width: 36rpx; height: 6rpx; }
+.tb-plus-v{ width: 6rpx; height: 36rpx; }
+.tb-pub-text{ font-size: 20rpx; color: #9AA0A6; margin-top: 2rpx; }

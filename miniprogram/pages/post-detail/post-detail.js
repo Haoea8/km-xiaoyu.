@@ -64,6 +64,9 @@ Page({
     liked: false,
     likeCount: 0,
     fav: false,
+    /** 点按回弹的类名（空 / pop1 / pop2 三态），用法见 bump() */
+    popLike: '',
+    popFav: '',
     isMine: false,
     input: '',
     replyTo: null,
@@ -198,8 +201,21 @@ Page({
     return null;
   },
 
+  /**
+   * 触发一次点按回弹。
+   *
+   * ⚠️ 用「交替动画名」而不是「先置 false 再置 true」：
+   *    小程序渲染层会把同一帧内的两次 setData 合并，类名等于没变，
+   *    动画不会重播 —— 表现就是「点第一次有回弹，点第二次没反应」。
+   *    pop1 / pop2 是两个不同的 animation-name，每次切换必然重新起播。
+   */
+  bump(key) {
+    this.setData({ [key]: this.data[key] === 'pop1' ? 'pop2' : 'pop1' });
+  },
+
   async onLike() {
     if (!app.guard()) return;
+    this.bump('popLike');
     try {
       const res = await api.post('/api/posts/' + this.data.id + '/like', {}, { silent: true });
       this.setData({ liked: res.liked, likeCount: res.likeCount });
@@ -208,6 +224,7 @@ Page({
 
   async onFav() {
     if (!app.guard()) return;
+    this.bump('popFav');
     try {
       const res = await api.post('/api/favorites/toggle', { targetType: 'post', targetId: this.data.id }, { silent: true });
       // ⚠️ 必须把返回的收藏状态写回 data —— 原实现只弹了个 toast，

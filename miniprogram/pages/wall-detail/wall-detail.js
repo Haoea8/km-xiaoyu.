@@ -10,12 +10,16 @@ Page({
   data: {
     id: 0,
     loading: true,
+    /** 加载失败态：为 true 时渲染「重试」卡片，而不是直接弹回上一页 */
+    loadFail: false,
     wall: null,
     images: [],
     comments: [],
     input: '',
     anonymous: true,
-    sending: false
+    sending: false,
+    /** 点赞图标的回弹类名（pop1/pop2 交替），用法见 bump() */
+    popLike: ''
   },
 
   onLoad(opts) {
@@ -34,20 +38,47 @@ Page({
         wall: w,
         images: (w.images || []).map(api.abs),
         comments: res.comments || [],
-        loading: false
+        loading: false,
+        loadFail: false
       });
     } catch (e) {
-      this.setData({ loading: false });
-      setTimeout(() => wx.navigateBack(), 900);
+      /**
+       * 加载失败 → **停在重试卡上**，不再 setTimeout 弹回上一页。
+       *
+       * 原来这里 900ms 后自动 navigateBack，用户看到的是：
+       * 点进来 → 闪一下 → 又回到上一页，**没有任何提示**，
+       * 看起来就像自己没点进去，只会反复再点。
+       * 网络抖一下就永久失去这一页，是很伤的交互。
+       */
+      this.setData({ loading: false, loadFail: true });
     }
+  },
+
+  /** 重试卡上点「重新加载」 */
+  onRetry() {
+    this.setData({ loading: true, loadFail: false });
+    this.fetch();
+  },
+
+  /** 重试卡上的次要出口：用户主动点才返回 */
+  onBack() {
+    wx.navigateBack({
+      fail: () => wx.switchTab({ url: '/pages/index/index' })
+    });
   },
 
   previewImage(e) {
     wx.previewImage({ current: this.data.images[e.currentTarget.dataset.index], urls: this.data.images });
   },
 
+  /** 点按回弹：pop1 / pop2 交替，两个动画名必然重新起播 */
+  bump(key) {
+    this.setData({ [key]: this.data[key] === 'pop1' ? 'pop2' : 'pop1' });
+  },
+
   async onLike() {
     if (!app.guard()) return;
+    this.bump('popLike');
     try {
       const res = await api.post('/api/wall/' + this.data.id + '/like', {}, { silent: true });
       this.setData({ 'wall.liked': res.liked, 'wall.likeCount': res.likeCount });

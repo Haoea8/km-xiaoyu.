@@ -9,6 +9,8 @@ Page({
   data: {
     id: 0,
     loading: true,
+    /** 加载失败态：为 true 时渲染「重试」卡片，而不是直接弹回上一页 */
+    loadFail: false,
     group: null,
     listing: null,
     cover: '',
@@ -51,12 +53,36 @@ Page({
         minePaid: g.minePaid,
         myOrderId: g.myOrderId,
         canJoin: g.status === 'open' && !g.isMine,
-        loading: false
+        loading: false,
+        loadFail: false
       });
     } catch (e) {
-      this.setData({ loading: false });
-      setTimeout(() => wx.navigateBack(), 900);
+      /**
+       * 加载失败 → **停在重试卡上**，不再 setTimeout 弹回上一页。
+       *
+       * 原来这里 900ms 后自动 `wx.navigateBack()`，用户看到的是：
+       * 点「拼单详情」→ 页面闪一下 → 又回到原来的页面。
+       * 没有任何提示，**看起来就像自己手滑了没点进去**，只会反复再点。
+       * 网络抖一下就永久失去这一页，是很伤的交互。
+       *
+       * 现在：明确告诉他没加载出来，给一个「重新加载」入口，页面留在原地。
+       */
+      this.setData({ loading: false, loadFail: true });
     }
+  },
+
+  /** 重试卡上点「重新加载」 */
+  onRetry() {
+    this.setData({ loading: true, loadFail: false });
+    this.fetch();
+  },
+
+  /** 重试卡上的次要出口：确认后自己返回（现在返回是用户主动点的，不再是自动弹走） */
+  onBack() {
+    wx.navigateBack({
+      // 直接扫这个页面进来的没有上一页 → 退回首页，不能点了没反应
+      fail: () => wx.switchTab({ url: '/pages/index/index' })
+    });
   },
 
   async onJoin() {

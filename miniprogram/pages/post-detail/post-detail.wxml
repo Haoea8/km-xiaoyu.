@@ -54,7 +54,7 @@
          这里统一成「空心 ↔ 实心 + 变红」，一眼能看出当前状态。 -->
     <view class="p-actions">
       <view class="pa-item {{liked ? 'on' : ''}}" bindtap="onLike">
-        <image class="pa-ico-img" src="/static/ui/{{liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
+        <image class="pa-ico-img {{popLike}}" src="/static/ui/{{liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
         <text>{{likeCount}}</text>
       </view>
       <view class="pa-item">
@@ -64,7 +64,7 @@
         <text>{{commentTotal}}</text>
       </view>
       <view class="pa-item {{fav ? 'on' : ''}}" bindtap="onFav">
-        <image class="pa-ico-img" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
+        <image class="pa-ico-img {{popFav}}" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
         <text>{{fav ? '已收藏' : '收藏'}}</text>
       </view>
       <view class="pa-item" bindtap="chatAuthor">

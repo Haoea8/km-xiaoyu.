@@ -18,7 +18,8 @@
   </view>
 
   <!-- 分类 -->
-  <scroll-view class="cat-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="cat-scroll {{catAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+    bindscroll="onBarScroll" data-end="cat">
     <view
       class="cat {{category===''?'on':''}}"
       data-k=""
@@ -29,16 +30,19 @@
       class="cat {{category===item.code?'on':''}}"
       data-k="{{item.code}}"
       bindtap="onCategory">{{item.name}}</view>
+    <view class="cat-tail"></view>
   </scroll-view>
 
   <!-- 课程 -->
-  <scroll-view wx:if="{{courses.length}}" class="course-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+  <scroll-view wx:if="{{courses.length}}" class="course-scroll {{courseAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+    bindscroll="onBarScroll" data-end="course">
     <view
       wx:for="{{courses}}"
       wx:key="name"
       class="course {{course===item.name?'on':''}}"
       data-k="{{item.name}}"
       bindtap="onCourse">{{item.name}} <text class="course-n">{{item.count}}</text></view>
+    <view class="cat-tail"></view>
   </scroll-view>
 
   <!-- 排序 -->
@@ -53,7 +57,7 @@
 
   <!-- 列表 -->
   <view class="list">
-    <view class="r-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+    <view class="r-card stagger-in" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
       <view class="r-type" style="background:{{item.typeColor}}1A;color:{{item.typeColor}}">
         <text class="r-ext">{{item.typeText}}</text>
         <text class="r-size">{{item.sizeText}}</text>

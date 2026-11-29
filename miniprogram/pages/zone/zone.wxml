@@ -51,7 +51,8 @@
   </block>
 
   <!-- 分区切换 -->
-  <scroll-view class="zone-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="zone-scroll {{zoneAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+    bindscroll="onZoneScroll">
     <view class="zone-chip {{zone===''?'on':''}}" data-k="" bindtap="onZone">全部</view>
     <view
       wx:for="{{zones}}"
@@ -60,6 +61,8 @@
       style="{{zone===item.code ? 'background:' + item.bg + ';border-color:transparent;color:#fff' : ''}}"
       data-k="{{item.code}}"
       bindtap="onZone">{{item.name}}</view>
+    <!-- 尾部占位：滑到最右时最后一个 chip 停在 24rpx 页边距上 -->
+    <view class="zone-tail"></view>
   </scroll-view>
 
   <!-- 排序 -->
@@ -88,7 +91,8 @@
     <view class="ai-empty" wx:if="{{!aiItems.length && !aiBusy}}">
       <text class="ai-empty-tx">AI 没读懂这句话，可以换个说法</text>
     </view>
-    <scroll-view class="ai-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="ai-scroll {{aiAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+      bindscroll="onAiScroll">
       <view
         class="ai-card"
         wx:for="{{aiItems}}"
@@ -100,6 +104,8 @@
         <view class="ai-price"><text class="price-sym">¥</text>{{item.priceText}}</view>
         <view class="ai-reason">{{item.reason}}</view>
       </view>
+      <!-- 尾部占位：滑到最右时最后一张卡停在页边距上 -->
+      <view class="ai-tail"></view>
     </scroll-view>
   </view>
 

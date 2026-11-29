@@ -233,6 +233,16 @@ module.exports = function register(route) {
     // 收藏状态也直查一次（deco.isFavorite 同步读内存），否则图标不变色也点不回来
     if (me) await db.warmFavorites(me.id);
 
+    /**
+     * 点赞状态同样必须直查一次（deco.decoratePost 里的 liked 是同步读内存的）。
+     *
+     * 不加这一行就是用户反馈的那个 bug：
+     *   「在外面点赞了，点进去详情却没有；刷新一下有了，重进又没了」
+     * 因为列表页点赞写的是**另一个实例**的内存，本实例的内存快照还停在点之前。
+     * 详见 db.warmDocLikes 的注释（与 warmFavorites 同一类问题）。
+     */
+    await db.warmDocLikes('posts', p.id);
+
     /* ---------- 评论组织成两级：顶层评论 + 它的 replies ---------- */
     const byId = {};
     for (const c of src) byId[c.id] = c;
@@ -329,12 +339,40 @@ module.exports = function register(route) {
     return { ok: true };
   });
 
-  route('POST', '/api/posts/:id/like', (ctx) => {
+  route('POST', '/api/posts/:id/like', async (ctx) => {
     const me = needUser(ctx);
-    const p = db.findById('posts', ctx.params.id);
+    /**
+     * ⚠️ 必须直查数据库，不能用 db.findById（只读内存镜像）。
+     *
+     * 内存镜像是冷启动快照、永不刷新。用内存判断「我是不是已经赞过」，
+     * 在下面两种情况下会算反：
+     *   ① 别处（另一个实例）点的赞，本实例内存里没有 → 误判"没赞过"，
+     *      再 push 一次同一个 userId → likes 里出现两个 me.id，
+     *      likeCount 虚高，取消赞后还剩一个，变成「点两下才取消掉」。
+     *   ② 本实例内存里残留已取消的赞 → 误判"赞过" → 直接 splice 掉，
+     *      但用户其实是想点赞 → 出现「点了赞数字反而减少」。
+     *
+     * 与 /api/favorites/toggle 同理：读后写的场景必须看库里的真值。
+     */
+    const fresh = await db.findByIdWithFallback('posts', ctx.params.id);
+    const p = fresh.doc;
     if (!p) fail('帖子不存在', 404);
-    const idx = (p.likes || []).indexOf(me.id);
+    /**
+     * ⚠️ 这一步不能省：`findByIdWithFallback` 只要内存里**有**这条文档，
+     * 就直接返回内存快照、**不去查库**。而内存快照可能是点之前的旧值，
+     * 于是「我是不是已赞」还是会算反（表现为点两下才取消）。
+     * `warmDocLikes` 才会真正拿库里的 likes 覆盖内存（本实例有未落库改动时跳过）。
+     */
+    await db.warmDocLikes('posts', p.id);
+    // 兜底补进来的文档没有 likes 字段时初始化，避免 p.likes 不存在报错
+    if (!Array.isArray(p.likes)) p.likes = [];
+    // Number 比对：likes 里可能是字符串 id（历史数据/别的实例写入），
+    // indexOf 严格比较会漏判 → 已赞的被再 push 一次
+    const idx = p.likes.findIndex((x) => Number(x) === Number(me.id));
     if (idx === -1) p.likes.push(me.id); else p.likes.splice(idx, 1);
+    // 用 db.update 而不是直接改字段：它会 markDirty，保证这次改动被 flush 落库
+    // （findByIdWithFallback 已保证文档在内存里，update 一定找得到）
+    db.update('posts', p.id, { likes: p.likes });
     db.saveSoon();
     // 只在「刚点上赞」时提醒作者（取消赞不提醒）；自己赞自己由 it.add 内部丢弃
     if (idx === -1) {

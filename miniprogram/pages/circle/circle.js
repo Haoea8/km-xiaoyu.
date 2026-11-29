@@ -20,7 +20,9 @@ Page({
     hasMore: true,
     loading: true,
     loadingMore: false,
-    keyword: ''
+    keyword: '',
+    /** 话题行是否已滑到最右：到了就把右缘渐隐收掉，最后一个胶囊才不会被洗白 */
+    topicAtEnd: false
   },
 
   onLoad() {
@@ -49,6 +51,7 @@ Page({
         circles: (circles.list || []).map((c) => Object.assign({}, c, { initial: (c.name || '圈')[0] })),
         topics: topics.list || []
       });
+      this.measureTopicMax();
       await this.fetchPosts(true);
     } catch (e) {
       this.setData({ loading: false });
@@ -65,6 +68,7 @@ Page({
         circles: circles.list.map((c) => Object.assign({}, c, { initial: (c.name || '圈')[0] })),
         topics: topics.list || []
       });
+      this.measureTopicMax();
     }
     return this.fetchPosts(true);
   },
@@ -126,6 +130,31 @@ Page({
 
   goCircle(e) { wx.navigateTo({ url: '/pages/circle-detail/circle-detail?id=' + e.currentTarget.dataset.id }); },
   goTopic(e) { wx.navigateTo({ url: '/pages/circle-detail/circle-detail?topic=' + encodeURIComponent(e.currentTarget.dataset.name) }); },
+
+  /* 话题行右缘渐隐的开关：滑到最右收掉，往回滑再放出来。
+     不用 scrolltolower 取尽头坐标 —— 这个事件在部分基础库的横滑视图里不触发，
+     表现就是「滑到最右渐隐不消失」。改成直接量：内容宽 − 可视宽 = 极限。 */
+  measureTopicMax() {
+    setTimeout(() => {
+      wx.createSelectorQuery().in(this)
+        .select('.topic-scroll').boundingClientRect()
+        .select('.topic-scroll').scrollOffset()
+        .exec((res) => {
+          const box = res && res[0];
+          const off = res && res[1];
+          if (!box || !off) return;
+          this._topicMax = Math.max(0, (off.scrollWidth || 0) - box.width);
+          const atEnd = (off.scrollLeft || 0) >= this._topicMax - 2;
+          if (atEnd !== this.data.topicAtEnd) this.setData({ topicAtEnd: atEnd });
+        });
+    }, 80);
+  },
+
+  onTopicScroll(e) {
+    if (this._topicMax == null) return;          // 还没量到极限，先不动
+    const atEnd = e.detail.scrollLeft >= this._topicMax - 2;
+    if (atEnd !== this.data.topicAtEnd) this.setData({ topicAtEnd: atEnd });
+  },
   goPost(e) { wx.navigateTo({ url: '/pages/post-detail/post-detail?id=' + e.currentTarget.dataset.id }); },
 
   goCreate() {

@@ -1,45 +1,46 @@
 /* ---------- 空态（统一版） ---------- */
-.empty-wrap {
+.empty-wrap{
   display: flex; flex-direction: column; align-items: center;
   padding: 110rpx 48rpx;
 }
-.empty-art {
+.empty-art{
   width: 168rpx; height: 168rpx; border-radius: 50%;
   background: var(--brand-soft, #E4F6EC);
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 32rpx;
 }
-.empty-art-img { width: 80rpx; height: 80rpx; display: block; }
-.empty-main { display: flex; flex-direction: column; align-items: center; }
-.empty-text { font-size: 30rpx; color: var(--ink, #1F2328); font-weight: 600; }
-.empty-tip {
+.empty-art-img{ width: 80rpx; height: 80rpx; display: block; }
+.empty-main{ display: flex; flex-direction: column; align-items: center; }
+.empty-text{ font-size: 30rpx; color: var(--ink, #1F2328); font-weight: 600; }
+.empty-tip{
   font-size: 24rpx; color: var(--ink-3, #929AA5);
-  margin-top: 12rpx; text-align: center; line-height: 1.55;
+  margin-top: 12rpx; text-align: center; line-height: 1.5;
 }
-.empty-action {
-  margin-top: 36rpx; height: 76rpx; line-height: 76rpx;
+.empty-action{
+  margin-top: 36rpx; height: 88rpx; line-height: 88rpx;
   padding: 0 56rpx; border-radius: 999rpx;
   background: var(--brand, #1FA45B); color: #fff;
   font-size: 26rpx; font-weight: 600;
   box-shadow: 0 10rpx 24rpx rgba(31, 164, 91, 0.28);
+  min-height: 44px;
 }
 .empty-action:active { opacity: 0.88; }
 
 /* ---------- 局部区块用：白卡内嵌、左图右文 ---------- */
-.empty-wrap.is-compact {
+.empty-wrap.is-compact{
   flex-direction: row; align-items: center; gap: 24rpx;
   padding: 36rpx 32rpx; margin: 0 24rpx;
   background: var(--card, #fff); border-radius: var(--radius, 24rpx);
   box-shadow: var(--shadow);
 }
-.empty-wrap.is-compact .empty-art {
+.empty-wrap.is-compact .empty-art{
   width: 96rpx; height: 96rpx; margin-bottom: 0; flex-shrink: 0;
 }
-.empty-wrap.is-compact .empty-art-img { width: 48rpx; height: 48rpx; }
-.empty-wrap.is-compact .empty-main { align-items: flex-start; flex: 1; min-width: 0; }
-.empty-wrap.is-compact .empty-text { font-size: 28rpx; }
-.empty-wrap.is-compact .empty-tip { margin-top: 6rpx; font-size: 22rpx; text-align: left; }
-.empty-wrap.is-compact .empty-action {
+.empty-wrap.is-compact .empty-art-img{ width: 48rpx; height: 48rpx; }
+.empty-wrap.is-compact .empty-main{ align-items: flex-start; flex: 1; min-width: 0; }
+.empty-wrap.is-compact .empty-text{ font-size: 28rpx; }
+.empty-wrap.is-compact .empty-tip{ margin-top: 6rpx; font-size: 22rpx; text-align: left; }
+.empty-wrap.is-compact .empty-action{
   margin-top: 16rpx; height: 56rpx; line-height: 56rpx;
   padding: 0 32rpx; font-size: 22rpx; box-shadow: none;
 }

@@ -74,7 +74,9 @@ function decoratePost(p, me) {
   const circle = db.findById('circles', p.circleId);
   out.circle = circle ? { id: circle.id, name: circle.name, icon: circle.icon, color: circle.color } : null;
   out.likeCount = (p.likeBase || 0) + (p.likes ? p.likes.length : 0);
-  out.liked = me ? (p.likes || []).indexOf(me.id) !== -1 : false;
+  // 用 Number 比对：likes 里存的 id 可能是字符串（历史数据 / 别的实例写入），
+  // `indexOf(me.id)` 严格比较会漏判 → 「明明赞过却显示没赞」。与 db.warmDocLikes 同口径。
+  out.liked = me ? (p.likes || []).some((x) => Number(x) === Number(me.id)) : false;
   // 收藏状态：前端要据此把星标变红实心。
   // 原先**漏了这个字段**（decorateListing 有、decoratePost 没有），
   // 于是帖子详情页永远不知道"我收藏过没"，图标也就永远不变 —— 这是「收藏没反馈」的一半原因。

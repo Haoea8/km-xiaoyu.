@@ -33,7 +33,7 @@
 
       <view class="w-actions">
         <view class="wa {{wall.liked ? 'on' : ''}}" bindtap="onLike">
-          <image class="wa-ico-img" src="/static/ui/{{wall.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{wall.likeCount || 0}} 赞</text>
+          <image class="wa-ico-img {{popLike}}" src="/static/ui/{{wall.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{wall.likeCount || 0}} 赞</text>
         </view>
         <view class="wa"><image class="wa-ico-img" src="/static/ui/chat.png" mode="aspectFit"/><text>{{comments.length}} 评论</text></view>
       </view>
@@ -76,6 +76,16 @@
       <view class="c-send {{input ? 'on' : ''}}" bindtap="onSend">发送</view>
     </view>
   </block>
+
+  <view wx:elif="{{loadFail}}" class="fail-wrap">
+    <empty
+      icon="net"
+      text="这条校园墙没加载出来"
+      tip="可能已经被作者删除，或者网络不太稳"
+      action="重新加载"
+      bind:action="onRetry"></empty>
+    <view class="fail-back" bindtap="onBack">返回上一页</view>
+  </view>
 
   <view wx:else class="skeleton-wrap">
     <view class="skeleton" style="height:400rpx;margin:24rpx;border-radius:32rpx"></view>

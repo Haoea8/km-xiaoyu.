@@ -23,10 +23,13 @@ Page({
     page: 1,
     hasMore: true,
     loading: true,
-    loadingMore: false
+    loadingMore: false,
+    /** 两条横滑标签行是否已滑到最右：到了就关掉右缘渐隐 */
+    catAtEnd: false,
+    courseAtEnd: false
   },
 
-  onLoad() { this.loadMeta(); this.fetch(true); },
+  onLoad() { this.loadMeta(); this.fetch(true); this.measureBars(); },
   onPullDownRefresh() { this.fetch(true).then(() => wx.stopPullDownRefresh()); },
   onReachBottom() { this.loadMore(); },
 
@@ -37,7 +40,43 @@ Page({
         categories: res.categories || [],
         courses: (res.list || []).slice(0, 12)
       });
+      this.measureBars();
     } catch (e) { /* 忽略 */ }
+  },
+
+  /* 两条横滑标签行的右缘渐隐：滑到最右收掉，往回滑恢复。
+     不依赖 scrolltolower（横滑视图里常不触发），直接量「内容宽 − 可视宽」。 */
+  measureBars() {
+    setTimeout(() => {
+      ['cat', 'course'].forEach((key) => {
+        const sel = '.' + (key === 'cat' ? 'cat-scroll' : 'course-scroll');
+        wx.createSelectorQuery().in(this)
+          .select(sel).boundingClientRect()
+          .select(sel).scrollOffset()
+          .exec((res) => {
+            const box = res && res[0];
+            const off = res && res[1];
+            if (!box || !off) return;
+            this['_max_' + key] = Math.max(0, (off.scrollWidth || 0) - box.width);
+            const atEnd = (off.scrollLeft || 0) >= this['_max_' + key] - 2;
+            const field = key + 'AtEnd';
+            if (atEnd !== this.data[field]) {
+              const patch = {}; patch[field] = atEnd; this.setData(patch);
+            }
+          });
+      });
+    }, 80);
+  },
+
+  onBarScroll(e) {
+    const key = e.currentTarget.dataset.end;
+    const max = this['_max_' + key];
+    if (max == null) return;
+    const atEnd = e.detail.scrollLeft >= max - 2;
+    const field = key + 'AtEnd';
+    if (atEnd !== this.data[field]) {
+      const patch = {}; patch[field] = atEnd; this.setData(patch);
+    }
   },
 
   async fetch(reset) {

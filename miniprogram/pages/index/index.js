@@ -39,6 +39,8 @@ Page({
     recList: [],
     recReason: '正在为你计算…',
     recTags: [],
+    /** 推荐标签行是否已滑到最右：到了就关掉右缘渐隐 */
+    rtAtEnd: false,
     personalized: false,
     /**
      * 换一批：自增种子 + 累计已展示 id。
@@ -200,6 +202,7 @@ Page({
         recTags: res.topTags || [],
         recUnseen: typeof res.unseen === 'number' ? res.unseen : 0
       });
+      this.measureRtMax();
     } catch (e) { /* 忽略 */ }
   },
 
@@ -401,6 +404,31 @@ Page({
 
   goTopic(e) {
     wx.navigateTo({ url: '/pages/circle-detail/circle-detail?topic=' + encodeURIComponent(e.currentTarget.dataset.name) });
+  },
+
+  /* 推荐标签行右缘渐隐的开关：滑到最右收掉，往回滑再放出来。
+     不用 scrolltolower —— 它在部分基础库的横滑视图里不触发，
+     直接量「内容宽 − 可视宽」更可靠。 */
+  measureRtMax() {
+    setTimeout(() => {
+      wx.createSelectorQuery().in(this)
+        .select('.rt-scroll').boundingClientRect()
+        .select('.rt-scroll').scrollOffset()
+        .exec((res) => {
+          const box = res && res[0];
+          const off = res && res[1];
+          if (!box || !off) return;
+          this._rtMax = Math.max(0, (off.scrollWidth || 0) - box.width);
+          const atEnd = (off.scrollLeft || 0) >= this._rtMax - 2;
+          if (atEnd !== this.data.rtAtEnd) this.setData({ rtAtEnd: atEnd });
+        });
+    }, 80);
+  },
+
+  onRtScroll(e) {
+    if (this._rtMax == null) return;
+    const atEnd = e.detail.scrollLeft >= this._rtMax - 2;
+    if (atEnd !== this.data.rtAtEnd) this.setData({ rtAtEnd: atEnd });
   },
 
   goPost(e) {

@@ -35,11 +35,15 @@
 
   <!-- 话题 -->
   <view class="topic-wrap" wx:if="{{topics.length}}">
-    <scroll-view class="topic-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="topic-scroll {{topicAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
+      bindscroll="onTopicScroll">
       <view class="topic" wx:for="{{topics}}" wx:key="name" data-name="{{item.name}}" bindtap="goTopic">
         <text class="topic-hash">#</text>{{item.name}}
         <text class="topic-count">{{item.count}}</text>
       </view>
+      <!-- 尾部占位：scroll-view 右侧 padding 在部分基础库不算进可滚动宽度，
+           滑到最右时最后一个胶囊会被边缘切掉 -->
+      <view class="topic-tail"></view>
     </scroll-view>
   </view>
 
@@ -58,7 +62,7 @@
 
   <!-- 帖子流 -->
   <view class="post-list">
-    <post-card wx:for="{{posts}}" wx:key="id" post="{{item}}" bind:like="onLike" />
+    <post-card class="stagger-in" wx:for="{{posts}}" wx:key="id" post="{{item}}" bind:like="onLike" />
   </view>
 
   <view wx:if="{{loadingMore}}" class="more-tip">正在加载…</view>

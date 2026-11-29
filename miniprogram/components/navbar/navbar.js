@@ -22,34 +22,70 @@ Component({
      * 会**正好被胶囊压住**：点不到、看着像被截断。发布页的「发布」、
      * 圈子页的「发帖」、资料页的「上传」等 9 个页面都是这个症状。
      *
-     * 解法：用 getMenuButtonBoundingClientRect() 拿到胶囊左边界，
-     * 把插槽右移到「胶囊左边再留 8px」。
+     * 解法：从 app.globalData.navRightPad 读预计算好的值。
+     *
+     * ⚠️ 这里**不再自己调** getMenuButtonBoundingClientRect()。
+     * 组件在每个页面都会挂载一次，调用一次就抛一次错 ——
+     * 开发者工具 3.8.x 基础库有 global.windowMap is not iterable 的 bug，
+     * 结果每进一个页面控制台就多一条红。改由 app.js 在 onLaunch 里算一次。
      */
-    rightPad: 16
+    rightPad: 96
   },
   lifetimes: {
     attached() {
       const app = getApp();
-      const patch = {
-        statusBarHeight: app.globalData.statusBarHeight,
-        navBarHeight: app.globalData.navBarHeight
-      };
-      try {
-        const r = wx.getMenuButtonBoundingClientRect();
-        const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-        if (r && r.left > 0 && win && win.windowWidth > 0) {
-          // 右边距 = 屏幕宽 - 胶囊左边界 + 8px 间隙
-          patch.rightPad = Math.max(8, Math.round(win.windowWidth - r.left + 8));
-        }
-      } catch (e) { /* 拿不到胶囊信息时保留默认值，不影响渲染 */ }
-      this.setData(patch);
+      const g = (app && app.globalData) || {};
+      // 兜底：onLaunch 若还没跑完（极早期挂载），这里给的也是安全默认值
+      this.setData({
+        statusBarHeight: g.statusBarHeight || 20,
+        navBarHeight: g.navBarHeight || 64,
+        rightPad: g.navRightPad || 96
+      });
     }
   },
   methods: {
+    /**
+     * 返回。
+     *
+     * 三个坑一起治（真机复现过"点返回退不出去"）：
+     *
+     * ① 栈深 > 1 时不能只调 navigateBack —— 若这一页是 redirectTo 顶替上来的，
+     *    它的上一页可能已经被销毁，navigateBack 会静默失败，页面纹丝不动。
+     *    这里改成"失败就兜底回首页"，保证任何情况下都有去处。
+     *
+     * ② 栈深 = 1 时（扫码/分享卡片直接进来）直接 switchTab 回首页。
+     *    但如果当前页本身就是 tabBar 页，switchTab 到自己会失败 —— 需要判断。
+     *
+     * ③ 连点会排队触发两次后退，退过头的现象是"点一下退两层"。
+     *    加 300ms 节流。
+     */
     onBack() {
+      if (this._backing) return;
+      this._backing = true;
+      setTimeout(() => { this._backing = false; }, 300);
+
       const pages = getCurrentPages();
-      if (pages.length > 1) wx.navigateBack();
-      else wx.switchTab({ url: '/pages/index/index' });
+      const cur = pages[pages.length - 1] || {};
+      const toHome = () => wx.switchTab({
+        url: '/pages/index/index',
+        fail: () => wx.reLaunch({ url: '/pages/index/index' })
+      });
+
+      if (pages.length > 1) {
+        wx.navigateBack({
+          delta: 1,
+          // 上一页已销毁 / 栈状态异常时，navigateBack 不报错但也不动 —— 必须兜底
+          fail: toHome
+        });
+        return;
+      }
+
+      // 栈里只有自己：tabBar 页不能 switchTab 到自己，直接 reLaunch 更稳
+      const isTab = ['pages/index/index', 'pages/circle/circle',
+                     'pages/message/message', 'pages/profile/profile']
+        .indexOf(cur.route) >= 0;
+      if (isTab) wx.switchTab({ url: '/pages/index/index', fail: toHome });
+      else toHome();
     }
   }
 });

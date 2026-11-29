@@ -82,6 +82,16 @@
     </view>
   </block>
 
+  <view wx:elif="{{loadFail}}" class="fail-wrap">
+    <empty
+      icon="net"
+      text="拼单详情没加载出来"
+      tip="可能是网络不稳，或者这条拼单已经被取消了"
+      action="重新加载"
+      bind:action="onRetry"></empty>
+    <view class="fail-back" bindtap="onBack">返回上一页</view>
+  </view>
+
   <view wx:else class="skeleton-wrap">
     <view class="skeleton" style="height:300rpx;margin:24rpx;border-radius:32rpx"></view>
     <view class="skeleton" style="height:200rpx;margin:24rpx;border-radius:24rpx"></view>

@@ -24,6 +24,13 @@ Page({
     loading: true,
     loadingMore: false,
 
+    /**
+     * 点赞回弹：列表里有多张卡片，不能用一个布尔开关
+     * （那样点赞会让整页所有心一起弹）。存「正在弹的那条 id + 当前动画名」。
+     */
+    popId: 0,
+    popCls: '',
+
     /** 发布面板 */
     showPost: false,
     postType: 'love',
@@ -99,9 +106,25 @@ Page({
     wx.previewImage({ current: w.images[index], urls: w.images });
   },
 
+  /**
+   * 点按回弹：pop1 / pop2 交替，两个动画名必然重新起播。
+   *
+   * 列表里有多条，不能用布尔开关（会让整页所有心一起弹），
+   * 所以 data 里存 { id: 正在弹的那条, cls: pop1/pop2 }。
+   */
+  bump(id) {
+    const cur = this.data.popId === id ? this.data.popCls : '';
+    this.setData({
+      popId: id,
+      popCls: cur === 'pop1' ? 'pop2' : 'pop1'
+    });
+  },
+
   async onLike(e) {
     if (!app.guard()) return;
     const id = Number(e.currentTarget.dataset.id);
+    // 只让被点的那一颗心跳，所以按 id 区分；连点同一条也能重播
+    this.bump(id);
     try {
       const res = await api.post('/api/wall/' + id + '/like', {}, { silent: true });
       this.setData({

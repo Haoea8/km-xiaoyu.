@@ -1,39 +1,46 @@
-.nb {
+.nb{
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
   /*
-   * 顶栏底色 = 淡黄渐变 + 金线收边（F 方案）：上暖下透，底部化到近白，跟页底 #FAF9F3 接得住。
+   * 顶栏底色 = 淡黄渐变，终止色 = 页底色 #FAF9F3，所以交界天然无痕。
+   * 底边那 1rpx 必须**跟着渐变终点同色**（--nav-line = --nav-end），只作结构性收边，
+   * 不允许用对比色：曾经用 #F1E2BC 米金，真机上是一条横穿全屏的硬切口，比"糊"更刺眼。
    * ⚠️ 渐变必须写在这一层：.nb 自带 padding-top = 状态栏高度，
    *    状态栏和标题行才共用同一个渐变；写在内层 .nb-inner 上会裂成"两块"。
    */
-  background: var(--nav-grad, linear-gradient(180deg, #FFF8E2 0%, #FFFDF5 100%));
-  /* 收边：--nav-line = #F1E2BC（金线）；设成 transparent 即无线的 A 方案 */
-  border-bottom: 1rpx solid var(--nav-line, #F1E2BC);
+  background: var(--nav-grad, linear-gradient(180deg, #FFF8E2 0%, #FAF9F3 100%));
+  border-bottom: 1rpx solid var(--nav-line, #FAF9F3);
 }
-.nb-transparent { background: transparent; border-bottom-color: transparent; }
+.nb-transparent{ background: transparent; border-bottom-color: transparent; }
 /* 收边用 1rpx 实线，不要用 --shadow：那是向下投影，会把导航"浮起来"并糊住内容 */
-.nb-line { box-shadow: 0 1rpx 0 var(--line, #E4EBE6); }
-.nb-inner {
+.nb-line{ box-shadow: 0 1rpx 0 var(--line, #E4EBE6); }
+.nb-inner{
   display: flex; align-items: center; justify-content: center;
   padding: 0 24rpx; position: relative;
 }
-.nb-title {
+.nb-title{
   font-size: 34rpx; font-weight: 600; color: var(--ink, #1F2328);
   max-width: 400rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.nb-title-light { color: #fff; }
-.nb-left { position: absolute; left: 16rpx; display: flex; align-items: center; }
-.nb-right { position: absolute; right: 16rpx; display: flex; align-items: center; }
-.nb-back {
-  width: 64rpx; height: 64rpx; border-radius: 50%;
+.nb-title-light{ color: #fff; }
+.nb-left{ position: absolute; left: 16rpx; display: flex; align-items: center; }
+.nb-right{ position: absolute; right: 16rpx; display: flex; align-items: center; }
+.nb-back{
+  /* 44px 而不是 64rpx：64rpx 在 375 屏只有 32px，320 屏更小到 27px，
+     指腹根本盖不住，用户按偏一点就"点了没反应"。
+     这里用 px 固定成 iOS 最小点击区，任何机型都够大。 */
+  width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
+  /* 负 margin 抵消增大后的占位：箭头视觉位置一像素都不动，只是热区往外扩。
+     -6px 是算出来的：44px 容器居中后箭头比原来偏右 2px，用 -6px 拉回来。 */
+  margin: -6px 0 -6px -6px;
 }
 .nb-back:active { background: rgba(45, 70, 55, 0.06); }
-.nb-arrow {
+.nb-arrow{
   width: 20rpx; height: 20rpx;
   border-left: 4rpx solid currentColor;
   border-bottom: 4rpx solid currentColor;
   color: var(--ink, #1F2328);
   transform: rotate(45deg); margin-left: 8rpx;
-  border-radius: 2rpx;
+  border-radius: 12rpx;
 }
-.nb-holder { width: 100%; }
+.nb-holder{ width: 100%; }

@@ -19,6 +19,17 @@ Page({
     fav: false,
     want: false,
     isMine: false,
+    /**
+     * 点按回弹的类名（空 / "pop1" / "pop2" 三态）。
+     *
+     * 为什么不是一个布尔开关：小程序渲染层会把同一帧内的两次 setData 合并，
+     * 「先置 false 再置 true」很可能被合成一次更新 —— 类名从头到尾没变，
+     * 动画不重播，表现就是「点第一下会弹、点第二下没反应」。
+     * 所以每次点击在 pop1 / pop2 之间交替：animation-name 变了，必然重新起播。
+     */
+    popFav: '',
+    popWant: '',
+    popReport: '',
     seller: null,
 
     /** 底部主按钮：文案与禁用态由「商品状态 + 是否已被他人拍下」共同决定 */
@@ -118,8 +129,23 @@ Page({
     wx.previewImage({ current: this.data.images[idx], urls: this.data.images });
   },
 
+  /**
+   * 触发一次点按回弹。
+   *
+   * @param {string} key data 里的三态字段名（popFav / popWant / popReport）
+   *
+   * 在 pop1 / pop2 之间交替。两个 keyframes 内容完全一样，但 animation-name
+   * 不同 —— 只要名字变了，CSS 就一定重新起播，一次 setData 就够。
+   * 「先置 false 再置 true」那种做法不保险：渲染层会把同一帧的两次 setData
+   * 合并，类名等于没变，动画不动（开发者工具里最容易撞上）。
+   */
+  bump(key) {
+    this.setData({ [key]: this.data[key] === 'pop1' ? 'pop2' : 'pop1' });
+  },
+
   async onFav() {
     if (!app.guard()) return;
+    this.bump('popFav');
     try {
       const res = await api.post('/api/favorites/toggle', { targetType: 'listing', targetId: this.data.id });
       this.setData({ fav: !!res.favorited });
@@ -130,6 +156,7 @@ Page({
   async onWant() {
     if (!app.guard()) return;
     if (this.data.isMine) return wx.showToast({ title: '这是你发布的商品', icon: 'none' });
+    this.bump('popWant');
     try {
       const res = await api.post('/api/listings/' + this.data.id + '/want', {});
       this.setData({ want: !!res.wanted, 'listing.wantCount': res.wantCount });
@@ -206,6 +233,8 @@ Page({
 
   onReport() {
     if (!app.guard()) return;
+    // 只回弹，不改颜色/换字符：举报是一次性动作，图标本身的语义不该变
+    this.bump('popReport');
     wx.showActionSheet({
       itemList: REPORT_REASONS,
       success: async (r) => {

@@ -97,7 +97,6 @@ Page({
     const u = Object.assign({}, this.data.user || {}, { avatar: fileID }, (r && r.user) || {});
     if (!u.avatar) u.avatar = fileID;
     this.applyUser(u);
-    wx.hideLoading();
     this.setData({ uploading: false });
     wx.showToast({ title: tip, icon: 'success' });
   },
@@ -112,6 +111,7 @@ Page({
     try {
       const fileID = await api.upload(url, 'avatars');
       const r = await api.patch('/api/me', { avatar: fileID }, { silent: true });
+      wx.hideLoading();
       this.afterAvatar(fileID, r, '已使用微信头像');
     } catch (err) {
       wx.hideLoading();
@@ -133,6 +133,7 @@ Page({
         try {
           const fileID = await api.upload(path, 'avatars');
           const res = await api.patch('/api/me', { avatar: fileID }, { silent: true });
+          wx.hideLoading();
           this.afterAvatar(fileID, res, '头像已更新');
         } catch (e) {
           wx.hideLoading();

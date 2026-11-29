@@ -36,7 +36,7 @@
        现在改用与详情页一致的字符图标（♡/♥ + 💬），并让点赞可真点。 -->
   <view class="pc-foot">
     <view class="pc-act {{post.liked ? 'on' : ''}}" catchtap="onLike">
-      <image class="pc-ico-img" style="width:32rpx;height:32rpx;display:block" src="/static/ui/{{post.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
+      <image class="pc-ico-img {{popLike}}" style="width:32rpx;height:32rpx;display:block" src="/static/ui/{{post.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
       <text>{{post.likeCount || 0}}</text>
     </view>
     <view class="pc-act" catchtap="onTapCmt">

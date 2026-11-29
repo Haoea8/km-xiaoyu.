@@ -79,6 +79,16 @@
     <view class="bottom-pad"></view>
   </block>
 
+  <view wx:elif="{{loadFail}}" class="fail-wrap">
+    <empty
+      icon="net"
+      text="这位同学的主页没加载出来"
+      tip="可能是账号已注销，或者网络不太稳"
+      action="重新加载"
+      bind:action="onRetry"></empty>
+    <view class="fail-back" bindtap="onBack">返回上一页</view>
+  </view>
+
   <view wx:else class="skeleton-wrap">
     <view class="skeleton" style="height:280rpx;margin:24rpx;border-radius:32rpx"></view>
     <view class="skeleton" style="height:300rpx;margin:24rpx;border-radius:24rpx"></view>

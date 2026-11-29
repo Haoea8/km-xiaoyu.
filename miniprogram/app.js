@@ -12,6 +12,10 @@ App({
     statusBarHeight: 20,
     navBarHeight: 64,
     capsule: null,
+    /** 导航栏右侧插槽需避让胶囊的距离（px），由 setupMetrics 算一次，navbar 只读 */
+    navRightPad: 96,
+    /** 本次运行是否拿不到胶囊信息（开发者工具 3.8.x 已知 bug），navbar 据此跳过重复调用 */
+    capsuleFailed: false,
     user: null,
     unread: 0,
     /**
@@ -151,6 +155,19 @@ App({
   },
 
   onShow() {
+    /**
+     * 兜底：清掉可能残留的全屏 loading 遮罩。
+     *
+     * showLoading({ mask: true }) 会铺一层透明遮罩拦住所有点击 ——
+     * 返回键也点不到，用户看到的就是"这个页面退不出去"。
+     * 只要有任何一条路径漏掉 hideLoading（异步竞态、提前 return、
+     * 请求还没回来页面就切走），遮罩就会一直挂着。
+     *
+     * 这里在每次回到前台时统一清一次。代价是可能误关一个正在显示的 loading，
+     * 但比起"整个页面点不动"，这个代价小得多。真正的修法是源头配对（已修 zone.js）。
+     */
+    try { wx.hideLoading(); } catch (e) { /* 无 loading 时调用会告警，忽略 */ }
+
     if (!api.token()) return;
     if (!this.globalData.user) return this.bootstrap();
     /**
@@ -225,9 +242,21 @@ App({
         const gap = Math.max(4, rect.top - g.statusBarHeight);
         g.capsule = rect;
         g.navBarHeight = gap * 2 + rect.height;
+        // 右侧插槽避让胶囊的距离：屏宽 - 胶囊左边界 + 8px 间隙。
+        // 算在这里（onLaunch 一次），navbar 组件只读结果，不再各自调 API ——
+        // 组件内调用会在每个页面挂载时各抛一次错（开发者工具 3.8.x 的
+        // global.windowMap is not iterable），日志被刷满红。
+        if (g.windowWidth) {
+          g.navRightPad = Math.max(8, Math.round(g.windowWidth - rect.left + 8));
+        }
       }
     } catch (e) {
+      // 拿不到胶囊信息：保持默认值，并记一笔，让 navbar 别再重复试。
+      // 默认 navRightPad = 96：按屏宽 375、胶囊宽 87 + 右距 7 估算，
+      // 宁可多留也不要让右侧按钮被胶囊压住。
       g.navBarHeight = g.navBarHeight || 64;
+      g.capsuleFailed = true;
+      g.navRightPad = g.navRightPad || 96;
     }
   },
 

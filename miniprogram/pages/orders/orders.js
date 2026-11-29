@@ -21,7 +21,9 @@ const STATUS_TABS = [
   { key: 'paid', label: '待交付' },
   { key: 'shipped', label: '待完成' },
   { key: 'refunding', label: '处理中' },
-  { key: 'done', label: '已完成' }
+  { key: 'done', label: '已完成' },
+  // 第 8 个：用户主动取消 + 超时自动关闭都归到这里（后端 status 透传过滤，无需改接口）
+  { key: 'canceled', label: '已取消' }
 ];
 
 /** 每个状态下的操作按钮（按角色） */

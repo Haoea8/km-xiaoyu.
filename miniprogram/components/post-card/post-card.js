@@ -20,7 +20,9 @@ Component({
         避免卡片上出现一块白的圆（用户说的"头像掉了"） */
     authorLetter: '',
     authorBg: '#EFF1F4',
-    authorFg: '#929AA5'
+    authorFg: '#929AA5',
+    /** 点赞图标的回弹类名（pop1/pop2 交替），用法见 bump() */
+    popLike: ''
   },
   observers: {
     post(v) {
@@ -52,8 +54,15 @@ Component({
     onLike(e) {
       const { post } = this.data;
       if (!this.data.clickable || !post) return;
+      // 先播回弹再透传：事件发给页面去请求接口，回弹是本组件的视觉反馈，
+      // 不能等接口回来（那样点下去会有几十毫秒的空档，手感发木）。
+      this.bump('popLike');
       // 详情页处理具体点赞，这里仅透传事件
       this.triggerEvent('like', { id: post.id });
+    },
+    /** 点按回弹：pop1 / pop2 交替，两个动画名必然重新起播 */
+    bump(key) {
+      this.setData({ [key]: this.data[key] === 'pop1' ? 'pop2' : 'pop1' });
     },
     /** 点评论数 → 进详情看评论（列表里没有展开评论的能力） */
     onTapCmt() {

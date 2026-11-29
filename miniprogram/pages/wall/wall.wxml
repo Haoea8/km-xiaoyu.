@@ -35,7 +35,7 @@
 
   <!-- 列表 -->
   <view class="list">
-    <view class="w-card" wx:for="{{list}}" wx:key="id">
+    <view class="w-card stagger-in" wx:for="{{list}}" wx:key="id">
       <view class="w-head">
         <view class="w-avatar">{{item.initial}}</view>
         <view class="w-main">
@@ -67,7 +67,7 @@
 
       <view class="w-foot">
         <view class="wf-act {{item.liked ? 'on' : ''}}" data-id="{{item.id}}" catchtap="onLike">
-          <image class="wf-ico-img" src="/static/ui/{{item.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{item.likeCount || 0}}</text>
+          <image class="wf-ico-img {{popId===item.id ? popCls : ''}}" src="/static/ui/{{item.liked ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/><text>{{item.likeCount || 0}}</text>
         </view>
         <view class="wf-act" data-id="{{item.id}}" bindtap="goDetail">
           <image class="wf-ico-img" src="/static/ui/chat.png" mode="aspectFit"/><text>{{item.commentCount || 0}}</text>

@@ -152,15 +152,15 @@
   <!-- 底部操作栏 -->
   <view class="d-footer">
     <view class="d-f-btn" bindtap="onFav">
-      <image class="d-f-ico-img" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
+      <image class="d-f-ico-img {{popFav}}" src="/static/ui/{{fav ? 'bookmark-on' : 'bookmark'}}.png" mode="aspectFit"/>
       <text>{{fav ? '已收藏' : '收藏'}}</text>
     </view>
     <view class="d-f-btn" bindtap="onWant">
-      <image class="d-f-ico-img" src="/static/ui/{{want ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
+      <image class="d-f-ico-img {{popWant}}" src="/static/ui/{{want ? 'heart-on' : 'heart'}}.png" mode="aspectFit"/>
       <text>{{want ? '已想要' : '想要'}}</text>
     </view>
     <view class="d-f-btn" bindtap="onReport" wx:if="{{!isMine}}">
-      <view class="d-f-ico d-f-warn"></view>
+      <view class="d-f-ico d-f-warn {{popReport}}"></view>
       <text>举报</text>
     </view>
     <view class="d-f-btn" bindtap="onManage" wx:if="{{isMine}}">

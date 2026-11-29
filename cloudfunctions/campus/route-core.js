@@ -370,6 +370,11 @@ module.exports = function register(route) {
       db.findByIdWithFallback(coll, f.targetId).catch(() => null)));
     const targets = favs.map((f) => db.findById(coll, f.targetId)).filter(Boolean);
     await db.warmUsers(targets.map((t) => (type === 'listing' ? t.sellerId : t.authorId)));
+    // 帖子卡片上也有点赞按钮，liked 同样来自内存快照 → 收藏页里点赞状态也会错
+    // （同 /api/posts/:id 的问题，见 db.warmDocLikes）
+    if (type === 'post') {
+      await Promise.all(favs.map((f) => db.warmDocLikes('posts', f.targetId).catch(() => null)));
+    }
     const items = favs.map((f) => {
       if (type === 'listing') {
         const l = db.findById('listings', f.targetId);

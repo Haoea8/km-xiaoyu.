@@ -101,8 +101,18 @@ Module._load = function (r) {
 
   console.log('\n=== 1. 【核心】大模型路径下「找东西」必须带商品卡片 ===');
   {
-    // 配上假的大模型
-    db.load().meta.config.ai = { baseUrl: 'https://fake.example.com/v1', model: 'test', apiKey: 'k' };
+    /**
+     * 配上假的大模型，并显式关掉 Agent 通道。
+     *
+     * 这里要验证的是「**单轮**大模型通道也会挂卡片」——即 llmReply 只返回文字时，
+     * generateReply 会补一次检索把 cards 挂上去。
+     *
+     * Agent 通道（默认开启）的卡片由模型自己调工具查出来，mock 模型不返回
+     * tool_calls，于是 picked 为空、cards 为 0；而 generateReply 里对
+     * `via === 'agent'` 的结果是**故意不补卡片**的（避免和工具查到的两批货打架）。
+     * 不关 Agent，这条用例测到的就不是它想测的那条通道。
+     */
+    db.load().meta.config.ai = { baseUrl: 'https://fake.example.com/v1', model: 'test', apiKey: 'k', agentEnabled: false };
     await db.flush();
     llm.calls = 0;
     llm.text = '当然可以！我们这里有一辆山地自行车，650 元，刚保养好。';
@@ -147,12 +157,27 @@ Module._load = function (r) {
 
   console.log('\n=== 4. 规则引擎路径行为不变（大模型不可用时）===');
   {
+    /**
+     * ⚠️ 这里必须同时关掉 Agent 通道，只置 ai=null 是不够的。
+     *
+     * agentEnabled() 的判断是 `ai.agentEnabled !== false`——默认开启。
+     * 所以 `meta.config.ai = null` 之后 Agent 仍然会跑起来、拿 mock 的
+     * 那段「暂时没有找到相关商品哦」当回答返回，于是这里测到的是
+     * **Agent 通道**而不是规则引擎，卡片当然为 0（Agent 的卡片来自
+     * 真实工具查询，mock 模型没调工具就没有卡片）。
+     *
+     * 真正的规则引擎只在「两段模型通道都没给出文字」时才兜底，
+     * 所以要验证它，得显式 agentEnabled:false 并把模型链清空。
+     */
     const saved = db.load().meta.config.ai;
-    db.load().meta.config.ai = null;         // 关掉大模型 → 回落规则引擎
+    db.load().meta.config.ai = { agentEnabled: false, baseUrl: '', apiKey: '', model: '' };
     await db.flush();
     const reply = await ai.generateReply(me, '帮我找自行车');
+    console.log('      via: ' + (reply.via || 'rules'));
     console.log('      文字: ' + String(reply.text).slice(0, 40) + '…');
     console.log('      cards: ' + (reply.cards ? reply.cards.length + ' 个' : '无'));
+    if (!reply.via || reply.via !== 'agent') ok('确实回落到了规则引擎（via 不是 agent）');
+    else no('期望规则引擎，实际仍走了 Agent 通道');
     if (reply.cards && reply.cards.length) ok('规则引擎仍然返回卡片（原有行为未被破坏）');
     else no('规则引擎的卡片丢了！');
     db.load().meta.config.ai = saved;
@@ -161,7 +186,8 @@ Module._load = function (r) {
 
   console.log('\n=== 5. 【核心】主通道要回传「文字 + 卡片」两条消息 ===');
   {
-    db.load().meta.config.ai = { baseUrl: 'https://fake.example.com/v1', model: 'test', apiKey: 'k' };
+    // 同样关 Agent：本段测的是单轮通道「文字 + 卡片」两条消息的组装与回传
+    db.load().meta.config.ai = { baseUrl: 'https://fake.example.com/v1', model: 'test', apiKey: 'k', agentEnabled: false };
     await db.flush();
     llm.text = '当然可以！我们这里有一辆山地自行车，650 元。';
 
