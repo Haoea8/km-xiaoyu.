@@ -25,8 +25,9 @@
     </view>
   </view>
 
-  <!-- 未搜索时：历史 + 热搜 -->
-  <block wx:if="{{!keyword}}">
+  <!-- 未搜索时：历史 + 热搜。带标签筛选进来时也不显示 ——
+       用户是来看「带这个标签的商品」，顶上压一堆搜索历史/热搜是干扰。 -->
+  <block wx:if="{{!keyword && !tag}}">
     <view class="sec" wx:if="{{history.length}}">
       <view class="sec-head">
         <text class="sec-title">搜索历史</text>
@@ -67,6 +68,12 @@
 
   <!-- 排序 -->
   <view class="sort-bar">
+    <!-- 标签筛选条：点首页推荐标签进来时显示，可一键去掉标签看全部 -->
+    <view wx:if="{{tag}}" class="tag-chip-row">
+      <text class="tag-chip-on">#{{tag}}</text>
+      <text class="tag-chip-tx">带这个标签的商品</text>
+      <text class="tag-chip-x" bindtap="clearTag">×</text>
+    </view>
     <view class="sort-list">
       <view
         wx:for="{{sorts}}"
@@ -142,11 +149,13 @@
   <view wx:if="{{loadingMore}}" class="more-tip">正在加载…</view>
   <view wx:elif="{{!hasMore && list.length}}" class="more-tip">— 已经到底啦 —</view>
 
+  <!-- 空态：带标签进来时文案要换 —— 说「换个关键词」是错的方向，
+       用户此刻没在搜关键词，是标签下没有在售商品。 -->
   <empty
     wx:if="{{!loading && !list.length}}"
     icon="search"
-    text="没有找到相关物品"
-    sub="换个关键词，或者去发布一条"
+    text="{{tag ? ('暂时没有带 #' + tag + ' 标签的商品') : '没有找到相关物品'}}"
+    sub="{{tag ? '换个标签看看，或者自己发一条' : '换个关键词，或者去发布一条'}}"
     action="去发布"
     bind:action="goPublish"></empty>
 

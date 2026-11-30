@@ -133,6 +133,15 @@ module.exports = function register(route) {
     const sort = q.get('sort') || 'recommend';
     const sellerId = util.num(q.get('sellerId'));
     const status = q.get('status') || 'on';
+    /**
+     * 按**商品标签**精确筛选。
+     *
+     * 首页推荐标签行（#毕业季 #租借 …）点进去要看「带这个标签的商品」，
+     * 而 keyword 是模糊匹配（标题/标签/描述都算），会把描述里沾到这个词的
+     * 无关商品也带出来，跟「点标签看同标签商品」不是一回事，所以单开一个参数。
+     * 精确相等而非 includes：标签是人工录入的枚举值，`#换物` 不该命中 `#以物换物`。
+     */
+    const tag = String(q.get('tag') || '').trim();
     let list = null;
     try { list = await db.readAllFromDb('listings'); } catch (e) { /* 忽略，退回内存 */ }
     if (!list || !list.length) list = db.get('listings').slice();
@@ -141,6 +150,7 @@ module.exports = function register(route) {
     if (sellerId) list = list.filter((l) => l.sellerId === sellerId);
     if (status !== 'all') list = list.filter((l) => l.status === status);
     if (zone) list = list.filter((l) => l.zone === zone);
+    if (tag) list = list.filter((l) => (l.tags || []).indexOf(tag) > -1);
     if (kw) {
       /**
        * 单字查询（如「车」「电」）只匹配标题与标签，不看描述。

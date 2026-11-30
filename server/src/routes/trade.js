@@ -60,10 +60,17 @@ module.exports = function register(route) {
     const sort = q.get('sort') || 'recommend';
     const sellerId = util.num(q.get('sellerId'));
     const status = q.get('status') || 'on';
+    /**
+     * 按商品标签精确筛选（与云函数 route-trade.js 同口径）。
+     * keyword 是模糊匹配，会把描述里沾到这个词的商品也带出来；
+     * 「点首页推荐标签看带该标签的商品」要求精确相等。
+     */
+    const tag = String(q.get('tag') || '').trim();
     let list = db.get('listings').slice();
     if (sellerId) list = list.filter((l) => l.sellerId === sellerId);
     if (status !== 'all') list = list.filter((l) => l.status === status);
     if (zone) list = list.filter((l) => l.zone === zone);
+    if (tag) list = list.filter((l) => (l.tags || []).indexOf(tag) > -1);
     if (kw) {
       /**
        * 单字查询只匹配标题与标签，不看描述。

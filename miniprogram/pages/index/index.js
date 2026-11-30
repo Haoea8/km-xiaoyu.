@@ -27,7 +27,26 @@ Page({
     navBar: 44,
     zones: ZONES,
     notice: null,
+    /**
+     * 本条公告在**本次会话**里是否已经自动弹过 / 被用户关过。
+     * 只挡 maybeAutoNotice() 的重复自动弹出，**不控制横幅显隐**。
+     *
+     * ⚠️ 原来横幅的 wx:if 用的就是这个字段，导致「关掉弹窗 → 横幅跟着消失」
+     *    （用户 2026-11-30 真机反馈：退出弹窗后横幅也没了，但它应该由用户自己关）。
+     *    横幅与弹窗是两件事，已拆开：横幅看 noticeBannerClosedId。
+     */
     noticeClosed: false,
+    /** 这条公告已被「不再提示」永久静音 → 横幅、弹窗都不再出现（读 storage 得出） */
+    noticeMuted: false,
+    /**
+     * 被用户手动点 × 关掉横幅的**公告 id**（不是布尔值）。
+     *
+     * 为什么记 id 而不是 true/false：
+     *   ① 运营换一条新公告，横幅照常出现（否则以后所有公告都触达不到用户）；
+     *   ② 退出小程序重进，data 回到初始值 → 横幅照常出现（用户要求的「重进会回来」）。
+     * 横幅只由 closeNotice() 关；关弹窗、切走 tab 都不许动它。
+     */
+    noticeBannerClosedId: '',
     /** 公告弹窗是否打开（点公告横幅 → 弹窗，不跳页） */
     noticeOpen: false,
     /** 公告正文滚动区高度（px）：JS 量出内容高度后下发，0 表示还没量到 */
@@ -149,6 +168,8 @@ Page({
         })),
         loading: false
       });
+      // 横幅静音状态要与存储对齐（公告可能换了新的一条）
+      this.applyNoticeMuted();
       // 小程序一打开就弹一次公告（同一页面实例只弹一次，切 tab 回来不重复）
       this.maybeAutoNotice();
     } catch (e) {
@@ -249,7 +270,17 @@ Page({
     wx.navigateTo({ url: '/pages/detail/detail?id=' + e.currentTarget.dataset.id });
   },
 
-  closeNotice() { this.setData({ noticeClosed: true }); },
+  /**
+   * 手动关掉公告横幅（点横幅右侧的 ×）。
+   *
+   * 只影响横幅，**不动 noticeOpen** —— 用户还没点开弹窗，关横幅不代表要关弹窗。
+   * 记的是公告 id：换一条新公告横幅还会回来；退出小程序重进也会回来
+   * （data 回到初始值，storage 里只有「不再提示」的 noticeMutedId）。
+   */
+  closeNotice() {
+    const n = this.data.notice;
+    this.setData({ noticeBannerClosedId: (n && n.id) ? n.id : '' });
+  },
 
   /**
    * 点公告 → **弹窗显示正文**（不跳页）。
@@ -268,14 +299,17 @@ Page({
   },
 
   /**
-   * 关掉公告弹窗（点遮罩/关闭按钮）。
+   * 关掉公告弹窗（点遮罩 / 关闭按钮 / 「我知道了」）。
    *
    * ⚠️ 必须同时把 noticeClosed 置 true：
    *   maybeAutoNotice 的判重只看 noticeClosed，若这里只清 noticeOpen，
    *   用户切到别的 tab 再回首页时，onShow -> loadAll -> maybeAutoNotice
    *   会认为「还没弹过」，公告就一次次重弹（实测反馈：每次点回首页都弹）。
-   *   语义上：用户主动关掉 = 本次会话不再打扰。
+   *   语义上：用户主动关掉 = 本次会话不再自动打扰。
    *   永久静音是另一件事，走 muteNotice()（写 storage 记公告 id）。
+   *
+   * ⚠️ 这里**不许碰 noticeBannerClosedId**：关弹窗不代表用户想收起横幅。
+   *   横幅的显隐只看 noticeMuted 与 noticeBannerClosedId，两者都与本方法无关。
    */
   closeNoticePopup() {
     this.setData({ noticeOpen: false, noticeClosed: true, npBodyH: 0 });
@@ -338,6 +372,7 @@ Page({
     // 首页不在前台 → 排队，别把弹窗弹到隐藏页上
     if (!this._visible) { this._noticePending = true; return; }
     if (wx.getStorageSync(NOTICE_MUTED_KEY) === n.id) {
+      this.applyNoticeMuted();
       this.setData({ noticeClosed: true });
       return;
     }
@@ -346,12 +381,26 @@ Page({
     this.measureNoticeBody();
   },
 
-  /** 「不再提示」：记这条公告的 id，换个公告还会再弹 */
+  /**
+   * 「不再提示」：记这条公告的 id，横幅一起收起来（用户明确表示不想再看到它）。
+   * 换个公告（id 不同）还会再弹、横幅也会再回来。
+   */
   muteNotice() {
     const n = this.data.notice;
     if (n && n.id) wx.setStorageSync(NOTICE_MUTED_KEY, n.id);
+    this.applyNoticeMuted();
     this.setData({ noticeOpen: false, noticeClosed: true, npBodyH: 0 });
     app.setTabBarMasked(false);
+  },
+
+  /**
+   * 按 storage 里记的被静音公告 id，同步 noticeMuted。
+   * 放在数据回来之后（loadAll）和页面创建时都跑一次，保证横幅显隐与存储一致。
+   */
+  applyNoticeMuted() {
+    const n = this.data.notice;
+    const muted = !!(n && n.id && wx.getStorageSync(NOTICE_MUTED_KEY) === n.id);
+    if (muted !== this.data.noticeMuted) this.setData({ noticeMuted: muted });
   },
 
   /** 空函数：挂在弹窗内容上阻止冒泡（点正文不应关掉弹窗） */
@@ -404,6 +453,21 @@ Page({
 
   goTopic(e) {
     wx.navigateTo({ url: '/pages/circle-detail/circle-detail?topic=' + encodeURIComponent(e.currentTarget.dataset.name) });
+  },
+
+  /**
+   * 点推荐标签 → 看**带该标签的商品**（不是帖子）。
+   *
+   * ⚠️ 原来这里绑的是 goTopic（话题聚合页，看到的是圈子里的帖子）。
+   *   用户 2026-11-30 反馈：「这是商品页，标签也是商品的标签，点进去应该看到商品」。
+   *   recTags 本身取自用户浏览/收藏过的 listing.tags，语义就是商品标签，
+   *   跳去帖子页是接错了线。
+   *   走 zone 页并带 tag 参数，列表接口按 tags 精确匹配筛选。
+   */
+  goTag(e) {
+    const t = String(e.currentTarget.dataset.name || '').trim();
+    if (!t) return;
+    wx.navigateTo({ url: '/pages/zone/zone?tag=' + encodeURIComponent(t) });
   },
 
   /* 推荐标签行右缘渐隐的开关：滑到最右收掉，往回滑再放出来。

@@ -1,6 +1,6 @@
 /**
- * 搜索 / 专区列表
- * 参数：zone（分区代码）、keyword（关键词）、focus=1（自动聚焦搜索框）
+ * 搜索 / 专区 / 标签列表
+ * 参数：zone（分区代码）、keyword（关键词）、tag（商品标签）、focus=1（自动聚焦搜索框）
  */
 const app = getApp();
 const api = require('../../utils/api');
@@ -40,6 +40,11 @@ Page({
     aiAtEnd: false,
     zoneName: '全部好物',
     zoneColor: '#1FA45B',
+    /**
+     * 商品标签筛选（点首页推荐标签进来）。
+     * 与 keyword 分开：keyword 是模糊搜索，tag 是「带这个标签的商品」精确筛选。
+     */
+    tag: '',
     keyword: '',
     hotWords: [],
     history: [],
@@ -66,12 +71,18 @@ Page({
   onLoad(opts) {
     const zone = opts.zone || '';
     const keyword = opts.keyword ? decodeURIComponent(opts.keyword) : '';
+    /**
+     * 标签筛选（首页推荐标签点进来）。
+     * opts.tag 来自 navigateTo 的 query，微信不自动 decode 中文，必须自己 decode。
+     */
+    const tag = opts.tag ? decodeURIComponent(opts.tag) : '';
     const z = ZONE_MAP[zone];
     this.setData({
       statusBar: app.globalData.statusBarHeight,
       zone,
       keyword,
-      zoneName: z ? z.name : (keyword ? '搜索结果' : '全部好物'),
+      tag,
+      zoneName: z ? z.name : (tag ? ('#' + tag) : (keyword ? '搜索结果' : '全部好物')),
       zoneColor: z ? z.color : '#1FA45B',
       focus: opts.focus === '1',
       history: wx.getStorageSync('searchHistory') || []
@@ -141,6 +152,7 @@ Page({
       const p = reset ? 1 : this.data.page;
       const q = ['page=' + p, 'pageSize=10'];
       if (this.data.zone) q.push('zone=' + this.data.zone);
+      if (this.data.tag) q.push('tag=' + encodeURIComponent(this.data.tag));
       if (this.data.keyword) q.push('keyword=' + encodeURIComponent(this.data.keyword));
       if (this.data.sort !== 'recommend') q.push('sort=' + this.data.sort);
       const res = await api.get('/api/listings?' + q.join('&'));
@@ -290,8 +302,13 @@ Page({
   onZone(e) {
     const code = e.currentTarget.dataset.k;
     const z = ZONE_MAP[code];
+    /**
+     * 点分区 chip = 用户主动换维度看货，标签筛选要一起清掉：
+     * 否则「#毕业季 + 数码分区」交集经常是 0 件，用户会以为分区里没东西。
+     */
     this.setData({
       zone: code,
+      tag: '',
       keyword: '',
       zoneName: z ? z.name : '全部好物',
       zoneColor: z ? z.color : '#1FA45B',
@@ -305,6 +322,24 @@ Page({
     const s = e.currentTarget.dataset.k;
     if (s === this.data.sort) return;
     this.setData({ sort: s, list: [] });
+    this.fetch(true);
+  },
+
+  /**
+   * 去掉标签筛选，回到当前分区（或全部好物）。
+   * 标签是入口参数带来的，去掉之后标题、列表、空态都要跟着复位，
+   * 所以统一走这里，不要在 wxml 里直接改 data。
+   * zoneName 要按**当前 zone** 重算：带标签进来时若同时有 zone，
+   * 写死「全部好物」会让标题与实际分区对不上。
+   */
+  clearTag() {
+    const z = ZONE_MAP[this.data.zone];
+    this.setData({
+      tag: '',
+      zoneName: z ? z.name : (this.data.keyword ? '搜索结果' : '全部好物'),
+      list: [], total: 0, loading: true,
+      aiOn: false, hideList: false, aiItems: [], aiSummary: ''
+    });
     this.fetch(true);
   },
 

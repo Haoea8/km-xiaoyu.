@@ -126,7 +126,25 @@
 /* ---------- 排序 ---------- */
 .sort-bar{
   display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap;              /* 标签筛选条要独占一行，必须允许换行 */
   padding: 26rpx 32rpx 14rpx;
+}
+/* 标签筛选条（点首页推荐标签进来时出现）。
+   独占 sort-bar 的一整行：flex-basis 100% 把它顶到新行，
+   否则在 space-between 的单行布局里会被挤成一条窄缝。 */
+.tag-chip-row{
+  flex: 0 0 100%; display: flex; align-items: center; gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+.tag-chip-on{
+  font-size: 24rpx; font-weight: 700; color: var(--brand);
+  background: var(--brand-soft); border-radius: 999rpx;
+  padding: 6rpx 22rpx;
+}
+.tag-chip-tx{ font-size: 22rpx; color: var(--ink-4); flex: 1; }
+.tag-chip-x{
+  width: 44rpx; height: 44rpx; line-height: 42rpx; text-align: center;
+  font-size: 28rpx; color: var(--ink-4);
 }
 .sort-list{ display: flex; gap: 30rpx; }
 .sort{ font-size: 26rpx; color: var(--ink-3); }

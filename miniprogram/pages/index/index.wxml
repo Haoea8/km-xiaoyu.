@@ -37,10 +37,13 @@
     </view>
   </view>
 
-  <!-- 公告：点击**弹窗显示公告正文**（不跳页）。
-       原来绑的是 goCircle（跳校园圈子，与公告无关），也不该跳走 ——
-       公告就一条短消息，弹窗看完关掉最省事。正文已在 /api/home 里整条带回。 -->
-  <view wx:if="{{notice && !noticeClosed}}" class="notice" bindtap="openNotice">
+  <!-- 公告横幅。
+       显隐只看两件事：这条公告被「不再提示」静音了没有、用户手动点过它的 ×。
+       **不看 noticeClosed**（那是弹窗/自动弹出的会话级标记）：
+       原来横幅也用 noticeClosed，导致「关掉弹窗 → 横幅跟着消失」
+       （2026-11-30 真机反馈：横幅应该由用户自己关，或者重进/换新公告再回来）。
+       noticeBannerClosedId 记的是公告 id，所以换一条新公告横幅照常出现。 -->
+  <view wx:if="{{notice && !noticeMuted && noticeBannerClosedId !== notice.id}}" class="notice" bindtap="openNotice">
     <view class="n-tag">公告</view>
     <view class="n-text ellipsis">{{notice.title}}</view>
     <view class="n-close" catchtap="closeNotice">×</view>
@@ -83,10 +86,13 @@
       <text wx:else class="rr-tag cold">热门</text>
     </view>
 
+    <!-- 推荐标签：**商品标签**（来自列表的 tags 字段），点进去看带该标签的商品。
+         ⚠️ 原来绑的是 goTopic（跳话题聚合页，看到的是帖子）——
+         用户 2026-11-30 反馈：这是商品页，标签也是商品的标签，点进去应该是商品不是帖子。 -->
     <view class="rt-wrap" wx:if="{{recTags.length}}">
       <scroll-view class="rt-scroll {{rtAtEnd ? 'at-end' : ''}}" scroll-x enable-flex show-scrollbar="{{false}}"
         bindscroll="onRtScroll">
-        <view class="rt" wx:for="{{recTags}}" wx:key="*this" data-name="{{item}}" bindtap="goTopic">#{{item}}</view>
+        <view class="rt" wx:for="{{recTags}}" wx:key="*this" data-name="{{item}}" bindtap="goTag">#{{item}}</view>
         <!-- 尾部占位：scroll-view 的右侧 padding 在部分基础库不算进可滚动宽度，
              滑到最右时最后一个标签会被屏幕边缘切掉。用实体占位撑出尾部空间。 -->
         <view class="rt-tail"></view>

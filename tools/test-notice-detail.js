@@ -114,6 +114,40 @@ Module._load = function (r) { if (r === 'wx-server-sdk') return fakeSdk; return 
   if (/np-body/.test(wxml) && /scroll-y/.test(wxml)) ok('正文用 scroll-view 可滚动（长公告不会看不全）');
   else no('正文不可滚动 → 长公告会被截断');
 
+  console.log('\n=== D. 横幅与弹窗互不牵连（2026-11-30 反馈） ===');
+  /**
+   * 真实问题：关掉公告弹窗后，首页那条公告横幅也跟着消失了。
+   * 根因是横幅的 wx:if 用了 noticeClosed —— 那是「本次会话自动弹过没有」的标记，
+   * 关弹窗、切走 tab 都会置 true，于是横幅被连坐。
+   * 期望：横幅只由用户点它自己的 × 关掉，且重进小程序/换新公告要回来。
+   */
+  const banner = wxml.match(/<view[^>]*class="notice"[^>]*>/);
+  const cond = banner ? (banner[0].match(/wx:if="([^"]+)"/) || [])[1] || '' : '';
+  if (!cond) no('横幅没有 wx:if 条件（无从判断显隐口径）');
+  else {
+    if (/noticeClosed/.test(cond)) no('★ 横幅显隐仍受 noticeClosed 控制 → 关弹窗会把横幅一起弄没（本次要修的问题）');
+    else ok('★ 横幅不再受 noticeClosed 控制（关弹窗不影响横幅）');
+    if (/noticeBannerClosedId/.test(cond)) ok('横幅显隐看 noticeBannerClosedId（用户点 × 才收）');
+    else no('横幅没接 noticeBannerClosedId → 点 × 的关闭状态无处存');
+    if (/noticeMuted/.test(cond)) ok('横幅显隐看 noticeMuted（「不再提示」时一起收）');
+    else no('横幅没接 noticeMuted → 点过「不再提示」横幅还挂着');
+  }
+  /* 记 id 而不是布尔值：换一条公告横幅要回来、重进小程序也要回来。
+     若 closeNotice() 写成 noticeClosed:true，两件事都做不到。 */
+  const closeFn = (idxJs.match(/closeNotice\s*\(\)\s*\{[\s\S]*?\n\s{2}\},/) || [])[0] || '';
+  if (!closeFn) no('找不到 closeNotice 实现');
+  else if (/noticeBannerClosedId/.test(closeFn)) ok('closeNotice 只记横幅关闭（noticeBannerClosedId）');
+  else no('★ closeNotice 没写 noticeBannerClosedId（横幅关不掉，或误用了别的字段）');
+  /* 关弹窗不许动横幅状态：这是本次修复的核心边界 */
+  const closePop = (idxJs.match(/closeNoticePopup\s*\(\)\s*\{[\s\S]*?\n\s{2}\},/) || [])[0] || '';
+  if (!closePop) no('找不到 closeNoticePopup 实现');
+  else if (/noticeBannerClosedId/.test(closePop)) no('★ closeNoticePopup 动了横幅状态 → 关弹窗横幅又会被连坐');
+  else ok('★ 关弹窗（closeNoticePopup）不碰横幅状态');
+  /* onHide 切走 tab 时只清弹窗，不该把横幅弄消失 */
+  const onHide = (idxJs.match(/onHide\(\)\s*\{[\s\S]*?\n\s{2}\},/) || [])[0] || '';
+  if (onHide && /noticeBannerClosedId/.test(onHide)) no('★ onHide 动了横幅状态（切个 tab 横幅就没了）');
+  else ok('onHide 不碰横幅状态（切 tab 回来横幅还在）');
+
   Module._load = origLoad;
   console.log('\n' + (bad ? '❌ ' + bad + ' 项失败' : '✅ 点首页公告弹窗显示正文（不跳转），正文随首页接口带回、无需额外接口'));
   process.exit(bad ? 1 : 0);
