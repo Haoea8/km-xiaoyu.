@@ -676,6 +676,8 @@ module.exports = function register(route) {
     const released = o.status === 'done';
     const refunded = o.status === 'refunded';
     const escrow = db.one('escrows', (e) => e.orderId === o.id) || null;
+    /** 取消/取消中：钱没动过，不能说「等待买家付款」（与云函数同口径，见 route-extend.js） */
+    const closed = o.status === 'canceled' || o.status === 'canceling';
     const steps = [
       { key: 'pay', label: '买家付款', sub: '¥' + util.yuan(o.payAmount), done: paid, time: paid ? (o.timeline.find((t) => t.status === 'paid') || {}).time : 0 },
       { key: 'hold', label: '平台托管', sub: '资金由平台暂管，卖家尚未收到', done: paid && !refunded, time: paid ? (o.timeline.find((t) => t.status === 'paid') || {}).time : 0 },
@@ -685,8 +687,8 @@ module.exports = function register(route) {
     return {
       order: deco.decorateOrder(o, me),
       steps,
-      escrowStatus: refunded ? 'refunded' : released ? 'released' : paid ? 'holding' : 'none',
-      escrowText: refunded ? '已退款给买家' : released ? '已放款给卖家' : paid ? '平台托管中' : '等待买家付款',
+      escrowStatus: closed ? 'canceled' : (refunded ? 'refunded' : released ? 'released' : paid ? 'holding' : 'none'),
+      escrowText: closed ? '交易未发生' : (refunded ? '已退款给买家' : released ? '已放款给卖家' : paid ? '平台托管中' : '等待买家付款'),
       amount: o.payAmount,
       amountText: util.yuan(o.payAmount),
       guarantee: [

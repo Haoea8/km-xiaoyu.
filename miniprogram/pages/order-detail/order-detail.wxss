@@ -41,6 +41,16 @@
 .esc-status.holding{ background: #FFF3E0; color: #E88A00; }
 .esc-status.released{ background: #E6F8F0; color: var(--green); }
 .esc-status.refunded{ background: #FFEBEE; color: #E53935; }
+/* 取消订单：用灰色中性色，不要跟「已退款」的红色混在一起
+   （退款是发生过钱再退回，取消是压根没发生，两者不该同色） */
+.esc-status.canceled{ background: #EEF1F4; color: #8B9691; }
+
+/* 取消/退款订单替代流程条的那句话。
+   与 .es-sub 同字号同色，但整句放在卡里，不加缩进对齐流程条的竖线节奏。 */
+.esc-canceled{
+  font-size: 24rpx; line-height: 1.7; color: var(--ink-3);
+  padding: 18rpx 4rpx 6rpx;
+}
 
 .esc-steps{ padding-left: 6rpx; }
 .es-item{ display: flex; gap: 18rpx; }

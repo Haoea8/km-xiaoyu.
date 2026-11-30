@@ -27,17 +27,22 @@
       </view>
     </view>
 
-    <!-- 平台担保 -->
+    <!-- 平台担保。
+         取消 / 退款的订单整块内容不同：四步流程一步都没发生，不显示流程条，
+         否则「已取消」下面挂着「等待买家付款」，用户会以为订单还在等付款
+         （2026-11-30 真机反馈，买到的和卖出的都出现）。 -->
     <view class="card">
       <view class="esc-head">
         <view class="esc-title-row">
           <image class="esc-shield-img" src="/static/ui/shield.png" mode="aspectFit"/>
-          <text class="esc-title">记录保障说明</text>
+          <text class="esc-title">{{showEscrow ? '记录保障说明' : '订单记录'}}</text>
         </view>
-        <view class="esc-status {{escrowStatus}}">{{escrowText}}</view>
+        <view wx:if="{{showEscrow}}" class="esc-status {{escrowStatus}}">{{escrowText}}</view>
+        <view wx:else class="esc-status canceled">交易未发生</view>
       </view>
 
-      <view class="esc-steps">
+      <!-- 正常订单：四步担保流程 -->
+      <view class="esc-steps" wx:if="{{showEscrow}}">
         <view class="es-item" wx:for="{{escrowSteps}}" wx:key="key">
           <view class="es-left">
             <view class="es-dot {{item.done ? 'on' : ''}}"></view>
@@ -50,19 +55,26 @@
         </view>
       </view>
 
+      <!-- 取消/退款订单：流程条换成一句实话，别让用户以为还欠一步付款 -->
+      <view class="esc-canceled" wx:else>
+        该订单已关闭，没有产生任何付款与交付，双方均无需再操作。
+      </view>
+
       <view class="esc-amount">
-        <text class="ea-label">记录金额</text>
+        <text class="ea-label">{{showEscrow ? '记录金额' : '订单金额'}}</text>
         <text class="ea-val">¥{{payText}}</text>
       </view>
 
-      <view class="esc-more" bindtap="toggleGuarantee">
-        {{showGuarantee ? '收起说明' : '说明'}} {{showGuarantee ? '︿' : '﹀'}}
-      </view>
-      <view class="esc-points" wx:if="{{showGuarantee}}">
-        <view class="ep-item" wx:for="{{guarantee}}" wx:key="*this">{{item}}</view>
-      </view>
-
-      <view class="esc-intervene" bindtap="onIntervene">遇到问题？申请平台介入</view>
+      <!-- 「说明」展开的是担保承诺，取消订单没有担保可言，一并收掉 -->
+      <block wx:if="{{showEscrow}}">
+        <view class="esc-more" bindtap="toggleGuarantee">
+          {{showGuarantee ? '收起说明' : '说明'}} {{showGuarantee ? '︿' : '﹀'}}
+        </view>
+        <view class="esc-points" wx:if="{{showGuarantee}}">
+          <view class="ep-item" wx:for="{{guarantee}}" wx:key="*this">{{item}}</view>
+        </view>
+        <view class="esc-intervene" bindtap="onIntervene">遇到问题？申请平台介入</view>
+      </block>
     </view>
 
     <!-- 交付信息 -->

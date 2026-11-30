@@ -866,6 +866,16 @@ module.exports = function register(route) {
     const paid = ['paid', 'shipped', 'done', 'refunding', 'refunded'].includes(o.status);
     const released = o.status === 'done';
     const refunded = o.status === 'refunded';
+    /**
+     * 取消 / 取消中的订单：钱压根没动过，不能说「等待买家付款」。
+     *
+     * 原来的三分支只看「付过款没有」：付过 → 平台托管中 / 完成 → 已放款 /
+     * 退款 → 已退款 / **其余一律「等待买家付款」**。取消订单正好落在「其余」里，
+     * 于是订单详情页顶上是「已取消」，下面担保卡右上角却是「等待买家付款」——
+     * 自相矛盾（2026-11-30 真机反馈，买到的与卖出的两视角都出现）。
+     * 前端已按状态整块隐藏流程条，这里把文案也改对，免得别的调用方再踩。
+     */
+    const closed = o.status === 'canceled' || o.status === 'canceling';
     const escrow = db.one('escrows', (e) => e.orderId === o.id) || null;
     const steps = [
       { key: 'pay', label: '买家付款', sub: '¥' + util.yuan(o.payAmount), done: paid, time: paid ? (o.timeline.find((t) => t.status === 'paid') || {}).time : 0 },
@@ -876,8 +886,8 @@ module.exports = function register(route) {
     return {
       order: deco.decorateOrder(o, me),
       steps,
-      escrowStatus: refunded ? 'refunded' : released ? 'released' : paid ? 'holding' : 'none',
-      escrowText: refunded ? '已退款给买家' : released ? '已放款给卖家' : paid ? '平台托管中' : '等待买家付款',
+      escrowStatus: closed ? 'canceled' : (refunded ? 'refunded' : released ? 'released' : paid ? 'holding' : 'none'),
+      escrowText: closed ? '交易未发生' : (refunded ? '已退款给买家' : released ? '已放款给卖家' : paid ? '平台托管中' : '等待买家付款'),
       amount: o.payAmount,
       amountText: util.yuan(o.payAmount),
       guarantee: [

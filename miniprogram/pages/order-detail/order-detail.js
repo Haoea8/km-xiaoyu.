@@ -46,6 +46,8 @@ Page({
     escrowSteps: [],
     escrowText: '',
     escrowStatus: 'none',
+    /** 担保四步流程是否显示（取消/退款订单不显示，见 fetch 里的说明） */
+    showEscrow: true,
     guarantee: [],
     showGuarantee: false,
     countdownText: ''      // 待确认订单的剩余时间 mm:ss
@@ -109,6 +111,19 @@ Page({
         isBuyer: !!o.isBuyer,
         peer: o.isBuyer ? o.seller : o.buyer,
         acts: this.actions(o),
+        /**
+         * 担保四步流程是否该显示。
+         *
+         * 取消 / 退款关闭的订单，四步（买家付款 → 平台托管 → 卖家交付 → 确认放款）
+         * 一步都没真正发生，列出来只会误导 —— 用户看到「已取消」的大标题，
+         * 下面却挂着「等待买家付款」的流程条，会以为订单还在等付款。
+         * （2026-11-30 真机反馈：买到的、卖出的都能看到这个矛盾。）
+         * 所以取消/退款态整块隐藏，只保留金额。
+         *
+         * canceling（取消中）也在内：那一刻交易已经谈崩了，
+         * 再提示「等待买家付款」同样荒谬。
+         */
+        showEscrow: ['canceled', 'canceling', 'refunded'].indexOf(o.status) === -1,
         // 担保
         escrow: esc || null,
         escrowSteps: esc ? esc.steps : [],
