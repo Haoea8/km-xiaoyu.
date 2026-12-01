@@ -19,7 +19,9 @@ Component({
     priceText: '0',
     zone: null,
     modeText: '',
-    soldOut: false
+    soldOut: false,
+    /** 封面加载失败（文件缺失/路径失效），退成占位而不是灰洞 */
+    imgFail: false
   },
   observers: {
     item(v) {
@@ -31,11 +33,16 @@ Component({
         priceText: util.fmtPrice(v.price),
         zone,
         modeText: TRADE_MODES[v.tradeMode] || '',
-        soldOut: v.status === 'sold' || v.status === 'off'
+        soldOut: v.status === 'sold' || v.status === 'off',
+        imgFail: false
       });
     }
   },
   methods: {
+    onImgErr() {
+      // 只兜底一次，避免错误态反复触发
+      if (!this.data.imgFail) this.setData({ imgFail: true });
+    },
     onTap() {
       const it = this.data.item;
       if (!it) return;

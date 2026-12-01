@@ -5,6 +5,10 @@
 .lc:active { transform: scale(0.985); }
 .lc-img-wrap{ position: relative; background: #F1F5F1; }
 .lc-img{ width: 100%; display: block; }
+.lc-img-fail{
+  display: flex; align-items: center; justify-content: center;
+  background: #F1F5F1; color: #A9B3AC; font-size: 22rpx;
+}
 .lc-grid .lc-img{ height: 340rpx; }
 .lc-row{ display: flex; padding: 0; }
 .lc-row .lc-img-wrap{ width: 220rpx; flex-shrink: 0; }

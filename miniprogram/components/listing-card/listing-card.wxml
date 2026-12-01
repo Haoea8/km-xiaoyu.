@@ -1,6 +1,9 @@
 <view wx:if="{{item}}" class="lc lc-{{mode}}" bindtap="onTap">
   <view class="lc-img-wrap">
-    <image class="lc-img" src="{{cover}}" mode="aspectFill" lazy-load></image>
+    <!-- 图片兜底：不管是因为文件缺失、路径失效还是临时网络问题，
+         加载失败都退成灰底占位，而不是留一个灰洞 -->
+    <image wx:if="{{!imgFail}}" class="lc-img" src="{{cover}}" mode="aspectFill" lazy-load binderror="onImgErr"></image>
+    <view wx:else class="lc-img lc-img-fail">图片暂不可用</view>
     <view class="lc-mode" wx:if="{{modeText}}" style="background:{{zone ? zone.color : '#1FA45B'}}">{{modeText}}</view>
     <view class="lc-sold" wx:if="{{soldOut}}">已出手</view>
   </view>

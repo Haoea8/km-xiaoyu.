@@ -10,8 +10,10 @@
   <!-- 图片轮播 -->
   <view class="d-swiper">
     <swiper class="d-swiper-box" circular indicator-dots="{{false}}" bindchange="onSwiperChange">
-      <swiper-item wx:for="{{images}}" wx:key="*this">
-        <image class="d-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImage"></image>
+      <swiper-item wx:for="{{images}}" wx:key="index">
+        <image wx:if="{{!imgFail[index]}}" class="d-img" src="{{item}}" mode="aspectFill"
+               data-index="{{index}}" bindtap="previewImage" binderror="onImgErr"></image>
+        <view wx:else class="d-img d-img-fail">图片暂不可用</view>
       </swiper-item>
     </swiper>
     <view class="d-count">{{current}} / {{images.length}}</view>

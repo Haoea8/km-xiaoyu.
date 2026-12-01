@@ -11,6 +11,8 @@ Page({
     listing: null,
     related: [],
     images: [],
+    /** 每张图是否加载失败（下标对齐 images），失败就退成占位块 */
+    imgFail: [],
     current: 1,
     priceText: '0',
     oldPriceText: '',
@@ -91,6 +93,7 @@ Page({
       this.setData({
         listing: l,
         images: (l.images || []).map((i) => api.abs(i)),
+        imgFail: [],
         priceText: util.fmtPrice(l.price),
         oldPriceText: l.originalPrice > l.price ? util.fmtPrice(l.originalPrice) : '',
         zone,
@@ -143,6 +146,15 @@ Page({
    * 只在商品在售时可用（已售出/已下架的比价没有意义）。
    * 失败不弹错误提示：这是附加信息，不阻塞主流程，只在卡片内显示一行说明。
    */
+  /** 大图加载失败：只把这一张标成失败，其它张不受影响 */
+  onImgErr(e) {
+    const i = Number(e.currentTarget.dataset.index);
+    if (!(i >= 0) || this.data.imgFail[i]) return;
+    const next = this.data.imgFail.slice();
+    next[i] = true;
+    this.setData({ imgFail: next });
+  },
+
   async onWorth() {
     if (this.data.worthLoading) return;
     const l = this.data.listing;

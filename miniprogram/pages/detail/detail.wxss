@@ -2,6 +2,10 @@
 .d-swiper{ position: relative; }
 .d-swiper-box{ width: 100%; height: 750rpx; }
 .d-img{ width: 100%; height: 750rpx; background: #F1F5F1; }
+.d-img-fail{
+  display: flex; align-items: center; justify-content: center;
+  background: #F1F5F1; color: #A9B3AC; font-size: 26rpx;
+}
 .d-count{
   /* 60rpx 而不是 28rpx：.d-main 用 margin-top:-40rpx 向上压盖轮播，
      卡片圆角 32rpx 又往里切，28rpx 时「1/1」会被切掉一半。
