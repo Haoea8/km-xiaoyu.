@@ -253,6 +253,27 @@ function findSamples(input, limit) {
     list = db.find('listings', (l) => l && l.status === 'on' && Number(l.price) > 0);
   } catch (e) { list = []; }
 
+  /** 订单表：用来判断哪些商品已经被拍下（与 recommend 同一口径） */
+  let orders = [];
+  try { orders = db.find('orders', () => true); } catch (e) { orders = []; }
+
+  // 已售出 / 已预约（有人下过单）的不能当「在售样本」。
+  //
+  // 下单后 status 并不会立刻变成 sold —— 详情页显示「已预约」，但记录还是 'on'，
+  // 只按 status 过滤就会把已经被拍下的商品算进中位数，用户点开明细还会看到
+  // 一件「我已经预约了」的商品，看着像系统在瞎算（2026-12-01 反馈）。
+  // 口径与 /api/recommend 一致：pending 起就算占用；拼团/服务一件多人，豁免。
+  const taken = new Set();
+  for (const o of orders) {
+    if (['pending', 'paid', 'shipped', 'refunding', 'done'].indexOf(o.status) > -1) {
+      taken.add(Number(o.listingId));
+    }
+  }
+  if (taken.size) {
+    list = list.filter((l) => l.tradeMode === 'group' || l.tradeMode === 'service' ||
+      !taken.has(Number(l.id)));
+  }
+
   const scored = list.map((l) => {
     const lt = String(l.title || '');
     let hit = 0;
