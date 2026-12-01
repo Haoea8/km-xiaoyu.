@@ -6,6 +6,7 @@ const deco = require('../deco');
 const ws = require('../ws');
 const it = require('../interactions');
 const { ZONES } = require('../const');
+const { takenListingIdsSync, isTaken } = require('../taken');
 
 function needUser(ctx) {
   if (!ctx.user) { const e = new Error('请先登录'); e.status = 401; throw e; }
@@ -69,6 +70,17 @@ module.exports = function register(route) {
     let list = db.get('listings').slice();
     if (sellerId) list = list.filter((l) => l.sellerId === sellerId);
     if (status !== 'all') list = list.filter((l) => l.status === status);
+    /**
+     * 「在售」必须真的还能被别人买（与云函数 route-trade.js 同口径）。
+     *
+     * 下单后 listing.status 仍是 'on'，只按 status 过滤会把「已被拍下 / 已预约」
+     * 的商品留在列表里。取消、超时自动关闭、退款成功后自动回到在售。
+     * 只在看「在售」时过滤：status=all（卖家自己的商品）保持原样。
+     */
+    if (status === 'on') {
+      const taken = takenListingIdsSync();
+      if (taken.size) list = list.filter((l) => !isTaken(taken, l));
+    }
     if (zone) list = list.filter((l) => l.zone === zone);
     if (tag) list = list.filter((l) => (l.tags || []).indexOf(tag) > -1);
     if (kw) {

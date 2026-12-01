@@ -29,6 +29,7 @@ const https = require('https');
 const http = require('http');
 const { URL } = require('url');
 const db = require('./db');
+const { isTaken } = require('./taken');
 const vector = require('./text-vector');
 
 /* ============================ 0. 基础设施 ============================ */
@@ -253,26 +254,12 @@ function findSamples(input, limit) {
     list = db.find('listings', (l) => l && l.status === 'on' && Number(l.price) > 0);
   } catch (e) { list = []; }
 
-  /** 订单表：用来判断哪些商品已经被拍下（与 recommend 同一口径） */
-  let orders = [];
-  try { orders = db.find('orders', () => true); } catch (e) { orders = []; }
-
-  // 已售出 / 已预约（有人下过单）的不能当「在售样本」。
-  //
-  // 下单后 status 并不会立刻变成 sold —— 详情页显示「已预约」，但记录还是 'on'，
-  // 只按 status 过滤就会把已经被拍下的商品算进中位数，用户点开明细还会看到
-  // 一件「我已经预约了」的商品，看着像系统在瞎算（2026-12-01 反馈）。
-  // 口径与 /api/recommend 一致：pending 起就算占用；拼团/服务一件多人，豁免。
-  const taken = new Set();
-  for (const o of orders) {
-    if (['pending', 'paid', 'shipped', 'refunding', 'done'].indexOf(o.status) > -1) {
-      taken.add(Number(o.listingId));
-    }
-  }
-  if (taken.size) {
-    list = list.filter((l) => l.tradeMode === 'group' || l.tradeMode === 'service' ||
-      !taken.has(Number(l.id)));
-  }
+  // 已被拍下 / 已售出的不能当「在售样本」——下单后 status 仍是 'on'，
+  // 只按 status 过滤会把已经「已预约」的商品算进中位数（2026-12-01 反馈）。
+  // 取消、超时自动关闭、退款成功后自动释放，商品回到在售。
+  // 口径与商品列表、推荐位一致，统一在 taken.js 维护。
+  const taken = takenListingIds();
+  if (taken.size) list = list.filter((l) => !isTaken(taken, l));
 
   const scored = list.map((l) => {
     const lt = String(l.title || '');
@@ -517,12 +504,8 @@ function parseQuery(query) {
  * 本机是单进程，内存即真相，直接 db.find 即可。
  */
 function takenListingIds() {
-  const set = new Set();
-  for (const o of db.find('orders', (x) =>
-    ['pending', 'paid', 'shipped', 'refunding', 'done'].indexOf(x.status) > -1)) {
-    set.add(Number(o.listingId));
-  }
-  return set;
+  // 实现收敛到 taken.js（与云函数同一份），避免又出现一处漏改。
+  return require('./taken').takenListingIdsSync();
 }
 
 /**

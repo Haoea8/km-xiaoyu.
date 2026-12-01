@@ -6,6 +6,7 @@ const deco = require('./deco');
 const ws = require('./events');
 const it = require('./interactions');
 const { ZONES } = require('./const');
+const { takenListingIds, isTaken } = require('./taken');
 
 function needUser(ctx) {
   if (!ctx.user) { const e = new Error('请先登录'); e.status = 401; throw e; }
@@ -149,6 +150,19 @@ module.exports = function register(route) {
     await db.warmUsers(list.map((l) => l.sellerId));
     if (sellerId) list = list.filter((l) => l.sellerId === sellerId);
     if (status !== 'all') list = list.filter((l) => l.status === status);
+    /**
+     * 「在售」必须真的还能被别人买。
+     *
+     * 下单后 listing.status 仍是 'on'，只按 status 过滤会把「已被拍下 / 已预约」
+     * 的商品留在列表里 —— 用户点进去才发现按钮已变成「已预约」，
+     * 或者干脆就是自己刚拍下的那件（2026-12-01 反馈）。
+     * 取消、超时自动关闭、退款成功后订单离开占用集合，商品自动回到在售。
+     * 只在看「在售」时过滤：status=all（卖家自己的商品）保持原样。
+     */
+    if (status === 'on') {
+      const taken = await takenListingIds();
+      if (taken.size) list = list.filter((l) => !isTaken(taken, l));
+    }
     if (zone) list = list.filter((l) => l.zone === zone);
     if (tag) list = list.filter((l) => (l.tags || []).indexOf(tag) > -1);
     if (kw) {

@@ -29,6 +29,7 @@ const https = require('https');
 const http = require('http');
 const { URL } = require('url');
 const db = require('./db');
+const { isTaken } = require('./taken');
 const vector = require('./text-vector');
 
 /* ============================ 0. 基础设施 ============================ */
@@ -267,29 +268,12 @@ async function findSamples(input, limit) {
   if (!list || !list.length) list = db.find('listings', () => true);
   list = list.filter((l) => l && l.status === 'on' && Number(l.price) > 0);
 
-  /** 订单表：用来判断哪些商品已经被拍下（与 recommend 同一口径） */
-  let orders = [];
-  try { orders = await db.readAllFromDb('orders'); } catch (e) { /* 读不到就当没有 */ }
-  if (!orders || !orders.length) {
-    try { orders = db.find('orders', () => true); } catch (e) { orders = []; }
-  }
-
-  // 已售出 / 已预约（有人下过单）的不能当「在售样本」。
-  //
-  // 下单后 status 并不会立刻变成 sold —— 详情页显示「已预约」，但记录还是 'on'，
-  // 只按 status 过滤就会把已经被拍下的商品算进中位数，用户点开明细还会看到
-  // 一件「我已经预约了」的商品，看着像系统在瞎算（2026-12-01 反馈）。
-  // 口径与 /api/recommend 一致：pending 起就算占用；拼团/服务一件多人，豁免。
-  const taken = new Set();
-  for (const o of orders) {
-    if (['pending', 'paid', 'shipped', 'refunding', 'done'].indexOf(o.status) > -1) {
-      taken.add(Number(o.listingId));
-    }
-  }
-  if (taken.size) {
-    list = list.filter((l) => l.tradeMode === 'group' || l.tradeMode === 'service' ||
-      !taken.has(Number(l.id)));
-  }
+  // 已被拍下 / 已售出的不能当「在售样本」——下单后 status 仍是 'on'，
+  // 只按 status 过滤会把已经「已预约」的商品算进中位数（2026-12-01 反馈）。
+  // 取消、超时自动关闭、退款成功后自动释放，商品回到在售。
+  // 口径与商品列表、推荐位一致，统一在 taken.js 维护。
+  const taken = await takenListingIds();
+  if (taken.size) list = list.filter((l) => !isTaken(taken, l));
 
   const scored = list.map((l) => {
     const lt = String(l.title || '');
@@ -534,16 +518,9 @@ function parseQuery(query) {
  * 多实例下必须直查库，内存镜像里的订单是冷启动快照。
  */
 async function takenListingIds() {
-  const set = new Set();
-  try {
-    const os = await db.readAllFromDb('orders');
-    for (const o of (os || [])) {
-      if (['pending', 'paid', 'shipped', 'refunding', 'done'].indexOf(o.status) > -1) {
-        set.add(Number(o.listingId));
-      }
-    }
-  } catch (e) { /* 读订单失败就当没有占用，不影响搜索可用性 */ }
-  return set;
+  // 实现收敛到 taken.js：「列表 / 推荐 / 比价 / 找货」共用同一份判断，
+  // 四处各写一遍正是 2026-12-01 那次漏过滤的根源（比价和列表没跟上）。
+  return require('./taken').takenListingIds();
 }
 
 /** 召回：关键词命中计分，预算作为过滤（预算内一条都没有时放宽并标注）
