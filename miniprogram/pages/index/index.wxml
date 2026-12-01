@@ -102,7 +102,13 @@
     <view class="waterfall">
       <view class="wf-col">
         <view class="wf-card" wx:for="{{recList}}" wx:key="id" wx:if="{{index % 2 === 0}}" data-id="{{item.id}}" bindtap="goDetail">
-          <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
+          <!-- 不用 lazy-load：云函数返回的是带签名的 https 地址（不是包内资源），
+               lazy-load 在模拟器/真机上偶尔不触发，或首次解码失败 ——
+               结果就是 .wf-img 的底色 #F1F5F1 一块纯灰，分不清「没图」和「没加载出来」。
+               与 zone 页 2026-10-17 那次同一个毛病，处理方式保持一致。 -->
+          <image wx:if="{{!item.imgFail}}" class="wf-img" src="{{item.cover}}" mode="aspectFill"
+                 data-list="recList" data-index="{{index}}" binderror="onCoverError"></image>
+          <view wx:else class="wf-img wf-img-fail">图片加载失败</view>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>
             <view class="wf-reason">{{item.reasonShort}}</view>
@@ -115,7 +121,13 @@
       </view>
       <view class="wf-col">
         <view class="wf-card" wx:for="{{recList}}" wx:key="id" wx:if="{{index % 2 === 1}}" data-id="{{item.id}}" bindtap="goDetail">
-          <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
+          <!-- 不用 lazy-load：云函数返回的是带签名的 https 地址（不是包内资源），
+               lazy-load 在模拟器/真机上偶尔不触发，或首次解码失败 ——
+               结果就是 .wf-img 的底色 #F1F5F1 一块纯灰，分不清「没图」和「没加载出来」。
+               与 zone 页 2026-10-17 那次同一个毛病，处理方式保持一致。 -->
+          <image wx:if="{{!item.imgFail}}" class="wf-img" src="{{item.cover}}" mode="aspectFill"
+                 data-list="recList" data-index="{{index}}" binderror="onCoverError"></image>
+          <view wx:else class="wf-img wf-img-fail">图片加载失败</view>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>
             <view class="wf-reason">{{item.reasonShort}}</view>
@@ -177,7 +189,13 @@
     <view class="waterfall">
       <view class="wf-col">
         <view class="wf-card stagger-a" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 0}}" data-id="{{item.id}}" bindtap="goDetail">
-          <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
+          <!-- 不用 lazy-load：云函数返回的是带签名的 https 地址（不是包内资源），
+               lazy-load 在模拟器/真机上偶尔不触发，或首次解码失败 ——
+               结果就是 .wf-img 的底色 #F1F5F1 一块纯灰，分不清「没图」和「没加载出来」。
+               与 zone 页 2026-10-17 那次同一个毛病，处理方式保持一致。 -->
+          <image wx:if="{{!item.imgFail}}" class="wf-img" src="{{item.cover}}" mode="aspectFill"
+                 data-list="feed" data-index="{{index}}" binderror="onCoverError"></image>
+          <view wx:else class="wf-img wf-img-fail">图片加载失败</view>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>
             <view class="wf-bottom">
@@ -189,7 +207,13 @@
       </view>
       <view class="wf-col">
         <view class="wf-card stagger-b" wx:for="{{feed}}" wx:key="id" wx:if="{{index % 2 === 1}}" data-id="{{item.id}}" bindtap="goDetail">
-          <image class="wf-img" src="{{item.cover}}" mode="aspectFill" lazy-load></image>
+          <!-- 不用 lazy-load：云函数返回的是带签名的 https 地址（不是包内资源），
+               lazy-load 在模拟器/真机上偶尔不触发，或首次解码失败 ——
+               结果就是 .wf-img 的底色 #F1F5F1 一块纯灰，分不清「没图」和「没加载出来」。
+               与 zone 页 2026-10-17 那次同一个毛病，处理方式保持一致。 -->
+          <image wx:if="{{!item.imgFail}}" class="wf-img" src="{{item.cover}}" mode="aspectFill"
+                 data-list="feed" data-index="{{index}}" binderror="onCoverError"></image>
+          <view wx:else class="wf-img wf-img-fail">图片加载失败</view>
           <view class="wf-body">
             <view class="wf-title ellipsis2">{{item.title}}</view>
             <view class="wf-bottom">

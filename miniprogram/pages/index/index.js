@@ -21,6 +21,25 @@ const NOTICE_MUTED_KEY = 'noticeMutedId';
  */
 const INTRO_MUTED_KEY = 'introMuted';
 
+/**
+ * 按 id 去重，保留首次出现的顺序。
+ *
+ * 为什么必须有：首页首屏 feed 来自 /api/home，上拉分页来自 /api/listings，
+ * 两批会在边界处重叠；wx:key="id" 一旦重复，框架会复用错误的节点，
+ * 表现就是「图片不刷新」「几张卡显示同一件商品」，控制台刷
+ * Do not set same key "xx" in wx:key。
+ */
+function uniqById(list) {
+  const seen = Object.create(null);
+  const out = [];
+  (list || []).forEach(function (x) {
+    if (!x || seen[x.id]) return;
+    seen[x.id] = 1;
+    out.push(x);
+  });
+  return out;
+}
+
 Page({
   data: {
     statusBar: 20,
@@ -148,10 +167,12 @@ Page({
     if (!silent) this.setData({ loading: true });
     try {
       const res = await api.get('/api/home');
-      const feed = (res.feed || []).map((x) => Object.assign(x, {
+      // 首屏也按 id 去重：接口若在排序不稳定时给了重复条目，
+      // wx:key 冲突会让列表复用错节点（图不刷新 / 显示同一件商品）。
+      const feed = uniqById((res.feed || []).map((x) => Object.assign(x, {
         cover: api.abs((x.images && x.images[0]) || ''),
         priceText: util.fmtPrice(x.price)
-      }));
+      })));
       this.setData({
         // 公告整条带回（含 content），顺手补一个相对时间给弹窗用
         notice: res.notice
@@ -237,8 +258,20 @@ Page({
         cover: api.abs((x.images && x.images[0]) || ''),
         priceText: util.fmtPrice(x.price)
       }));
+      // 首屏 feed 来自 /api/home（14 条），上拉分页走 /api/listings —— 两批数据
+      // 天然重叠（同一批商品在不同排序下的切片）。直接 concat 就会出现重复 id，
+      // wx:key 冲突 → 列表复用错节点，表现是「图不刷新、几张卡显示同一件商品」，
+      // 控制台刷 Do not set same key "xx" in wx:key（2026-12-01 反馈，从个位数涨到 59 条）。
+      // 按 id 去重后再拼，重复的丢掉、新的按原顺序追加。
+      const seen = Object.create(null);
+      this.data.feed.forEach(function (x) { seen[x.id] = 1; });
+      const add = more.filter(function (x) {
+        if (seen[x.id]) return false;
+        seen[x.id] = 1;
+        return true;
+      });
       this.setData({
-        feed: this.data.feed.concat(more),
+        feed: this.data.feed.concat(add),
         page: p,
         hasMore: !!res.hasMore,
         loadingMore: false
@@ -268,6 +301,42 @@ Page({
 
   goDetail(e) {
     wx.navigateTo({ url: '/pages/detail/detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  /**
+   * 封面加载失败：换一次 URL 重新挂载，仍失败才显示「图片加载失败」。
+   *
+   * 首页原来只写 lazy-load。云函数返回的是带签名的 https 地址，
+   * lazy-load 在模拟器/真机上偶尔不触发，或首次解码失败，
+   * 结果就是 .wf-img 的背景色 #F1F5F1 一块纯灰 ——
+   * 用户分不清「这件没图」和「图没加载出来」。与 zone 页同一处理口径。
+   */
+  onCoverError(e) {
+    const ds = e.currentTarget.dataset;
+    const i = Number(ds.index);
+    const key = ds.list === 'feed' ? 'feed' : 'recList';
+    const item = (this.data[key] || [])[i];
+    if (!item) return;
+    if (item.retried) {
+      const patch = {};
+      patch[key + '[' + i + '].imgFail'] = true;
+      this.setData(patch);
+      return;
+    }
+    const patch2 = {};
+    patch2[key + '[' + i + '].retried'] = true;
+    this.setData(patch2);
+    const url = item.cover;
+    const self = this;
+    setTimeout(function () {
+      const a = {};
+      a[key + '[' + i + '].cover'] = '';
+      self.setData(a, function () {
+        const b = {};
+        b[key + '[' + i + '].cover'] = url;
+        self.setData(b);
+      });
+    }, 300);
   },
 
   /**

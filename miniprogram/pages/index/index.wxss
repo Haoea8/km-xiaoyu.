@@ -329,3 +329,11 @@
 .bottom-pad{ height: calc(180rpx + env(safe-area-inset-bottom)); }
 
 .hg-ico-img{ width: 24rpx; height: 24rpx; display: block; }
+
+/* 封面彻底加载失败（重试一次仍失败）时的占位：给明确文字，不留一块纯灰。
+   与 zone 页 .l-img-fail 同一口径。 */
+.wf-img-fail{
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 0 12rpx; box-sizing: border-box;
+  font-size: 22rpx; line-height: 1.4; color: #9AA0A6;
+}
