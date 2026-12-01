@@ -36,6 +36,24 @@ function exemptListing(l) {
 }
 
 /**
+ * 把「占用中」的订单归进集合。
+ *
+ * 关键一处：**超时未付款的挂单视为已释放**。
+ * `sweepStaleOrders` 只在订单入口（下单 / 支付 / 订单列表）触发，
+ * 商品列表和比价不经过那里 —— 如果只认 status，一张 30 分钟前就该关闭的挂单
+ * 会一直把商品从列表里藏起来，直到有人恰好打开订单页。
+ * 这里按 expireAt 读时判断（不写库，落库仍交给 sweep），两边结果一致。
+ */
+function collect(orders, set) {
+  const now = Date.now();
+  for (const o of (orders || [])) {
+    if (!o || BLOCKING_STATUS.indexOf(o.status) === -1) continue;
+    if (o.status === 'pending' && o.expireAt && Number(o.expireAt) < now) continue;
+    set.add(Number(o.listingId));
+  }
+}
+
+/**
  * 读出当前被占用的商品 id 集合。
  *
  * 读库失败退回内存镜像；再失败就返回空集 ——
@@ -50,9 +68,7 @@ async function takenListingIds() {
     try { orders = db.find('orders', () => true); } catch (e) { orders = []; }
   }
   const set = new Set();
-  for (const o of (orders || [])) {
-    if (o && BLOCKING_STATUS.indexOf(o.status) > -1) set.add(Number(o.listingId));
-  }
+  collect(orders, set);
   return set;
 }
 
@@ -65,9 +81,7 @@ function takenListingIdsSync() {
   let orders = [];
   try { orders = db.find('orders', () => true); } catch (e) { orders = []; }
   const set = new Set();
-  for (const o of (orders || [])) {
-    if (o && BLOCKING_STATUS.indexOf(o.status) > -1) set.add(Number(o.listingId));
-  }
+  collect(orders, set);
   return set;
 }
 
