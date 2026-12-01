@@ -272,6 +272,57 @@ async function chatCompletion(cfg, url, base, timeoutMs, opts) {
   throw err;
 }
 
+/**
+ * 从会话里回带最近几轮对话（本地镜像版，逻辑与云函数 ai.js 完全一致）。
+ *
+ * 只取 text 消息、只回带最近 HISTORY_MAX_TURNS 轮、单条截断，
+ * 并剔除本次提问（调用时已落库，不剔除会出现两条连续 user）。
+ */
+const HISTORY_MAX_TURNS = 6;
+const HISTORY_MAX_CHARS = 120;
+
+function recentTurns(conv, me, currentText) {
+  if (!conv || conv.id == null || !me) return [];
+  const members = Array.isArray(conv.members) ? conv.members : [];
+  const aiId = members.find((x) => Number(x) !== Number(me.id));
+
+  let list = [];
+  try {
+    list = db.find('messages', (m) => m && m.convId === conv.id) || [];
+  } catch (e) { return []; }
+
+  list = list.slice().sort((a, b) => (a.id || 0) - (b.id || 0));
+
+  const rows = [];
+  for (const m of list.slice(-(HISTORY_MAX_TURNS * 2 + 6))) {
+    if (!m || m.type !== 'text') continue;
+    const raw = String(m.content || '').trim();
+    if (!raw) continue;
+    const fromMe = Number(m.senderId) === Number(me.id);
+    const fromAI = aiId != null && Number(m.senderId) === Number(aiId);
+    if (!fromMe && !fromAI) continue;
+    rows.push({ role: fromMe ? 'user' : 'assistant', text: raw });
+  }
+
+  const cur = String(currentText || '').trim();
+  while (rows.length && cur && rows[rows.length - 1].role === 'user' &&
+         rows[rows.length - 1].text === cur) {
+    rows.pop();
+  }
+
+  const out = [];
+  for (const r of rows.slice(-(HISTORY_MAX_TURNS * 2))) {
+    const last = out[out.length - 1];
+    if (last && last.role === r.role) {
+      last.content = (last.content + '\n' + r.text).slice(0, HISTORY_MAX_CHARS * 2);
+    } else {
+      out.push({ role: r.role, content: r.text.slice(0, HISTORY_MAX_CHARS) });
+    }
+  }
+  while (out.length && out[0].role === 'assistant') out.shift();
+  return out;
+}
+
 async function llmReply(user, text, opts) {
   const o = opts || {};
   // 与环境变量优先的配置解析保持一致（见 ai-assist.llmConfig）
@@ -281,7 +332,11 @@ async function llmReply(user, text, opts) {
   try {
     // 超时与模型数由调用方控制（见 generateReply 的总预算）
     const { data } = await chatCompletion(cfg, cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
-      messages: [{ role: 'system', content: systemOf(user) }, { role: 'user', content: text }],
+      messages: [
+        { role: 'system', content: systemOf(user) },
+        ...recentTurns(o.conv, user, text),
+        { role: 'user', content: text }
+      ],
       temperature: 0.7,
       max_tokens: 500
     }, o.timeoutMs || 6000, { maxModels: o.maxModels || 2, deadline: o.deadline });
@@ -352,6 +407,7 @@ async function generateReplyAgent(user, text, opts) {
   const tools = require('./ai-tools');
   const messages = [
     { role: 'system', content: systemOf(user) },
+    ...recentTurns(opts && opts.conv, user, text),
     { role: 'user', content: String(text || '') }
   ];
   const url = cfg.baseUrl.replace(/\/$/, '') + '/chat/completions';
@@ -475,16 +531,17 @@ async function generateReplyAgent(user, text, opts) {
  * 生成回复：Agent（模型自己查）→ 单轮 → 规则引擎。
  * 任何一步失败都往下落，保证永远有回复。
  */
-async function generateReply(user, text) {
+async function generateReply(user, text, conv) {
   // 一次问答总预算 15 秒：Agent 9 秒 + 单轮 6 秒（只试 1 个模型）。
   // 超了就回落规则引擎——宁可答得朴素，也不要让用户等 30 秒。
   const started = Date.now();
   let r = null;
   if (agentEnabled()) {
-    try { r = await generateReplyAgent(user, text, { deadline: started + 9000 }); } catch (e) { r = null; }
+    try { r = await generateReplyAgent(user, text, { deadline: started + 9000, conv }); } catch (e) { r = null; }
   }
   if (!r || !r.text) {
-    r = await llmReply(user, text, { deadline: started + 15000, timeoutMs: 5000, maxModels: 1 });
+    // conv 往下传：多轮追问能接上上文的前提（与云函数版一致）
+    r = await llmReply(user, text, { deadline: started + 15000, timeoutMs: 5000, maxModels: 1, conv });
   }
   if (r && r.text) return r;
   return rulesReply(user, text);
@@ -492,5 +549,6 @@ async function generateReply(user, text) {
 
 module.exports = {
   generateReply, generateReplyAgent, agentEnabled, rulesReply, llmReply,
-  chatCompletion, modelChain, guessToolIntent, searchListings, listingCard
+  chatCompletion, modelChain, guessToolIntent, searchListings, listingCard,
+  recentTurns, HISTORY_MAX_TURNS, HISTORY_MAX_CHARS
 };

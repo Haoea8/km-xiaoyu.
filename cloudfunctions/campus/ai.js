@@ -478,8 +478,76 @@ async function chatCompletion(cfg, url, base, timeoutMs, opts) {
 }
 
 /**
+ * 从会话里回带最近几轮对话，拼成 OpenAI 兼容的 messages 片段。
+ *
+ * 为什么需要：原来只发「system + 当前这一句」，用户追问「那有便宜点的吗」时
+ * 模型不知道「那」指什么，只能反问一遍。events.js 早就把 conv 传进来了，
+ * 只是 generateReply 的签名只有两个参数，第三个参数被白白丢掉。
+ *
+ * 取舍：
+ *   - 只取 type === 'text' 的消息。卡片 / 订单 / 系统通知要么是结构化的、
+ *     要么根本不是用户说的话，塞进上下文只会干扰模型。
+ *   - 只取最近 HISTORY_MAX_TURNS 轮，单条截断到 HISTORY_MAX_CHARS。
+ *     云函数总预算 15 秒，prompt 越长首字延迟越高，不能无限回带。
+ *   - 当前这句要排除：它已经落库，而 llmReply 里还会再 push 一次，
+ *     不去掉就会出现两条连续的 user，部分厂商接口会直接报 400。
+ *   - 连续同角色合并：同上，有些兼容接口不接受连续两条同角色。
+ */
+const HISTORY_MAX_TURNS = 6;    // 最多回带 6 轮（12 条）
+const HISTORY_MAX_CHARS = 120;  // 单条截断长度
+
+function recentTurns(conv, me, currentText) {
+  if (!conv || conv.id == null || !me) return [];
+  const members = Array.isArray(conv.members) ? conv.members : [];
+  const aiId = members.find((x) => Number(x) !== Number(me.id));
+
+  let list = [];
+  try {
+    list = db.find('messages', (m) => m && m.convId === conv.id) || [];
+  } catch (e) { return []; }
+
+  // 按 id 升序：id 才是真实插入顺序，createdAt 可能同毫秒
+  list = list.slice().sort((a, b) => (a.id || 0) - (b.id || 0));
+
+  const rows = [];
+  // 多取几条留余量，后面还要剔除非文本与重复的当前提问
+  for (const m of list.slice(-(HISTORY_MAX_TURNS * 2 + 6))) {
+    if (!m || m.type !== 'text') continue;
+    const raw = String(m.content || '').trim();
+    if (!raw) continue;
+    const fromMe = Number(m.senderId) === Number(me.id);
+    const fromAI = aiId != null && Number(m.senderId) === Number(aiId);
+    if (!fromMe && !fromAI) continue;
+    rows.push({ role: fromMe ? 'user' : 'assistant', text: raw });
+  }
+
+  // 末尾这条若就是本次提问（调用时已落库），去掉，避免同一句话出现两次
+  const cur = String(currentText || '').trim();
+  while (rows.length && cur && rows[rows.length - 1].role === 'user' &&
+         rows[rows.length - 1].text === cur) {
+    rows.pop();
+  }
+
+  const out = [];
+  for (const r of rows.slice(-(HISTORY_MAX_TURNS * 2))) {
+    const last = out[out.length - 1];
+    if (last && last.role === r.role) {
+      last.content = (last.content + '\n' + r.text).slice(0, HISTORY_MAX_CHARS * 2);
+    } else {
+      out.push({ role: r.role, content: r.text.slice(0, HISTORY_MAX_CHARS) });
+    }
+  }
+  // 上下文以 user 开头：首条就是 assistant 的话，模型容易把它当成「自己刚说过」而跑偏
+  while (out.length && out[0].role === 'assistant') out.shift();
+  return out;
+}
+
+/**
  * 大模型通道（可选）：配置后优先生效，失败回落内置引擎。
  * 返回 { text, quickReplies } 或 null。
+ *
+ * opts.conv —— 会话对象，用于回带最近几轮对话（见 recentTurns）。
+ * 不传就是老行为（只发当前这一句），接口兼容不受影响。
  */
 async function llmReply(user, text, opts) {
   const o = opts || {};
@@ -492,6 +560,7 @@ async function llmReply(user, text, opts) {
 
   const messages = [
     { role: 'system', content: await buildSystemPrompt(user, text) },
+    ...recentTurns(o.conv, user, text),
     { role: 'user', content: String(text || '') }
   ];
 
@@ -625,6 +694,7 @@ async function generateReplyAgent(user, text, opts) {
   const tools = require('./ai-tools');
   const messages = [
     { role: 'system', content: await buildSystemPrompt(user, text, { lean: true }) },
+    ...recentTurns(opts && opts.conv, user, text),
     { role: 'user', content: String(text || '') }
   ];
 
@@ -775,18 +845,20 @@ async function generateReplyAgent(user, text, opts) {
  * Agent 默认开启（meta.config.ai.agentEnabled === false 时才关），任何一步失败立刻回落单轮，
  * 所以最坏情况是「新功能没生效」，不是「AI 坏了」。
  */
-async function generateReply(user, text) {
+async function generateReply(user, text, conv) {
   // 一次问答的总预算 15 秒，分给两段：Agent 9 秒（含工具），单轮 6 秒（只试 1 个模型）。
   // 超了就放弃模型、直接给规则引擎的答复——宁可答得朴素，也不要让用户等 30 秒。
   const started = Date.now();
   let r = null;
   if (agentEnabled()) {
     try {
-      r = await generateReplyAgent(user, text, { deadline: started + 9000 });
+      r = await generateReplyAgent(user, text, { deadline: started + 9000, conv });
     } catch (e) { r = null; }
   }
   if (!r || !r.text) {
-    r = await llmReply(user, text, { deadline: started + 15000, timeoutMs: 5000, maxModels: 1 });
+    // conv 必须往下传：这是多轮追问能接上上文的前提。
+    // 之前这里没传，events.js 传进来的第三个参数就被悄悄丢掉了。
+    r = await llmReply(user, text, { deadline: started + 15000, timeoutMs: 5000, maxModels: 1, conv });
   }
   if (r && r.text) {
     /**
@@ -810,5 +882,6 @@ async function generateReply(user, text) {
 module.exports = {
   generateReply, generateReplyAgent, agentEnabled, rulesReply, llmReply,
   chatCompletion, modelChain, guessToolIntent,
-  buildSystemPrompt, extractKeywords, searchListings, listingCard, postJson
+  buildSystemPrompt, extractKeywords, searchListings, listingCard, postJson,
+  recentTurns, HISTORY_MAX_TURNS, HISTORY_MAX_CHARS
 };
