@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>按钮高度对比 84 / 88 / 92</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:#F3F5F4; padding:28px 24px 40px; color:#1B1F23;
+  }
+  h1 { font-size:19px; font-weight:700; letter-spacing:.2px; }
+  .sub { font-size:12.5px; color:#7A828A; margin-top:6px; line-height:1.6; }
+  .cols { display:flex; gap:20px; margin-top:22px; align-items:flex-start; }
+  .col { flex:1; }
+  .col-head {
+    display:flex; align-items:baseline; gap:7px; padding:0 2px 9px;
+    border-bottom:1.5px solid #DDE3DF; margin-bottom:12px;
+  }
+  .h-tag {
+    font-size:15px; font-weight:800; color:#fff; background:#1B1F23;
+    padding:3px 9px; border-radius:6px; font-variant-numeric:tabular-nums;
+  }
+  .h-tag.sel { background:#1FA45B; }
+  .h-px { font-size:12px; color:#7A828A; font-variant-numeric:tabular-nums; }
+  .col-note { font-size:11.5px; color:#8C938F; margin:-4px 2px 10px; line-height:1.55; }
+
+  /* 375px 宽模拟屏 */
+  .screen {
+    width:100%; max-width:375px; background:#fff; border-radius:14px; overflow:hidden;
+    box-shadow:0 2px 12px rgba(20,40,30,.10); border:1px solid #E5EAE7;
+  }
+  .demo { padding:16px 16px 0; }
+  .demo-lbl {
+    font-size:10px; font-weight:700; color:#9AA3A0; letter-spacing:.6px;
+    text-transform:uppercase; margin-bottom:9px;
+  }
+
+  /* 底部操作栏（detail 页：3 个图标 + 聊一聊 + 主按钮） */
+  .foot {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px 11px; border-top:1px solid #EDF1EE; background:#fff;
+  }
+  .ico { width:34px; display:flex; flex-direction:column; align-items:center; gap:3px; flex-shrink:0; }
+  .ico-sym { font-size:17px; line-height:1; color:#5A6460; }
+  .ico-tx  { font-size:9px; color:#8C938F; }
+  .btn {
+    display:flex; align-items:center; justify-content:center;
+    border-radius:999px; font-size:14px; font-weight:600;
+    white-space:nowrap; overflow:hidden; padding:0 12px;
+  }
+  .b-gdark { background:#23272E; color:#fff; flex:1; }
+  .b-main  { background:linear-gradient(135deg,#26BE6E,#189A52); color:#fff; flex:1.2;
+             box-shadow:0 4px 10px rgba(31,164,91,.28); }
+  .b-ghost { background:#fff; color:#3A423E; border:1px solid #DCE3DF; flex:1; }
+  .b-warn  { background:#FFEBEE; color:#E53935; flex:1; }
+
+  /* 表单底部（取消 + 提交） */
+  .formbar {
+    display:flex; gap:8px; padding:10px 12px 12px;
+    border-top:1px solid #EDF1EE; background:#fff;
+  }
+  .b-cancel { background:#fff; color:#3A423E; border:1px solid #DCE3DF; flex:1; }
+  .b-submit { background:linear-gradient(135deg,#26BE6E,#189A52); color:#fff; flex:2;
+              box-shadow:0 4px 10px rgba(31,164,91,.28); }
+
+  /* 单按钮全宽 */
+  .single { padding:10px 12px 12px; border-top:1px solid #EDF1EE; background:#fff; }
+
+  .sep { height:1px; background:#EDF1EE; margin:0 12px; }
+
+  /* 参数表 */
+  .spec {
+    margin-top:22px; background:#fff; border-radius:12px; overflow:hidden;
+    border:1px solid #E5EAE7; box-shadow:0 1px 6px rgba(20,40,30,.06);
+  }
+  .spec table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .spec th, .spec td {
+    padding:8px 12px; text-align:left; border-bottom:1px solid #F0F3F1;
+    font-variant-numeric:tabular-nums;
+  }
+  .spec th { background:#F8FAF9; font-size:11.5px; color:#7A828A; font-weight:700; }
+  .spec tr:last-child td { border-bottom:none; }
+  .spec td.n { font-weight:700; }
+  .num { color:#1FA45B; font-weight:700; }
+  .warnbox { margin-top:14px; font-size:12px; line-height:1.75; color:#5A6460; }
+  .warnbox b { color:#1B1F23; }
+  .dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:#1FA45B; margin-right:6px; vertical-align:2px; }
+</style>
+</head>
+<body>
+
+<h1>按钮高度：84 / 88 / 92 三档对比</h1>
+<div class="sub">
+  按 375px 宽屏、1rpx = 0.5px 换算渲染。三列只有按钮高度不同，其余字重、圆角、间距、配色完全一致。<br>
+  下面是当前项目里 <b>真实存在的三种按钮组合</b>，不是示意方块。
+</div>
+
+<div class="cols">
+
+  <!-- 84 -->
+  <div class="col">
+    <div class="col-head">
+      <span class="h-tag">84rpx</span>
+      <span class="h-px">= 42px</span>
+    </div>
+    <div class="col-note">详情页底栏 / 拼单底栏 / 订单确认 / 用户页 / 资源详情<br>当前主流值，10 处</div>
+    <div class="screen">
+      <div class="demo">
+        <div class="demo-lbl">详情页底栏</div>
+        <div class="foot">
+          <div class="ico"><div class="ico-sym">☆</div><div class="ico-tx">收藏</div></div>
+          <div class="ico"><div class="ico-sym">♡</div><div class="ico-tx">想要</div></div>
+          <div class="ico"><div class="ico-sym">!</div><div class="ico-tx">举报</div></div>
+          <div class="btn b-gdark" style="height:42px">聊一聊</div>
+          <div class="btn b-main" style="height:42px">立即购买</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="formbar">
+        <div class="btn b-cancel" style="height:42px">取消</div>
+        <div class="btn b-submit" style="height:42px">立即发布</div>
+      </div>
+      <div class="single">
+        <div class="btn b-main" style="height:42px;width:100%">微信一键登录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 88 -->
+  <div class="col">
+    <div class="col-head">
+      <span class="h-tag sel">88rpx</span>
+      <span class="h-px">= 44px</span>
+    </div>
+    <div class="col-note">发布页 / 发帖页 / 资料上传 / 登录引导（游客态）/ 设置保存<br>当前次主值，9 处</div>
+    <div class="screen">
+      <div class="demo">
+        <div class="demo-lbl">详情页底栏</div>
+        <div class="foot">
+          <div class="ico"><div class="ico-sym">☆</div><div class="ico-tx">收藏</div></div>
+          <div class="ico"><div class="ico-sym">♡</div><div class="ico-tx">想要</div></div>
+          <div class="ico"><div class="ico-sym">!</div><div class="ico-tx">举报</div></div>
+          <div class="btn b-gdark" style="height:44px">聊一聊</div>
+          <div class="btn b-main" style="height:44px">立即购买</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="formbar">
+        <div class="btn b-cancel" style="height:44px">取消</div>
+        <div class="btn b-submit" style="height:44px">立即发布</div>
+      </div>
+      <div class="single">
+        <div class="btn b-main" style="height:44px;width:100%">微信一键登录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 92 -->
+  <div class="col">
+    <div class="col-head">
+      <span class="h-tag">92rpx</span>
+      <span class="h-px">= 46px</span>
+    </div>
+    <div class="col-note">全局 .btn-lg / 地址·校园墙·钱包弹层提交 / 个人页登录<br>偏大，5 处</div>
+    <div class="screen">
+      <div class="demo">
+        <div class="demo-lbl">详情页底栏</div>
+        <div class="foot">
+          <div class="ico"><div class="ico-sym">☆</div><div class="ico-tx">收藏</div></div>
+          <div class="ico"><div class="ico-sym">♡</div><div class="ico-tx">想要</div></div>
+          <div class="ico"><div class="ico-sym">!</div><div class="ico-tx">举报</div></div>
+          <div class="btn b-gdark" style="height:46px">聊一聊</div>
+          <div class="btn b-main" style="height:46px">立即购买</div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="formbar">
+        <div class="btn b-cancel" style="height:46px">取消</div>
+        <div class="btn b-submit" style="height:46px">立即发布</div>
+      </div>
+      <div class="single">
+        <div class="btn b-main" style="height:46px;width:100%">微信一键登录</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="spec">
+  <table>
+    <thead>
+      <tr><th>档位</th><th>物理高度</th><th>点击区</th><th>底栏总高（含 padding）</th><th>拇指热区</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="n">84rpx</td><td>42px</td><td>42px</td><td>≈60px</td><td>合格（≥42px）</td></tr>
+      <tr><td class="n num">88rpx</td><td>44px</td><td>44px</td><td>≈62px</td><td class="num">达标（≥44px，iOS HIG）</td></tr>
+      <tr><td class="n">92rpx</td><td>46px</td><td>46px</td><td>≈64px</td><td>偏胖</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="warnbox">
+  <span class="dot"></span><b>84 vs 88 的实际差别只有 2px</b>，肉眼几乎分不出；真正拉开观感的是<b>同一屏幕里出现两种高度</b>（现在发布页 88、它上一步的选择页 84）。<br>
+  <span class="dot"></span>88rpx 正好压在 <b>iOS 人机界面指南</b>推荐的 44pt 最小点击区上，是"既不难按也不显笨"的分水岭。<br>
+  <span class="dot"></span>选 88 的话，底栏整体会高出 2px，需要同步看 <b>详情页/订单确认页</b> 的 <code>footer-pad</code> 是否留够——这两个值我会一起改，不会让内容被遮住。
+</div>
+
+</body>
+</html>

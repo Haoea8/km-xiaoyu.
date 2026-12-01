@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>六个动效方案 · 可交互预览</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --brand:#1FA45B; --brand-dark:#178A4A; --brand-soft:#E4F6EC;
+    --brand-grad:linear-gradient(135deg,#4CD08A 0%,#1FA45B 60%,#128044 100%);
+    --ink:#1F2328; --ink-2:#4E5A55; --ink-3:#8B9691; --ink-4:#B0BAB4;
+    --line:#E4EBE6; --bg:#FAF9F3; --card:#FFFFFF; --sunken:#F1F5F1;
+    --chip:#EDF4EF; --price:#E09600; --purple:#7A5AF8;
+    --radius:10px; --radius-lg:13px;
+    --shadow:0 1px 4px rgba(45,70,55,.10);
+    --shadow-float:0 3px 9px rgba(45,70,55,.16);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#EEF1EF; color:var(--ink); padding:24px 20px 40px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hd{max-width:1180px;margin:0 auto 20px}
+  .hd h1{font-size:19px;font-weight:800;letter-spacing:.2px}
+  .hd p{font-size:12.5px;color:#7A828A;margin-top:6px;line-height:1.7}
+  .hd p b{color:var(--ink)}
+
+  .grid{max-width:1180px;margin:0 auto;display:grid;
+        grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+
+  .card{background:#fff;border-radius:14px;border:1px solid #E1E7E3;
+        box-shadow:0 2px 12px rgba(20,40,30,.06);overflow:hidden;
+        display:flex;flex-direction:column}
+  .c-hd{padding:12px 14px 10px;border-bottom:1px solid #F0F3F1;
+        display:flex;align-items:center;gap:8px}
+  .badge{width:22px;height:22px;border-radius:6px;background:var(--brand);
+         color:#fff;font-size:12px;font-weight:800;
+         display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .c-hd .t{font-size:13.5px;font-weight:800}
+  .c-hd .s{margin-left:auto;font-size:10.5px;color:#9AA3A0;font-weight:600}
+
+  /* 手机屏 375 逻辑宽，内部按 1rpx=0.5px */
+  .scr{background:var(--bg);padding:10px 0;min-height:210px;
+       display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative}
+  .c-ft{padding:9px 14px 11px;border-top:1px solid #F0F3F1;
+        font-size:11.5px;color:#6C756F;line-height:1.6}
+  .c-ft b{color:var(--ink)}
+  .c-ft .note{color:#9AA3A0;font-size:11px;margin-top:3px}
+
+  .replay{margin-left:auto;font-size:11px;font-weight:700;color:var(--brand);
+          background:var(--brand-soft);border:none;border-radius:6px;
+          padding:4px 9px;cursor:pointer;font-family:inherit}
+  .replay:active{opacity:.7}
+
+  /* ---------- A 瀑布流 ---------- */
+  .waterfall{display:flex;gap:8px;padding:0 10px}
+  .col{flex:1;display:flex;flex-direction:column;gap:8px}
+  .wf{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .wf-img{width:100%;height:80px;display:block;position:relative;overflow:hidden}
+  .wf-b{padding:7px 8px 8px}
+  .wf-t{font-size:12px;line-height:17px;font-weight:500;height:34px;overflow:hidden;color:var(--ink)}
+  .wf-p{font-size:12px;color:var(--price);font-weight:700;margin-top:4px}
+  .swatch{position:absolute;inset:0}
+  .s1{background:linear-gradient(140deg,#A8C4B4,#7FA592)}
+  .s2{background:linear-gradient(140deg,#C9BFA6,#A8997B)}
+  .s3{background:linear-gradient(140deg,#B3BCCC,#8D97AB)}
+  .s4{background:linear-gradient(140deg,#C7B4BC,#A08C96)}
+  .s5{background:linear-gradient(140deg,#B0C4C6,#869DA0)}
+  .s6{background:linear-gradient(140deg,#C4C0A8,#9C9779)}
+
+  @keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .anim-rise{animation:riseIn .42s cubic-bezier(.22,.9,.3,1) both}
+
+  /* ---------- B 图标回弹 ---------- */
+  .bar-demo{display:flex;align-items:center;gap:8px;
+            background:#fff;margin:16px 10px 0;padding:10px 9px;
+            border-radius:10px;box-shadow:var(--shadow-float)}
+  .bd-icons{display:flex;gap:2px;flex-shrink:0}
+  .b-cell{width:40px;display:flex;flex-direction:column;align-items:center;gap:3px;
+          padding:0;cursor:pointer}
+  .bd-btn{flex:1;height:32px;border-radius:999px;display:flex;align-items:center;
+          justify-content:center;font-size:11.5px;font-weight:600;color:#fff}
+  .bd-btn.dark{background:#23272E}
+  .bd-btn.main{background:var(--brand-grad);box-shadow:0 2px 6px rgba(31,164,91,.28)}
+  .b-tip{font-size:10.5px;color:#9AA3A0;text-align:center;margin-top:9px}
+  .b-ico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+         font-size:20px;line-height:1;color:#B4BAC2;transition:color .16s}
+  .b-ico.on{color:var(--brand)}
+  .b-ico.heart.on{color:#FF3B6B}
+  .b-ico.warn{color:#FFB300;font-weight:800;font-size:17px}
+  .b-lb{font-size:10px;color:var(--ink-3)}
+  @keyframes popIt{
+    0%{transform:scale(1)}
+    38%{transform:scale(.78)}
+    68%{transform:scale(1.18)}
+    100%{transform:scale(1)}
+  }
+  .pop{animation:popIt .26s cubic-bezier(.3,1.4,.5,1)}
+
+  /* ---------- C 下划线滑动 ---------- */
+  .tabs{position:relative;display:flex;gap:22px;padding:12px 12px 0}
+  .tab{position:relative;font-size:13px;color:var(--ink-3);cursor:pointer;
+       padding-bottom:9px;transition:color .2s,font-weight .2s}
+  .tab.on{color:var(--ink);font-weight:700}
+  .uline{position:absolute;bottom:0;height:3px;border-radius:6px;
+         background:var(--brand-grad);
+         transition:left .26s cubic-bezier(.3,.9,.3,1),width .26s cubic-bezier(.3,.9,.3,1)}
+  .c-body{padding:10px 12px}
+  .c-row{height:30px;background:#fff;border-radius:8px;box-shadow:var(--shadow);
+         margin-bottom:7px;display:flex;align-items:center;padding:0 10px;
+         font-size:11px;color:var(--ink-3)}
+
+  /* ---------- D 图片淡入 ---------- */
+  .d-scroll{height:250px;overflow-y:auto;padding:0 10px;scroll-behavior:smooth}
+  .d-scroll::-webkit-scrollbar{width:4px}
+  .d-scroll::-webkit-scrollbar-thumb{background:#D5DDD8;border-radius:4px}
+  .d-item{background:#fff;border-radius:var(--radius);overflow:hidden;
+          box-shadow:var(--shadow);margin-bottom:8px;display:flex;gap:0}
+  .d-imgbox{width:78px;height:78px;flex-shrink:0;background:var(--sunken);
+            position:relative;overflow:hidden}
+  .d-fill{position:absolute;inset:0;opacity:0;transition:opacity .28s ease}
+  .d-fill.show{opacity:1}
+  .d-info{flex:1;min-width:0;padding:8px 9px;display:flex;flex-direction:column;justify-content:center}
+  .d-t{font-size:12px;font-weight:500;color:var(--ink);line-height:16px;
+       overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .d-p{font-size:12.5px;color:var(--price);font-weight:700;margin-top:4px}
+
+  /* ---------- E 失败态 ---------- */
+  .e-wrap{padding:16px 12px;display:flex;flex-direction:column;align-items:center}
+  .e-art{width:66px;height:66px;border-radius:50%;background:var(--brand-soft);
+         display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+  .e-art-i{font-size:30px;font-weight:800;color:var(--brand);line-height:1;
+           font-family:Georgia,serif}
+  .e-t{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .e-sub{font-size:11.5px;color:var(--ink-3);margin-top:5px;text-align:center;line-height:1.6}
+  .e-btn{margin-top:13px;height:34px;padding:0 22px;border-radius:999px;
+         background:var(--brand-grad);color:#fff;font-size:12.5px;font-weight:700;
+         display:flex;align-items:center;justify-content:center;cursor:pointer;
+         box-shadow:0 3px 8px rgba(31,164,91,.28);border:none;font-family:inherit}
+  .e-btn:active{opacity:.85;transform:scale(.98)}
+  .e-old{background:#fff;border-radius:8px;padding:10px 12px;font-size:11px;
+         color:#9AA3A0;text-align:center;border:1px dashed #DDE3DF}
+  .e-lab{font-size:10px;font-weight:700;color:#9AA3A0;letter-spacing:.5px;
+         text-transform:uppercase;margin:0 12px 6px}
+  .e-sep{height:1px;background:#F0F3F1;margin:12px 0}
+
+  /* ---------- F 骨架 ---------- */
+  @keyframes shimmer{0%{background-position:-260px 0}100%{background-position:260px 0}}
+  .sk{background:linear-gradient(90deg,#EFF3EF 0%,#F7FAF8 42%,#EFF3EF 84%);
+      background-size:260px 100%;animation:shimmer 1.25s linear infinite;border-radius:6px}
+  .f-wrap{padding:10px 12px}
+  .f-hero{height:120px;border-radius:12px}
+  .f-row{display:flex;align-items:center;gap:8px;margin-top:11px}
+  .f-price{width:96px;height:26px}
+  .f-mode{width:44px;height:18px;border-radius:9px}
+  .f-line{height:14px;margin-top:9px}
+  .f-tagrow{display:flex;gap:6px;margin-top:10px}
+  .f-tag{width:54px;height:18px;border-radius:9px}
+  .f-old{padding:10px 12px;font-size:11px;color:#9AA3A0;text-align:center}
+
+  .toggle{display:flex;gap:0;margin:0 12px 10px;background:#F3F6F4;
+          border-radius:8px;padding:3px}
+  .toggle button{flex:1;border:none;background:transparent;font-family:inherit;
+                 font-size:11px;font-weight:700;color:#8C938F;padding:6px 0;
+                 border-radius:6px;cursor:pointer;transition:.18s}
+  .toggle button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(20,40,30,.1)}
+
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <h1>六个方案 · 可交互预览</h1>
+  <p>下面每个框都是真能点的：<b>点图标会回弹</b>、<b>点 tab 下划线会滑过去</b>、<b>滚动会触发图片渐显</b>、<b>A 和 F 可以按「重播」再看一遍</b>。
+     尺寸按 375pt 屏、1rpx=0.5px 换算，配色取自项目 <code>app.wxss</code> 的 CSS 变量，与真机一致。</p>
+</div>
+
+<div class="grid">
+
+  <!-- A -->
+  <div class="card">
+    <div class="c-hd">
+      <span class="badge">A</span><span class="t">列表错峰淡入</span>
+      <button class="replay" onclick="replayA()">重播</button>
+    </div>
+    <div class="scr">
+      <div class="waterfall" id="wfA">
+        <div class="col" id="colL"></div>
+        <div class="col" id="colR"></div>
+      </div>
+    </div>
+    <div class="c-ft">
+      现在：数据回来<b>整块同时出现</b><br>
+      改后：按顺序<b>逐张浮现</b>，每张间隔 40ms
+      <div class="note">刷新首页时最明显</div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="card">
+    <div class="c-hd"><span class="badge">B</span><span class="t">图标点按回弹</span></div>
+    <div class="scr">
+      <!-- 上下文：真实详情页底栏（图标区 + 两个按钮），图标回弹只在最左三个生效 -->
+      <div class="bar-demo">
+        <div class="bd-icons">
+          <div class="b-cell" onclick="popIcon(this,'star')">
+            <span class="b-ico star" id="icoStar">☆</span>
+            <span class="b-lb">收藏</span>
+          </div>
+          <div class="b-cell" onclick="popIcon(this,'heart')">
+            <span class="b-ico heart" id="icoHeart">♡</span>
+            <span class="b-lb">想要</span>
+          </div>
+          <div class="b-cell" onclick="popIcon(this,'warn')">
+            <span class="b-ico warn" id="icoWarn">!</span>
+            <span class="b-lb">举报</span>
+          </div>
+        </div>
+        <div class="bd-btn dark">聊一聊</div>
+        <div class="bd-btn main">立即购买</div>
+      </div>
+      <div class="b-tip">← 点最左边三个图标，看回弹</div>
+    </div>
+    <div class="c-ft">
+      现在：直接<b>换成另一张图</b>，没有过程<br>
+      改后：缩小 0.78 → 放大 1.18 → 回 1，共 260ms
+      <div class="note">点上面三个图标试试</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="card">
+    <div class="c-hd"><span class="badge">C</span><span class="t">tab 下划线滑动</span></div>
+    <div class="scr">
+      <div class="tabs" id="tabsC">
+        <span class="tab on" onclick="slideTab(this)">最新</span>
+        <span class="tab" onclick="slideTab(this)">最热</span>
+        <span class="tab" onclick="slideTab(this)">精选</span>
+        <span class="uline" id="ulineC"></span>
+      </div>
+      <div class="c-body" id="cBody">
+        <div class="c-row">帖子内容占位 · 最新</div>
+        <div class="c-row">帖子内容占位</div>
+      </div>
+    </div>
+    <div class="c-ft">
+      现在：选中项背景<b>直接跳</b><br>
+      改后：3px 下划线<b>滑过去</b>，260ms 缓动
+      <div class="note">点上面三个 tab</div>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="card">
+    <div class="c-hd">
+      <span class="badge">D</span><span class="t">图片懒加载 + 淡入</span>
+      <button class="replay" onclick="replayD()">重播</button>
+    </div>
+    <div class="scr">
+      <div class="d-scroll" id="dScr"></div>
+    </div>
+    <div class="c-ft">
+      现在：整屏同步加载，弱网<b>空白后突然全部出现</b><br>
+      改后：滚到才加载，每张<b>淡入 280ms</b>
+      <div class="note">往下滚动这个列表</div>
+    </div>
+  </div>
+
+  <!-- E -->
+  <div class="card">
+    <div class="c-hd"><span class="badge">E</span><span class="t">失败态重试卡</span></div>
+    <div class="scr">
+      <div class="e-lab">现在 · 加载失败</div>
+      <div style="padding:0 10px">
+        <div class="e-old">（一片空白，什么都不显示）</div>
+      </div>
+      <div class="e-sep"></div>
+      <div class="e-lab">改后 · 加载失败</div>
+      <div class="e-wrap">
+        <div class="e-art"><span class="e-art-i">!</span></div>
+        <div class="e-t">没加载出来</div>
+        <div class="e-sub">网络好像不太稳<br>检查一下再试</div>
+        <button class="e-btn">重新加载</button>
+      </div>
+    </div>
+    <div class="c-ft">
+      现在：白屏 / 空列表 / 拼单详情<b>直接弹回上一页</b><br>
+      改后：页内卡片 + 重试按钮
+      <div class="note">涉及 7 个页面</div>
+    </div>
+  </div>
+
+  <!-- F -->
+  <div class="card">
+    <div class="c-hd">
+      <span class="badge">F</span><span class="t">骨架屏补全</span>
+    </div>
+    <div class="toggle" id="toggleF">
+      <button onclick="showF(false)">现在（白屏）</button>
+      <button class="on" onclick="showF(true)">改后（骨架）</button>
+    </div>
+    <div class="scr">
+      <div id="fOld" style="display:none"><div class="f-old">（一片白色，没有任何内容）</div></div>
+      <div id="fNew">
+        <div class="f-wrap">
+          <div class="sk f-hero"></div>
+          <div class="f-row">
+            <div class="sk f-price"></div>
+            <div class="sk f-mode"></div>
+          </div>
+          <div class="sk f-line" style="width:86%"></div>
+          <div class="sk f-line" style="width:62%"></div>
+          <div class="f-tagrow">
+            <div class="sk f-tag"></div>
+            <div class="sk f-tag"></div>
+            <div class="sk f-tag"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="c-ft">
+      现在：这 5 个页面进入时<b>纯白等数据</b><br>
+      改后：先出灰色轮廓，数据回来再替换
+      <div class="note">详情 / 发布 / 聊天 / 我的 / 地址</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- A 瀑布流错峰淡入 ---------- */
+const ITEMS = [
+  { s:'s1', t:'捷安特山地自行车 九成新', p:'¥680' },
+  { s:'s2', t:'高等数学 同济第七版 笔记全', p:'¥25' },
+  { s:'s3', t:'罗技 M720 无线鼠标', p:'¥89' },
+  { s:'s4', t:'小台灯 护眼款 宿舍用', p:'¥35' },
+  { s:'s5', t:'四六级真题全套 未做题', p:'¥18' },
+  { s:'s6', t:'折叠收纳箱 两个装', p:'¥15' }
+];
+
+function replayA(){
+  const L=document.getElementById('colL'), R=document.getElementById('colR');
+  L.innerHTML=''; R.innerHTML='';
+  ITEMS.forEach((it,i)=>{
+    const d=document.createElement('div');
+    d.className='wf anim-rise';
+    d.style.animationDelay=(i*40)+'ms';
+    d.innerHTML=`<div class="wf-img"><span class="swatch ${it.s}"></span></div>
+      <div class="wf-b"><div class="wf-t">${it.t}</div><div class="wf-p">${it.p}</div></div>`;
+    (i%2===0?L:R).appendChild(d);
+  });
+}
+replayA();
+
+/* ---------- B 图标回弹 ---------- */
+function popIcon(cell, kind){
+  const ico = cell.querySelector('.b-ico');
+  ico.classList.remove('pop');
+  void ico.offsetWidth;              // 强制重排，动画才能重复触发
+  ico.classList.add('pop');
+
+  /* 只有「有状态」的图标才变色换字符：收藏 / 想要 / 点赞
+     举报这类「一次性动作」只回弹、不变色 —— 它点完是弹确认框，
+     图标本身不该有任何状态变化（真实页面里是 ! 号，颜色恒为琥珀） */
+  if(kind === 'warn') return;
+
+  ico.classList.toggle('on');
+  const on = ico.classList.contains('on');
+  if(kind==='star')  ico.textContent = on ? '★' : '☆';
+  if(kind==='heart') ico.textContent = on ? '♥' : '♡';
+  if(kind==='thumb') ico.textContent = on ? '♥' : '♡';
+}
+
+/* ---------- C 下划线滑动 ---------- */
+function placeUline(el){
+  const tabs = document.getElementById('tabsC');
+  const ul = document.getElementById('ulineC');
+  const tr = el.getBoundingClientRect();
+  const pr = tabs.getBoundingClientRect();
+  ul.style.left = (tr.left - pr.left) + 'px';
+  ul.style.width = tr.width + 'px';
+}
+function slideTab(el){
+  document.querySelectorAll('#tabsC .tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  placeUline(el);
+  const body = document.getElementById('cBody');
+  body.innerHTML = `<div class="c-row">帖子内容占位 · ${el.textContent}</div>
+                    <div class="c-row">帖子内容占位</div>`;
+}
+window.addEventListener('load', ()=>{
+  placeUline(document.querySelector('#tabsC .tab.on'));
+});
+
+/* ---------- D 懒加载淡入 ---------- */
+const D_ITEMS = [
+  ['s1','二手教材 大学物理'],['s3','宿舍电风扇 静音'],['s2','四件套 全新未拆'],
+  ['s4','羽毛球拍 一对'],['s5','洗衣液 大瓶'],['s6','台灯 护眼'],
+  ['s3','蓝牙耳机'],['s1','自行车锁']
+];
+function replayD(){
+  const box = document.getElementById('dScr');
+  box.innerHTML = '';
+  D_ITEMS.forEach(([sw,t],i)=>{
+    const d = document.createElement('div');
+    d.className='d-item';
+    d.innerHTML = `<div class="d-imgbox"><div class="d-fill ${sw}"></div></div>
+      <div class="d-info"><div class="d-t">${t}</div><div class="d-p">¥${18+i*13}</div></div>`;
+    box.appendChild(d);
+  });
+  observeD();
+}
+function observeD(){
+  const box = document.getElementById('dScr');
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        const f=e.target.querySelector('.d-fill');
+        // 模拟"加载耗时"，让淡入看得见
+        setTimeout(()=>f.classList.add('show'), 90 + Math.random()*260);
+        io.unobserve(e.target);
+      }
+    });
+  }, { root: box, threshold: 0.35 });
+  box.querySelectorAll('.d-item').forEach(el=>io.observe(el));
+}
+replayD();
+
+/* ---------- F 切换 ---------- */
+function showF(on){
+  document.getElementById('fOld').style.display = on ? 'none' : 'block';
+  document.getElementById('fNew').style.display = on ? 'block' : 'none';
+  const btns = document.querySelectorAll('#toggleF button');
+  btns[0].classList.toggle('on', !on);
+  btns[1].classList.toggle('on', on);
+}
+</script>
+</body>
+</html>

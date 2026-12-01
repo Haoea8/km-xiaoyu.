@@ -182,17 +182,75 @@ console.log('  □ 集合 messages / conversations 权限设为「所有用户�
   console.log('     该类目要《增值电信业务经营许可证》——**个人主体办不了**，可能需换企业/个体户主体');
 
 console.log('\n=== 7. 体积概览（小程序包上限 2MB）===');
-let total = 0, files = 0;
+/* 口径说明（重要，曾误报过一次）：
+ * 上传体积 ≠ 磁盘体积。project.config.json 开了 ignoreUploadUnusedFiles，
+ * 开发者工具会剔除「未被代码字面引用」的文件（典型就是 static/img 那 28 张种子图、
+ * static/avatars 那 9 张头像 —— 它们只以字符串形式存在库里，代码里没有字面路径）。
+ * 早期这里直接统计磁盘字节，于是种子图 + 新增图标集把数字拱到 2050 KB，
+ * 报「超过 2MB 无法上传」，而实际上传包约 1 MB —— 假警报会让后面的人去压缩图片，
+ * 压了也不会变（本来就不进包），白忙一场。
+ *
+ * 所以这里同时给出两个数：磁盘体积（参考）与按字面引用估算的上传体积（判定用）。
+ * 估算是保守的：只要出现完整路径，或出现以 / 结尾的目录前缀（动态拼接
+ * `/static/ui/nt-{{icon}}.png` 这类），就认为该目录下文件被引用。
+ */
+let diskTotal = 0, diskFiles = 0;
+const staticFiles = [];
 (function walk(d) {
   for (const it of fs.readdirSync(d, { withFileTypes: true })) {
     if (it.name === 'node_modules' || it.name === 'miniprogram_npm') continue;
     const p = path.join(d, it.name);
-    if (it.isDirectory()) walk(p); else { total += fs.statSync(p).size; files++; }
+    if (it.isDirectory()) { walk(p); continue; }
+    const sz = fs.statSync(p).size;
+    diskTotal += sz; diskFiles++;
+    const rel = '/' + path.relative(MP, p).split(path.sep).join('/');
+    if (rel.startsWith('/static/')) staticFiles.push({ rel, sz });
   }
 })(MP);
-console.log('      miniprogram/ 共 ' + files + ' 个文件 / ' + kb(total));
-if (total > 2 * 1024 * 1024) no('超过 2MB 上限，无法上传');
-else ok('未超 2MB 上限（余量 ' + kb(2 * 1024 * 1024 - total) + '）');
+
+// 收集代码里的字面引用（去注释，避免注释里提到路径造成误判为「已引用」）
+const lits = new Set();
+(function scan(d) {
+  for (const it of fs.readdirSync(d, { withFileTypes: true })) {
+    if (it.name === 'node_modules' || it.name === 'miniprogram_npm') continue;
+    const p = path.join(d, it.name);
+    if (it.isDirectory()) { scan(p); continue; }
+    if (!/\.(js|wxml|wxss|json)$/.test(it.name)) continue;
+    let t = fs.readFileSync(p, 'utf8');
+    t = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
+    const re = /\/static\/[A-Za-z0-9_\-/.]*/g;
+    let m; while ((m = re.exec(t))) lits.add(m[0]);
+  }
+})(MP);
+
+function referenced(rel) {
+  if (lits.has(rel)) return true;
+  for (const L of lits) {
+    if (!rel.startsWith(L)) continue;
+    const rest = rel.slice(L.length);
+    if (rest.indexOf('/') !== -1) continue;              // 跨目录不算命中
+    if (L.endsWith('/')) return true;                     // 目录前缀 → 动态拼接
+    if (L.endsWith('-') || L.endsWith('_')) return true;  // 文件名前缀 → 动态拼接
+  }
+  return false;
+}
+
+let upTotal = diskTotal, upFiles = diskFiles, dropped = 0, droppedN = 0;
+for (const f of staticFiles) {
+  if (referenced(f.rel)) continue;
+  upTotal -= f.sz; upFiles--; dropped += f.sz; droppedN++;
+}
+const LIMIT = 2 * 1024 * 1024;
+const fmt = (n) => (n / 1024).toFixed(1) + ' KB';
+console.log('      磁盘：miniprogram/ 共 ' + diskFiles + ' 个文件 / ' + fmt(diskTotal));
+console.log('      上传：约 ' + upFiles + ' 个文件 / ' + fmt(upTotal) +
+  (droppedN ? '（ignoreUploadUnusedFiles 剔除 ' + droppedN + ' 个未引用静态文件 / ' + fmt(dropped) + '）' : ''));
+if (upTotal > LIMIT) no('按上传口径超过 2MB 上限（超出 ' + fmt(upTotal - LIMIT) + '），需压缩或移出包');
+else ok('未超 2MB 上限（余量 ' + fmt(LIMIT - upTotal) + '，上传口径）');
+if (diskTotal > LIMIT && upTotal <= LIMIT) {
+  console.log('      注：磁盘体积大于 2MB 属正常 —— 种子图/头像只以字符串存在库里、代码无字面路径，' +
+    '上传时会被剔除，必须放云存储（见 DEPLOY.md 0.7）');
+}
 
 console.log('\n=== 8. Windows 批处理（.cmd）必须是 CRLF 换行 ===');
 {

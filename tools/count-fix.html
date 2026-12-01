@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#E9EDEA;padding:22px;display:flex;gap:18px;align-items:flex-start}
+
+  .wrap{width:375px}
+  .lbl{font-size:12.5px;font-weight:700;color:#3A423E;margin-bottom:7px;padding-left:2px}
+  .lbl span{font-weight:500;color:#8C938F;font-size:11.5px}
+  .phone{width:375px;height:520px;background:#fff;border-radius:16px;overflow:hidden;
+         box-shadow:0 3px 14px rgba(20,40,30,.13);border:1px solid #DDE3DF;position:relative}
+
+  /* 导航条（白底） */
+  .nav{height:88px;background:#fff;display:flex;align-items:center;justify-content:center;
+       position:relative;border-bottom:1px solid #F0F3F1;z-index:3}
+  .nav-t{font-size:16px;font-weight:600;color:#1B1F23}
+  .nav-l{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:20px;color:#1B1F23;line-height:1}
+  .nav-r{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+         width:74px;height:29px;border-radius:999px;border:1px solid #E3E8E5;
+         display:flex;align-items:center;justify-content:flex-end;gap:9px;padding-right:9px;background:#fff}
+  .dot{width:4px;height:4px;border-radius:50%;background:#1B1F23}
+  .ring{width:13px;height:13px;border-radius:50%;border:2px solid #1B1F23}
+
+  /* 轮播区 */
+  .swp{position:relative;height:350px;overflow:visible}
+  .img{width:100%;height:350px;background:linear-gradient(150deg,#8C9AA6,#5C6B78 45%,#495663);
+       position:relative;overflow:hidden}
+  .img::before{content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 22% 30%, rgba(255,255,255,.16), transparent 42%),
+      radial-gradient(circle at 74% 66%, rgba(255,255,255,.11), transparent 40%),
+      repeating-linear-gradient(38deg, rgba(0,0,0,.05) 0 22px, transparent 22px 44px);}
+  .img::after{content:'商品图  aspectFill';position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.5px}
+
+  .cnt{position:absolute;right:14px;background:rgba(0,0,0,.42);color:#fff;
+       font-size:11px;padding:3px 10px;border-radius:999px;backdrop-filter:blur(4px);
+       display:flex;align-items:center;height:17px}
+
+  /* 信息卡：margin-top -40rpx = -20px，圆角 32rpx = 16px */
+  .main{position:relative;z-index:2;margin:-20px 12px 0;background:#fff;
+        border-radius:16px;padding:15px 14px;box-shadow:0 -2px 10px rgba(20,40,30,.06)}
+  .pr{display:flex;align-items:baseline;gap:6px}
+  .yen{font-size:14px;color:#E09600;font-weight:700}
+  .num{font-size:34px;color:#E09600;font-weight:700;letter-spacing:-.5px;line-height:1}
+  .ttl{font-size:15px;font-weight:600;line-height:1.5;margin-top:8px;color:#1B1F23}
+  .sts{display:flex;gap:12px;font-size:11px;color:#9AA3A0;margin-top:10px}
+
+  /* 标注 */
+  .mk{position:absolute;font-size:10.5px;color:#E0574A;font-weight:700;z-index:9}
+  .mk::before{content:'';position:absolute;background:#E0574A}
+  .cutline{position:absolute;left:0;right:0;height:1.5px;background:#E0574A;z-index:8;opacity:.9}
+  .cutline::after{content:'卡片上沿';position:absolute;left:6px;top:-14px;
+    font-size:9.5px;color:#E0574A;font-weight:700;background:#fff;padding:0 3px}
+  .okline{position:absolute;left:0;right:0;height:1.5px;background:#1FA45B;z-index:8}
+  .okline::after{content:'卡片上沿 · 未变';position:absolute;left:6px;top:-14px;
+    font-size:9.5px;color:#1FA45B;font-weight:700;background:#fff;padding:0 3px}
+</style>
+</head>
+<body>
+
+<!-- 修改前 -->
+<div class="wrap">
+  <div class="lbl">修改前 <span>bottom: 28rpx</span></div>
+  <div class="phone">
+    <div class="nav"><span class="nav-l">‹</span><span class="nav-t">物品详情</span>
+      <div class="nav-r"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ring"></span></div>
+    </div>
+    <div class="swp">
+      <div class="img"></div>
+      <div class="cnt" style="bottom:14px">1 / 1</div>
+      <div class="cutline" style="bottom:20px"></div>
+    </div>
+    <div class="main">
+      <div class="pr"><span class="yen">¥</span><span class="num">680</span></div>
+      <div class="ttl">捷安特山地自行车 九成新 校内自提</div>
+      <div class="sts"><span>清远校区</span><span>12 次浏览</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 修改后 -->
+<div class="wrap">
+  <div class="lbl">修改后 <span>bottom: 60rpx</span></div>
+  <div class="phone">
+    <div class="nav"><span class="nav-l">‹</span><span class="nav-t">物品详情</span>
+      <div class="nav-r"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ring"></span></div>
+    </div>
+    <div class="swp">
+      <div class="img"></div>
+      <div class="cnt" style="bottom:30px">1 / 1</div>
+      <div class="okline" style="bottom:20px"></div>
+    </div>
+    <div class="main">
+      <div class="pr"><span class="yen">¥</span><span class="num">680</span></div>
+      <div class="ttl">捷安特山地自行车 九成新 校内自提</div>
+      <div class="sts"><span>清远校区</span><span>12 次浏览</span></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>88rpx + min-height:44px 全机型实测</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#F3F5F4;padding:26px 22px 34px;color:#1B1F23}
+  h1{font-size:18px;font-weight:700}
+  .sub{font-size:12.5px;color:#7A828A;margin-top:6px;line-height:1.7}
+  .sub code{background:#E8EDEA;padding:1px 5px;border-radius:4px;font-size:11.5px}
+
+  .grid{display:flex;gap:13px;margin-top:20px;align-items:stretch}
+  .card{flex:1;background:#fff;border-radius:12px;border:1px solid #E5EAE7;
+        box-shadow:0 2px 10px rgba(20,40,30,.07);overflow:hidden;display:flex;flex-direction:column}
+  .card-t{padding:10px 11px 8px;border-bottom:1px solid #F0F3F1}
+  .dev{font-size:12.5px;font-weight:700}
+  .w{font-size:10.5px;color:#8C938F;margin-top:2px;font-variant-numeric:tabular-nums}
+
+  .body{padding:12px 9px;display:flex;align-items:flex-end;justify-content:center;flex:1;height:132px;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:6px;width:100%}
+  .ico{width:19px;display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0}
+  .ico-s{font-size:11px;line-height:1;color:#5A6460}
+  .ico-t{font-size:6.5px;color:#929A96}
+  .b{flex:1;border-radius:999px;color:#fff;font-size:8.5px;font-weight:600;
+     display:flex;align-items:center;justify-content:center;
+     background:linear-gradient(135deg,#26BE6E,#189A52);
+     box-shadow:0 2px 6px rgba(31,164,91,.25)}
+  .b.d{background:#23272E;box-shadow:none}
+
+  .cmp{padding:0 11px 10px}
+  .row{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:9.5px;color:#8C938F}
+  .row .lb{width:24px;text-align:right;flex-shrink:0}
+  .track{flex:1;height:6px;background:#F0F3F1;border-radius:3px;position:relative}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+  .fill.r{background:#E0574A}
+  .fill.g{background:#1FA45B}
+  .gline{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:#C98A00;opacity:.9}
+
+  .res{padding:9px 11px 11px;border-top:1px solid #F0F3F1}
+  .rv{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+  .rv small{font-size:9.5px;font-weight:600;color:#8C938F;margin-left:2px}
+  .rt{font-size:10px;margin-top:3px;font-weight:700;line-height:1.4}
+  .ok{color:#1FA45B}.ng{color:#E0574A}.wn{color:#C98A00}
+
+  .note{margin-top:18px;background:#fff;border:1px solid #E5EAE7;border-radius:11px;
+        padding:14px 16px;font-size:12.5px;line-height:1.85;color:#4A5450}
+  .note .h{font-size:13px;font-weight:800;color:#1B1F23;margin-bottom:7px}
+  .note b{color:#1B1F23}
+  kbd{background:#EDF1EE;border:1px solid #DCE3DF;border-bottom-width:1.5px;border-radius:4px;
+      padding:1px 5px;font-size:11px;font-family:ui-monospace,monospace}
+  .lg{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:#6C756F;flex-wrap:wrap;align-items:center}
+  .lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .lg em{display:inline-block;width:2px;height:12px;background:#C98A00;margin-right:5px;vertical-align:-2px}
+</style>
+</head>
+<body>
+
+<h1>同一条规则，六种屏宽下的真实高度</h1>
+<div class="sub">
+  规则：<code>height: 88rpx; min-height: 44px;</code>　换算：88 × 屏宽 ÷ 750 = 实际 pt。
+  绿条为加兜底后的最终值，红条为纯 rpx 原值，<span style="color:#C98A00;font-weight:700">黄线</span> = 44pt 手指舒适下限。
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="card-t"><div class="dev">iPhone SE</div><div class="w">320pt · 小屏</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:44px">聊一聊</div>
+        <div class="b" style="height:44px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:85%"></span></span><span>37.5</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:calc(100% - 1.5px)"></span></span><span>44</span></div>
+    </div>
+    <div class="res"><div class="rv">44.0 <small>pt</small></div><div class="rt ok">兜底 +6.5，按得准了</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><div class="dev">安卓常见</div><div class="w">360pt · 小屏</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:44px">聊一聊</div>
+        <div class="b" style="height:44px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:96%"></span></span><span>42.2</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:calc(100% - 1.5px)"></span></span><span>44</span></div>
+    </div>
+    <div class="res"><div class="rv">44.0 <small>pt</small></div><div class="rt ok">兜底 +1.8，几乎无变化</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><div class="dev">iPhone 8 / SE3</div><div class="w">375pt · 基准</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:44px">聊一聊</div>
+        <div class="b" style="height:44px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:100%"></span><span class="gline" style="left:calc(100% - 1.5px)"></span></span><span>44.0</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:calc(100% - 1.5px)"></span></span><span>44</span></div>
+    </div>
+    <div class="res"><div class="rv">44.0 <small>pt</small></div><div class="rt ok">刚好踩线，兜底不介入</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><div class="dev">iPhone 13 / 14</div><div class="w">390pt · 主流</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:45.76px">聊一聊</div>
+        <div class="b" style="height:45.76px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:100%"></span><span class="gline" style="left:96.2%"></span></span><span>45.8</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:96.2%"></span></span><span>45.8</span></div>
+    </div>
+    <div class="res"><div class="rv">45.8 <small>pt</small></div><div class="rt ok">随屏放大，兜底不介入</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><div class="dev">iPhone 15 Pro Max</div><div class="w">430pt · 大屏</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:47px">聊一聊</div>
+        <div class="b" style="height:47px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:100%"></span><span class="gline" style="left:87.2%"></span></span><span>50.5</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:87.2%"></span></span><span>50.5</span></div>
+    </div>
+    <div class="res"><div class="rv">50.5 <small>pt</small></div><div class="rt wn">略胖，视觉可接受</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><div class="dev">iPad</div><div class="w">768pt · 平板</div></div>
+    <div class="body">
+      <div class="bar">
+        <div class="ico"><div class="ico-s">☆</div><div class="ico-t">收藏</div></div>
+        <div class="ico"><div class="ico-s">♡</div><div class="ico-t">想要</div></div>
+        <div class="b d" style="height:104px">聊一聊</div>
+        <div class="b" style="height:104px">立即购买</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="row"><span class="lb">原</span><span class="track"><span class="fill r" style="width:100%"></span><span class="gline" style="left:48.8%"></span></span><span>90.1</span></div>
+      <div class="row"><span class="lb">现</span><span class="track"><span class="fill g" style="width:100%"></span><span class="gline" style="left:48.8%"></span></span><span>90.1</span></div>
+    </div>
+    <div class="res"><div class="rv">90.1 <small>pt</small></div><div class="rt ng">过胖，待封顶处理</div></div>
+  </div>
+
+</div>
+
+<div class="note">
+  <div class="h">结论</div>
+  <b>1. 手机端全覆盖。</b>320 / 360 两个小屏纯 rpx 只有 37.5 / 42.2pt（低于手指舒适区），现在被 <kbd>min-height:44px</kbd> 兜到 44，<b>按得准了</b>；375 及以上本来达标，规则不介入，<b>外观一点没变</b>。<br>
+  <b>2. 大屏自然放大是对的。</b>390 / 430 屏按钮长到 45.8 / 50.5pt，与整屏比例协调，不需要压。<br>
+  <b>3. 只有 iPad 破了。</b>768pt 会放大到 90pt，很笨重。平板占比极低，暂时不动；要处理就加一行 <kbd>max-height:56px</kbd>，只影响平板，手机零影响。<br>
+  <b>4. 兜底不改变布局。</b><kbd>min-height</kbd> 只在"算出来不够"时生效——375pt 以上完全等于原样式，之前调好的间距、底栏留白全部保持不变。
+
+  <div class="lg">
+    <span><i style="background:#E0574A"></i>纯 rpx（原值）</span>
+    <span><i style="background:#1FA45B"></i>加 min-height 后（最终）</span>
+    <span><em></em>44pt 舒适下限</span>
+  </div>
+</div>
+
+</body>
+</html>

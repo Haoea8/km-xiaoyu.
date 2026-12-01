@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回弹幅度：为什么你在开发者工具里看不到</title>
+<style>
+  :root{ --bg:#F5F6F8; --card:#fff; --ink:#1F2328; --ink2:#5B6470; --ink3:#929AA5; --line:#E6E9ED; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{ background:var(--bg); color:var(--ink); padding:38px 24px 56px;
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:22px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--ink2);font-size:14px;margin-top:8px}
+  code{background:#EDEFF2;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#C7254E}
+
+  .panel{background:var(--card);border-radius:18px;padding:20px 22px;margin-top:20px;
+    box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .panel-h{font-size:13px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .pill{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px}
+  .pill.old{background:#FDECEC;color:#E5484D}
+  .pill.new{background:#E4F6EC;color:#1FA45B}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+  .cell{background:#FAFBFC;border-radius:12px;padding:12px 8px 10px;text-align:center}
+  .cell .label{font-size:12px;color:var(--ink2);font-weight:500}
+  .cell .rpx{font-size:11px;color:#B8BEC7;margin-top:2px}
+  .stage{height:58px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+  .heart{width:var(--sz);height:var(--sz);display:block;cursor:pointer;transform-origin:center}
+  .heart path{fill:#A8B1BD;transition:fill .15s}
+  .cell.new .heart path{fill:#7FBF98}
+  .cell.new .heart:hover path{fill:#1FA45B}
+  .cell .amp{font-size:11.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+  .cell.old .amp{color:#C2504F}
+  .cell.new .amp{color:#178A4A}
+
+  @keyframes iconPopOld{0%{transform:scale(1)}38%{transform:scale(.78)}68%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes iconPop1{0%{transform:scale(1)}35%{transform:scale(.72)}62%{transform:scale(1.28)}100%{transform:scale(1)}}
+  @keyframes iconPop2{0%{transform:scale(1)}35%{transform:scale(.72)}62%{transform:scale(1.28)}100%{transform:scale(1)}}
+  .pOld{animation:iconPopOld .26s cubic-bezier(.3,1.4,.5,1)}
+  .p1{animation:iconPop1 .26s cubic-bezier(.3,1.4,.5,1)}
+  .p2{animation:iconPop2 .26s cubic-bezier(.3,1.4,.5,1)}
+
+  .hint{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:14px}
+
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:600;color:var(--ink2);font-size:12px}
+  td.num{font-variant-numeric:tabular-nums;text-align:right}
+  .bad{color:#E5484D;font-weight:600}
+  .good{color:#1FA45B;font-weight:600}
+
+  .note{margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.75}
+  .note li{margin-left:18px;margin-top:5px}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>回弹幅度：为什么你在开发者工具里看不到</h1>
+  <div class="sub">点任意一颗心重新播放。上排是原来的 <code>0.78 / 1.18</code>，下排是改后的 <code>0.72 / 1.28</code> —— 图标按<b>真实渲染尺寸</b>画，不是放大示意。</div>
+
+  <div class="panel">
+    <div class="panel-h"><span class="pill old">改动前</span>0.78 → 1.18</div>
+    <div class="grid" id="oldRow"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><span class="pill new">改动后</span>0.72 → 1.28</div>
+    <div class="grid" id="newRow"></div>
+  </div>
+  <div class="hint">两排都是原尺寸。13px 那一列最能看出差别：上排几乎没动，下排看得出来。</div>
+
+  <div class="panel">
+    <table>
+      <tr>
+        <th>用到的地方</th><th class="num">rpx</th><th class="num">实际 px</th>
+        <th class="num">旧：直径变化</th><th class="num">新：直径变化</th><th class="num">增幅</th>
+      </tr>
+      <tr><td>校园墙列表 <code>wf-ico-img</code></td><td class="num">26</td><td class="num">13</td><td class="num bad">5.2 px</td><td class="num good">7.3 px</td><td class="num">+40%</td></tr>
+      <tr><td>校园墙详情 <code>wa-ico-img</code></td><td class="num">28</td><td class="num">14</td><td class="num bad">5.6 px</td><td class="num good">7.8 px</td><td class="num">+39%</td></tr>
+      <tr><td>帖子卡 <code>pc-ico-img</code></td><td class="num">32</td><td class="num">16</td><td class="num bad">6.4 px</td><td class="num good">9.0 px</td><td class="num">+41%</td></tr>
+      <tr><td>资料详情 <code>fl-ico-img</code></td><td class="num">32</td><td class="num">16</td><td class="num bad">6.4 px</td><td class="num good">9.0 px</td><td class="num">+41%</td></tr>
+      <tr><td>商品详情 / 帖子详情 <code>d-f-ico-img / pa-ico-img</code></td><td class="num">34</td><td class="num">17</td><td class="num bad">6.8 px</td><td class="num good">9.5 px</td><td class="num">+40%</td></tr>
+    </table>
+    <div class="note">
+      <b>直径变化</b> = 图标边长 × (最大缩放 − 最小缩放)。16px 的图标，旧幅度是 16 × (1.18 − 0.78) = 6.4px，
+      也就是整段动画里直径总共只变了 6 格像素，而这段跨了约 <b>180ms</b>（0.26s × 68%）。
+      每秒才变 30 多像素，眼睛抓不到；开发者工具窗口又比手机小，更容易被当成"没反应"。
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">另一处改动 —— 不是你没看到的原因，但更稳</div>
+    <div class="note">
+      <ul>
+        <li>原来的 <code>bump()</code> 是 <code>setData(false) → 16ms → setData(true)</code>。我在浏览器里实测过：
+            <b>类名确实会从 none 回到 iconPop1，动画是会重播的</b>。所以我先前那个"两次 setData 被合并"的解释不成立，这里更正。</li>
+        <li>但它依赖 16ms 能不能跨过一次渲染。小程序 setData 要走 JS → 渲染层 的桥，
+            设备慢时 16ms 可能不够，属于"这有时灵有时不灵"的隐患。</li>
+        <li>所以改成 <code>pop1 / pop2</code> 两个名字交替：只 setData 一次，动画名一变 CSS 必然重新起播，
+            完全不依赖时序，<code>setTimeout</code> 也全删了。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 四档真实尺寸：13 / 14 / 16 / 17 px */
+const SIZES = [
+  { rpx: 26, name: '校园墙列表' },
+  { rpx: 28, name: '校园墙详情' },
+  { rpx: 32, name: '帖子卡 / 资料' },
+  { rpx: 34, name: '商品 / 帖子详情' }
+];
+
+/* 心形路径铺满整个 viewBox，避免小尺寸下再被内边距吃掉一圈 */
+const heart = (sz) => `<svg class="heart" viewBox="0 0 32 30" style="--sz:${sz}px">
+  <path d="M16 30C16 30 0 19.6 0 9.8 0 4.4 4.2 0 9.4 0c3.1 0 5.4 1.7 6.6 3.6C17.2 1.7 19.5 0 22.6 0 27.8 0 32 4.4 32 9.8 32 19.6 16 30 16 30z"/>
+</svg>`;
+
+const OLD_SPAN = 1.18 - 0.78;   // 0.40
+const NEW_SPAN = 1.28 - 0.72;   // 0.56
+
+function render(id, cls) {
+  document.getElementById(id).innerHTML = SIZES.map(s => {
+    const px = s.rpx / 2;
+    const span = cls === 'old' ? OLD_SPAN : NEW_SPAN;
+    return `<div class="cell ${cls}">
+      <div class="label">${s.name}</div>
+      <div class="rpx">${s.rpx}rpx = ${px}px</div>
+      <div class="stage">${heart(px)}</div>
+      <div class="amp">直径变 ${(px * span).toFixed(1)}px</div>
+    </div>`;
+  }).join('');
+}
+render('oldRow', 'old');
+render('newRow', 'new');
+
+/* 上排：固定一个动画名，靠强制重排重播（模拟原来那套的手感）
+   下排：pop1 / pop2 交替，每次必播 */
+document.querySelectorAll('#oldRow .heart').forEach(el => {
+  el.addEventListener('click', () => {
+    el.classList.remove('pOld');
+    void el.offsetWidth;
+    el.classList.add('pOld');
+  });
+});
+document.querySelectorAll('#newRow .heart').forEach(el => {
+  let cls = '';
+  el.addEventListener('click', () => {
+    const next = cls === 'p1' ? 'p2' : 'p1';
+    if (cls) el.classList.remove(cls);
+    el.classList.add(next);
+    cls = next;
+  });
+});
+</script>
+</body>
+</html>

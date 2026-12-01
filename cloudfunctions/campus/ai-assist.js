@@ -253,6 +253,11 @@ async function findSamples(input, limit) {
   const kws = guessCategories(text);
   const max = limit || 8;
 
+  // 一个品类词都没命中时直接返回空，不要靠「同分区 + 同交易方式」凑样本。
+  // 否则输入「外星飞船零件」也会召回台灯、多肉、平板，中位数完全是噪声，
+  // 建议价与估价都会给出看似有据实则无关的结论 —— 比不答更糟。
+  if (!kws.length) return [];
+
   let list = null;
   try { list = await db.readAllFromDb('listings'); } catch (e) { /* 退回内存 */ }
   if (!list || !list.length) list = db.find('listings', () => true);
@@ -265,7 +270,7 @@ async function findSamples(input, limit) {
     if (zone && l.zone === zone) score += 2;
     if (input && input.tradeMode && l.tradeMode === input.tradeMode) score += 1;
     return { l, score };
-  }).filter((x) => x.score > 0);
+  }).filter((x) => x.score >= 3);  // 必须真命中品类词（≥3 分），分区/交易方式只做加权
 
   scored.sort((a, b) => b.score - a.score || (b.l.createdAt || 0) - (a.l.createdAt || 0));
   return scored.slice(0, max).map((x) => x.l);
@@ -760,6 +765,159 @@ async function smartSearch(query) {
   };
 }
 
+/* ============================ 2.5 详情页估价：帮你看值不值 ============================ */
+
+/**
+ * 把偏离幅度转成人话。
+ * 直接写「高 333%」读起来像在骂人，也难理解；
+ * 超过一倍的差距改成「贵出 3 倍多」，一倍以内才用百分比。
+ */
+function pct(x) {
+  const v = Number(x) || 0;
+  if (v >= 1) return '高出约 ' + (Math.round(v * 10) / 10 + 0.1).toFixed(1) + ' 倍';
+  const n = Math.round(v * 100);
+  return '低约 ' + (n <= 0 ? 1 : n) + '%';
+}
+
+/** 低于这个样本量就不下结论 */
+const MIN_SAMPLES = 3;
+
+/** 把「这件商品的价格」和同类样本比出一个位置结论 */
+function pricePosition(price, prices) {
+  const p = Number(price) || 0;
+  // 样本少于 3 件不给结论：一件「同类」就能把中位数定成它自己，
+  // 结论看着有据其实没有统计意义，比不答更容易误导买家。
+  if (!p || prices.length < MIN_SAMPLES) return { verdict: 'unknown', ratio: null, aheadOf: 0, total: prices.length };
+  const sorted = prices.slice().sort((a, b) => a - b);
+  const mid = median(sorted);
+  const aheadOf = sorted.filter((x) => x < p).length;
+  const ratio = mid > 0 ? p / mid : null;
+  let verdict;
+  // 阈值来自真实成交观察：低于中位数 15% 以内算「划算」，高于 15% 算「偏贵」
+  if (ratio == null) verdict = 'unknown';
+  else if (ratio <= 0.85) verdict = 'cheap';
+  else if (ratio <= 1.15) verdict = 'fair';
+  else verdict = 'pricey';
+  return { verdict, ratio, aheadOf, total: sorted.length, median: mid };
+}
+
+/**
+ * 规则版估价结论：无大模型时也要能给出可读的判断。
+ * 返回值里的结论文案是固定措辞，不做夸张。
+ */
+function ruleWorthCheck(listing, samples) {
+  const l = listing || {};
+  const price = Number(l.price) || 0;
+  const prices = samples.map((x) => Number(x.price)).filter((n) => n > 0);
+  const pos = pricePosition(price, prices);
+
+  const p = pos.median ? toYuan(pos.median) : null;
+  let verdictText;
+  if (pos.verdict === 'cheap') {
+    verdictText = '同类中位价 ¥' + p + '，这件' + pct(1 - pos.ratio) + '，价格划算';
+  } else if (pos.verdict === 'fair') {
+    verdictText = '同类中位价 ¥' + p + '，这件与之基本持平，属正常行情';
+  } else if (pos.verdict === 'pricey') {
+    verdictText = '同类中位价 ¥' + p + '，这件' + pct(pos.ratio - 1) + '，偏贵';
+  } else {
+    verdictText = prices.length
+      ? '同类在售只有 ' + prices.length + ' 件，样本太少不足以下结论'
+      : '平台暂无同类在售样本，无法给出价格对比';
+  }
+
+  return {
+    verdict: pos.verdict,
+    verdictText,
+    ratio: pos.ratio,
+    median: p,
+    priceRange: prices.length ? [toYuan(Math.min.apply(null, prices)), toYuan(Math.max.apply(null, prices))] : null,
+    aheadOf: pos.aheadOf,
+    total: pos.total,
+    samples: samples.length,
+    source: 'rule'
+  };
+}
+
+/**
+ * 详情页「帮你看值不值」。
+ *
+ * 与 listingAssist 的区别：那里是「还没发，帮我把描述和价格定出来」，
+ * 这里是「已经挂着，帮买家判断这个价合不合理」。
+ * 复用同一套 findSamples（RAG 真样本）与 fail-open 约定。
+ *
+ * @param {object} listing 现有商品（title/desc/price/zone/condition/priceUnit）
+ */
+async function worthCheck(listing) {
+  const l = listing || {};
+  const input = {
+    title: String(l.title || ''),
+    desc: String(l.desc || ''),
+    zone: String(l.zone || ''),
+    condition: String((l.attrs && (l.attrs['成色'] || l.attrs.condition)) || l.condition || ''),
+    tradeMode: String(l.tradeMode || 'sell')
+  };
+  // 排除自己，否则「同类样本」里混进本商品，中位数必被拉平
+  const samples = (await findSamples(input, 12)).filter((x) => !l.id || Number(x.id) !== Number(l.id));
+  const fallback = ruleWorthCheck(l, samples);
+
+  if (fallback.verdict === 'unknown') return fallback;
+
+  const priceStats = '样本价：' + samples.map((x) => toYuan(x.price)).join('/') +
+    ' 元；中位数 ¥' + fallback.median;
+  const sys = [
+    '你是广东科贸职业学院「科贸小鱼」小程序的二手行情助手，帮买家判断一个商品的价格是否合理。',
+    '要求：',
+    '1. 结论只有三种：划算 / 正常行情 / 偏贵，必须二选一，不能模棱两可；',
+    '2. 判断依据只能是下面给出的真实在售样本价，不能凭常识估价；',
+    '3. 一句话说明理由 ≤ 60 字，可指出该商品的成色、品类是否支撑这个价；',
+    '4. 不要编造样本里没有的信息，不要提「全网最低」这类广告词；',
+    '5. 只输出 JSON，不要解释文字。',
+    '',
+    '输出格式：',
+    '{"verdict":"cheap|fair|pricey","reason":""}',
+    '',
+    '【平台同类在售样本】',
+    sampleBrief(samples),
+    priceStats,
+    '',
+    '【被判断的商品】',
+    '标题：' + (clampText(input.title, 40) || '（未填）'),
+    '描述：' + (clampText(input.desc, 200) || '（未填）'),
+    '标价：¥' + toYuan(l.price) + (l.priceUnit ? '/' + l.priceUnit : ''),
+    '成色：' + (input.condition || '未标注')
+  ].join('\n');
+
+  const out = await chat([
+    { role: 'system', content: sys },
+    { role: 'user', content: '这件商品的价格是否合理？' }
+  ], { temperature: 0.2, maxTokens: 200 });
+
+  const j = parseJsonLoose(out);
+  if (!j) return fallback;
+
+  // verdict 一律以样本算出的为准，模型只贡献理由文案。
+  // 理由若与 verdict 方向冲突（模型说「偏贵」但样本算出「划算」）就丢弃，用规则文案。
+  const REASON_OK = {
+    cheap: /(低|便宜|划算|实惠|性价比)/,
+    fair: /(持平|相当|正常|合理|行情)/,
+    pricey: /(高|贵|偏贵|溢价)/
+  };
+  const reason = clampText(j.reason, 80);
+  const usable = reason && REASON_OK[fallback.verdict] && REASON_OK[fallback.verdict].test(reason);
+
+  return {
+    verdict: fallback.verdict,
+    verdictText: usable ? reason : fallback.verdictText,
+    ratio: fallback.ratio,
+    median: fallback.median,
+    priceRange: fallback.priceRange,
+    aheadOf: fallback.aheadOf,
+    total: fallback.total,
+    samples: samples.length,
+    source: 'llm'
+  };
+}
+
 /* ============================ 3. 违规内容审核 ============================ */
 
 /**
@@ -872,6 +1030,7 @@ module.exports = {
   llmConfig, chat, parseJsonLoose, toYuan, toFen, median,
   parseQuery, recall, intentText,
   findSamples, ruleListingAssist, listingAssist,
+  pricePosition, ruleWorthCheck, worthCheck,
   smartSearch, cardOf,
   takenListingIds,
   RULES, ruleModerate, moderateText

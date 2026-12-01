@@ -186,3 +186,35 @@
 
 /* ---------- 骨架 ---------- */
 .d-loading{ padding-bottom: 40rpx; }
+
+/* ---------- AI 帮你看值不值 ---------- */
+.d-worth{ margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid var(--line-soft); }
+.w-head{ display: flex; align-items: center; gap: 16rpx; }
+.w-hint{ flex: 1; font-size: 24rpx; color: var(--ink-3); line-height: 1.5; }
+.w-btn{
+  flex-shrink: 0; height: 56rpx; line-height: 56rpx; padding: 0 24rpx;
+  font-size: 24rpx; color: var(--brand); background: var(--brand-soft);
+  border-radius: 999rpx; white-space: nowrap;
+}
+.w-btn-loading{ color: var(--ink-3); background: var(--line-soft); }
+.w-err{ margin-top: 12rpx; font-size: 22rpx; color: var(--ink-3); }
+
+/* 三态配色：划算用品牌绿，偏贵用暖橙，正常行情用中性灰。
+   不用红色 —— 详情页红色已经被「价格/优惠」占用，再红会误读成警告。 */
+.w-result{
+  display: flex; align-items: flex-start; gap: 16rpx;
+  padding: 20rpx; border-radius: var(--radius-lg);
+  background: var(--sunken);
+}
+.w-result.cheap{ background: var(--brand-soft); }
+.w-result.pricey{ background: #FFF6E5; }
+.w-badge{
+  flex-shrink: 0; height: 44rpx; line-height: 44rpx; padding: 0 16rpx;
+  font-size: 22rpx; font-weight: 600; border-radius: 8rpx;
+  color: #FFFFFF; background: var(--ink-3);
+}
+.w-result.cheap .w-badge{ background: var(--brand); }
+.w-result.pricey .w-badge{ background: #E8912D; }
+.w-body{ flex: 1; min-width: 0; }
+.w-text{ font-size: 26rpx; color: var(--ink); line-height: 1.55; }
+.w-meta{ display: flex; flex-wrap: wrap; gap: 8rpx 18rpx; margin-top: 10rpx; font-size: 21rpx; color: var(--ink-3); }

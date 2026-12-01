@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>返回键热区修复</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#F3F5F4;padding:26px 24px 32px;color:#1B1F23}
+  h1{font-size:18px;font-weight:700}
+  .sub{font-size:12.5px;color:#7A828A;margin-top:6px;line-height:1.7}
+  .sub code{background:#E8EDEA;padding:1px 5px;border-radius:4px;font-size:11.5px}
+
+  .cols{display:flex;gap:26px;margin-top:22px;align-items:flex-start}
+  .col{flex:1}
+  .ch{display:flex;align-items:baseline;gap:8px;padding-bottom:9px;
+      border-bottom:1.5px solid #DDE3DF;margin-bottom:12px}
+  .tag{font-size:13px;font-weight:800;color:#fff;padding:3px 9px;border-radius:6px;background:#9AA3A0}
+  .tag.on{background:#1FA45B}
+  .ch small{font-size:11.5px;color:#8C938F}
+
+  /* 导航条模拟：375pt 宽，1rpx=0.5px */
+  .nav{width:375px;height:88px;background:#fff;position:relative;
+       border:1px solid #E3E8E5;border-radius:10px;overflow:hidden;
+       box-shadow:0 2px 10px rgba(20,40,30,.08)}
+  .ttl{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+       text-align:center;font-size:17px;font-weight:600}
+  .capsule{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+           width:87px;height:32px;border-radius:999px;border:1px solid #E3E8E5;
+           display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-right:11px;background:#fff}
+
+  /* 原：热区 32x32，箭头 10x10 */
+  .hit-old{position:absolute;left:8px;top:50%;transform:translateY(-50%);
+           width:32px;height:32px;border-radius:50%;
+           background:rgba(224,87,74,.16);border:1.5px dashed #E0574A;
+           display:flex;align-items:center;justify-content:center}
+  /* 新：热区 44x44 */
+  .hit-new{position:absolute;left:2px;top:50%;transform:translateY(-50%);
+           width:44px;height:44px;border-radius:50%;
+           background:rgba(31,164,91,.14);border:1.5px dashed #1FA45B;
+           display:flex;align-items:center;justify-content:center}
+
+  .arw{width:10px;height:10px;border-left:2.5px solid #1B1F23;border-bottom:2.5px solid #1B1F23;
+       transform:rotate(45deg);border-radius:2px;margin-left:3px}
+
+  /* 拇指示意 */
+  .thumb{position:absolute;width:44px;height:44px;border-radius:50%;
+         background:radial-gradient(circle at 38% 32%, rgba(90,110,100,.30), rgba(90,110,100,.13));
+         border:1px solid rgba(90,110,100,.35);z-index:5}
+
+  .note{margin-top:20px;background:#fff;border:1px solid #E5EAE7;border-radius:11px;
+        padding:14px 16px;font-size:12.5px;line-height:1.85;color:#4A5450}
+  .note .h{font-size:13px;font-weight:800;color:#1B1F23;margin-bottom:8px}
+  .note b{color:#1B1F23}
+  kbd{background:#EDF1EE;border:1px solid #DCE3DF;border-bottom-width:1.5px;border-radius:4px;
+      padding:1px 5px;font-size:11px;font-family:ui-monospace,monospace}
+
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px;
+        background:#fff;border-radius:10px;overflow:hidden;border:1px solid #E5EAE7}
+  th,td{padding:7px 12px;text-align:left;border-bottom:1px solid #F0F3F1;font-variant-numeric:tabular-nums}
+  th{background:#F8FAF9;font-size:11px;color:#7A828A;font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .ok{color:#1FA45B;font-weight:700}
+  .ng{color:#E0574A;font-weight:700}
+</style>
+</head>
+<body>
+
+<h1>返回键：点击区从 32px 改成 44px</h1>
+<div class="sub">
+  圆圈 = 实际能点到的范围（热区），箭头 = 你看到的图形。<b>箭头位置一点没动</b>，只是圆圈变大了。
+  虚线圆 = 热区边界，实心浅色圆 = 指腹示意。
+</div>
+
+<div class="cols">
+  <div class="col">
+    <div class="ch"><span class="tag">修改前</span><small>64rpx · 375屏 = 32px</small></div>
+    <div class="nav">
+      <div class="ttl">我的订单</div>
+      <div class="capsule"><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:15px;height:15px;border-radius:50%;border:2px solid #1B1F23"></span></div>
+      <div class="hit-old"><div class="arw"></div></div>
+      <!-- 指腹：偏移按下 -->
+      <div class="thumb" style="left:14px;top:calc(50% - 14px)"></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="ch"><span class="tag on">修改后</span><small>44px · 全机型一致</small></div>
+    <div class="nav">
+      <div class="ttl">我的订单</div>
+      <div class="capsule"><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:5px;height:5px;border-radius:50%;background:#1B1F23"></span><span style="width:15px;height:15px;border-radius:50%;border:2px solid #1B1F23"></span></div>
+      <div class="hit-new"><div class="arw"></div></div>
+      <div class="thumb" style="left:8px;top:calc(50% - 20px)"></div>
+    </div>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th>屏宽</th><th>原热区</th><th>新热区</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>320pt（iPhone SE）</td><td class="ng">27.3px</td><td class="ok">44px</td><td class="ok">+16.7，够按了</td></tr>
+    <tr><td>360pt（安卓）</td><td class="ng">30.7px</td><td class="ok">44px</td><td class="ok">+13.3</td></tr>
+    <tr><td>375pt（基准）</td><td class="ng">32.0px</td><td class="ok">44px</td><td class="ok">+12.0</td></tr>
+    <tr><td>390pt（主流）</td><td class="ng">33.3px</td><td class="ok">44px</td><td class="ok">+10.7</td></tr>
+    <tr><td>430pt（大屏）</td><td class="ng">36.7px</td><td class="ok">44px</td><td class="ok">+7.3</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <div class="h">为什么以前"点返回退不出去"</div>
+  <b>1. 热区太小，按偏就落空。</b>32px 的圆圈，指腹直径约 44px —— 你按在箭头上，手指边缘已经出界了。看着按了，实际没触发。<br>
+  <b>2. 热区还被推到了屏幕最左边。</b><code>left: 16rpx</code> + 圆圈 32px，圆心距屏幕左边只有 24px；手指往左偏一点就滑出元素，事件直接丢。<br>
+  <b>3. 连续点会触发两次后退。</b>缺少节流，连点两下可能退两层，看起来像"退过头又弹回来"。已加 300ms 锁。<br>
+  <b>4. 兜底缺失。</b>原代码 <kbd>wx.navigateBack()</kbd> 没写 <kbd>fail</kbd>。若上一页已被 <kbd>redirectTo</kbd> 销毁，这个调用静默失败 —— 页面纹丝不动，这就是你遇到的那个"一直存在退不出去"。现在失败会自动回首页，任何情况都有去处。
+</div>
+
+</body>
+</html>

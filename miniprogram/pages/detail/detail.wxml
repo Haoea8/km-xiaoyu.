@@ -37,6 +37,30 @@
     <view class="d-tags" wx:if="{{listing.tags.length}}">
       <text class="tag tag-brand" wx:for="{{listing.tags}}" wx:key="*this">{{item}}</text>
     </view>
+
+    <!-- AI 帮你看值不值：手动触发，不自动请求 -->
+    <view class="d-worth" wx:if="{{listing.status === 'on' && !isMine}}">
+      <view class="w-head" wx:if="{{!worth}}">
+        <view class="w-hint">这个价合理吗？用平台同类在售价帮你比一比</view>
+        <view class="w-btn {{worthLoading ? 'w-btn-loading' : ''}}" bindtap="onWorth">
+          {{worthLoading ? '比对中…' : '帮你看值不值'}}
+        </view>
+      </view>
+      <view class="w-err" wx:if="{{worthErr}}">{{worthErr}}</view>
+
+      <view class="w-result {{worth.verdict}}" wx:if="{{worth}}">
+        <view class="w-badge">{{worth.verdict === 'cheap' ? '划算' : (worth.verdict === 'pricey' ? '偏贵' : '正常行情')}}</view>
+        <view class="w-body">
+          <view class="w-text">{{worth.verdictText}}</view>
+          <view class="w-meta">
+            <text wx:if="{{worth.median}}">同类中位 ¥{{worth.median}}</text>
+            <text wx:if="{{worth.priceRange}}">区间 ¥{{worth.priceRange[0]}}–¥{{worth.priceRange[1]}}</text>
+            <text>{{worth.samples}} 件样本</text>
+            <text wx:if="{{worth.source === 'rule'}}">规则口径</text>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 
   <!-- 拼团模块 -->

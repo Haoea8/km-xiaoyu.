@@ -41,7 +41,16 @@ Page({
     groups: [],
     targetCount: 0,
     autoTip: '',
-    matchableId: null
+    matchableId: null,
+
+    /**
+     * 详情页估价「帮你看值不值」。
+     * 手动触发而非自动请求：详情页是最高频页面，自动发起会让每次进详情都多一次
+     * AI 请求（无 Key 时也要跑检索），既费配额又拖慢首屏。
+     */
+    worth: null,        // { verdict, verdictText, median, priceRange, aheadOf, total, source }
+    worthLoading: false,
+    worthErr: ''
   },
 
   onLoad(opts) {
@@ -123,6 +132,31 @@ Page({
   },
 
   onSwiperChange(e) { this.setData({ current: e.detail.current + 1 }); },
+
+  /**
+   * 帮你看值不值。
+   *
+   * 只在商品在售时可用（已售出/已下架的比价没有意义）。
+   * 失败不弹错误提示：这是附加信息，不阻塞主流程，只在卡片内显示一行说明。
+   */
+  async onWorth() {
+    if (this.data.worthLoading) return;
+    const l = this.data.listing;
+    if (!l || l.status !== 'on') return;
+
+    this.setData({ worthLoading: true, worthErr: '' });
+    try {
+      const res = await api.post('/api/ai/worth', { id: this.data.id }, { silent: true });
+      // 后端已保证 verdict 由样本算出；这里只做展示兜底
+      if (!res || !res.verdict || res.verdict === 'unknown') {
+        this.setData({ worthLoading: false, worthErr: res && res.verdictText ? res.verdictText : '暂无同类在售，无法比价' });
+        return;
+      }
+      this.setData({ worth: res, worthLoading: false });
+    } catch (e) {
+      this.setData({ worthLoading: false, worthErr: '比价暂时不可用，稍后再试' });
+    }
+  },
 
   previewImage(e) {
     const idx = e.currentTarget.dataset.index || 0;
