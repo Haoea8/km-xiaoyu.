@@ -48,9 +48,13 @@ Page({
      * 手动触发而非自动请求：详情页是最高频页面，自动发起会让每次进详情都多一次
      * AI 请求（无 Key 时也要跑检索），既费配额又拖慢首屏。
      */
-    worth: null,        // { verdict, verdictText, median, priceRange, aheadOf, total, source }
+    worth: null,        // { verdict, verdictText, median, priceRange, aheadOf, total, peers, source }
     worthLoading: false,
-    worthErr: ''
+    worthErr: '',
+    /** 同类在售明细（比价样本），单独存一份：结论为 unknown 时也可能有 1~2 件可看 */
+    worthPeers: [],
+    /** 同类在售明细半屏弹层 */
+    peersOpen: false
   },
 
   onLoad(opts) {
@@ -142,21 +146,53 @@ Page({
   async onWorth() {
     if (this.data.worthLoading) return;
     const l = this.data.listing;
-    if (!l || l.status !== 'on') return;
+    // 没标价的（招领/寻物/换物）不比价：样本算的是价格位置，0 元没有意义
+    if (!l || l.status !== 'on' || !(Number(l.price) > 0)) return;
 
     this.setData({ worthLoading: true, worthErr: '' });
     try {
       const res = await api.post('/api/ai/worth', { id: this.data.id }, { silent: true });
+      // 样本明细的封面要过一遍 api.abs：库里可能是 /static/x.jpg 或 cloud://，
+      // 不转的话 image 会按相对路径请求，加载失败显示空白。
+      const peers = ((res && res.peers) || []).map((x) => Object.assign({}, x, {
+        cover: x.cover ? api.abs(x.cover) : ''
+      }));
       // 后端已保证 verdict 由样本算出；这里只做展示兜底
       if (!res || !res.verdict || res.verdict === 'unknown') {
-        this.setData({ worthLoading: false, worthErr: res && res.verdictText ? res.verdictText : '暂无同类在售，无法比价' });
+        this.setData({
+          worthLoading: false,
+          worthErr: res && res.verdictText ? res.verdictText : '暂无同类在售，无法比价',
+          // 样本不足也可能有 1~2 件，仍然让用户点进去看一眼
+          worthPeers: peers
+        });
         return;
       }
-      this.setData({ worth: res, worthLoading: false });
+      this.setData({ worth: res, worthPeers: peers, worthLoading: false });
     } catch (e) {
       this.setData({ worthLoading: false, worthErr: '比价暂时不可用，稍后再试' });
     }
   },
+
+  /** 打开「同类在售」明细 */
+  onPeers() {
+    if (!this.data.worthPeers.length) return;
+    this.setData({ peersOpen: true });
+  },
+
+  closePeers() {
+    this.setData({ peersOpen: false });
+  },
+
+  /** 点明细条目：跳到那件商品的详情页 */
+  goPeer(e) {
+    const id = Number(e.currentTarget.dataset.id || 0);
+    if (!id) return;
+    this.setData({ peersOpen: false });
+    wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+  },
+
+  /** 弹层打开时锁住背景滚动 */
+  noop() {},
 
   previewImage(e) {
     const idx = e.currentTarget.dataset.index || 0;

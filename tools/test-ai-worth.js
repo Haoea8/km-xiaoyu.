@@ -104,37 +104,81 @@ function read(p) { return fs.readFileSync(p, 'utf8'); }
   /* ---------------- C. 端到端 ---------------- */
   console.log('\n=== C. 端到端（worthCheck 走真实检索）===');
 
-  // 灌数据到本地 db
+  // 全程打桩，不往 server/data/db.json 写任何东西。
+  // 早先是「灌 4 件样例进真库、跑完再删」，但真库里本来就有台灯商品
+  // （2900~7500 分那几件），中位数被真实数据带偏 —— 测试结果取决于本机库
+  // 当时的内容，换台机器就红。现在把 listings 的读取整个替换掉：样本完全
+  // 可控，跑完也不用清理，天然不会再污染交付数据。
   const db = require(path.join(SRV, 'db.js'));
-  if (typeof db.ensure === 'function') await db.ensure();
-  const baseId = Date.now() % 1000000;
-  for (const l of others) {
-    db.insert('listings', Object.assign({}, l, { id: baseId + (l.id - 9002) + 1 }));
-  }
-  const selfRow = Object.assign({}, self, { id: baseId + 100, status: 'on' });
-  db.insert('listings', selfRow);
+  const realReadAll = db.readAllFromDb;
+  const realFind = db.find;
+  const baseId = 8800000;
+  // 库里价格单位是分，样例按「分」摆
+  const planted = others.map((l, i) => ({
+    id: baseId + i + 1,
+    title: l.title,
+    price: l.price * 100,
+    status: 'on',
+    zone: 'used',
+    tradeMode: 'sell',
+    priceUnit: '件',
+    images: ['/static/img/p01.jpg'],
+    createdAt: Date.now() - i * 1000
+  }));
+  const selfRow = {
+    id: baseId + 100, title: '台灯', price: 30000, status: 'on',
+    zone: 'used', tradeMode: 'sell', images: []
+  };
+  const sandbox = planted.concat([selfRow]);
+
+  db.readAllFromDb = async (name) => (name === 'listings' ? sandbox.slice() : realReadAll(name));
+  db.find = (name, pred) => (name === 'listings'
+    ? sandbox.filter((x) => (pred ? pred(x) : true))
+    : realFind(name, pred));
 
   // 拦网络出口：本地无 Key 时 chat() 直接返回 null，不应发出任何请求
   let netHit = 0;
   const origReq = http.request;
   http.request = function () { netHit++; return origReq.apply(http, arguments); };
 
-  const r1 = await A.worthCheck(Object.assign({}, selfRow, { price: 300 }));
+  // 注意单位：库里价格是「分」，所以 300 元要写成 30000
+  const r1 = await A.worthCheck(Object.assign({}, selfRow, { price: 30000 }));
   ok(r1.verdict === 'pricey', '自标高价的商品判 pricey', JSON.stringify(r1.verdict));
   ok(r1.samples >= 3, '检索到 ≥3 件同类样本', 'samples=' + r1.samples);
   ok(r1.total === r1.samples, 'total 与 samples 一致');
   ok(r1.priceRange && r1.priceRange.length === 2, '返回价格区间');
 
   // 自身不在样本里
-  const selfIn = await A.worthCheck(Object.assign({}, selfRow, { price: 300 }));
+  const selfIn = await A.worthCheck(Object.assign({}, selfRow, { price: 30000 }));
   ok(selfIn.samples >= 3, '自身被排除后仍有足够样本');
 
   const r2 = await A.worthCheck({ title: '外星飞船零件', price: 999900 });
   eq(r2.verdict, 'unknown', '无关商品判 unknown');
   eq(r2.samples, 0, '无关商品样本为 0');
 
-  const r3 = await A.worthCheck({ title: '台灯', price: 105 });
+  const r3 = await A.worthCheck({ title: '台灯', price: 10500 });
   ok(r3.verdict === 'fair' || r3.verdict === 'cheap', '低价台灯判 fair/cheap', r3.verdict);
+
+  /* ---- 明细（点击「看看是哪几件」背后的数据）---- */
+  ok(Array.isArray(r1.peers) && r1.peers.length >= 3, '返回样本明细 peers', 'peers=' + (r1.peers || []).length);
+  const pf = Object.keys(r1.peers[0] || {}).sort().join(',');
+  eq(pf, 'cover,id,price,priceUnit,title,zone', '明细字段只用展示必需的六个');
+  ok(r1.peers.every((x) => x.id && typeof x.price === 'number'), '每条明细都有 id 与数字价格');
+  ok(r1.peers.every((x) => String(x.title).indexOf('台灯') === 0),
+    '明细全是台灯（不带描述里的品类词乱入）', r1.peers.map((x) => x.title).join('/'));
+  ok(!r1.peers.some((x) => Number(x.id) === Number(selfRow.id)), '明细里不含被比的这件自己');
+
+  // 上限与样本数一致：有多少件样本就该列多少件，不能自己截断
+  ok(r1.peers.length === Math.min(r1.samples, 12), '明细条数与样本数对齐（上限 12）',
+    'peers=' + r1.peers.length + ' samples=' + r1.samples);
+
+  // 无关商品没有明细
+  eq((r2.peers || []).length, 0, '无关商品不给明细');
+
+  // 未标价：文案不能甩给「样本太少」——那是两回事
+  const r4 = await A.ruleWorthCheck({ title: '台灯', price: 0 }, others.map((x) => ({ price: x.price * 100 })));
+  eq(r4.verdict, 'unknown', '未标价判 unknown');
+  eq(r4.verdictText, '这件没标价，没法比价', '未标价的文案要说没标价，不能说样本太少');
 
   http.request = origReq;
 
@@ -146,9 +190,6 @@ function read(p) { return fs.readFileSync(p, 'utf8'); }
   // 无 Key 分支单独验：临时禁掉模型，确认仍能给出结论且不发请求
   let netHit2 = 0;
   http.request = function () { netHit2++; return origReq.apply(http, arguments); };
-  const savedCfg = process.env.AI_API_KEY;
-  const cfgMod = require(path.join(SRV, 'ai-assist.js'));
-  const origLlmConfig = cfgMod.llmConfig;
   // 直接替换导出函数不可行（worthCheck 内部走的是闭包标识符），
   // 所以改为验证「样本不足时必然走规则」这条更硬的路径
   const noSample = await A.worthCheck({ title: '外星飞船零件', price: 999900 });
@@ -161,23 +202,11 @@ function read(p) { return fs.readFileSync(p, 'utf8'); }
   try { await A.worthCheck(null); } catch (e) { threw = true; }
   ok(!threw, 'worthCheck(null) 不抛异常');
 
-  /* ---------------- D. 收尾：清掉本次灌入的样例 ---------------- */
-  // 不清理会污染 server/data/db.json，打包时会把这批假商品带进交付物。
-  // 只删本进程写入的 4 行（baseId 运行时算出来），不按标题猜删，避免误删真实商品。
-  const plantedIds = [baseId + 1, baseId + 2, baseId + 3, baseId + 100];
-  let removed = 0;
-  for (const id of plantedIds) {
-    if (db.removeById('listings', id)) removed++;
-  }
-  if (typeof db.flush === 'function') db.flush();
-  eq(removed, plantedIds.length, '测试写入的 4 件样例已清理', 'removed=' + removed);
-  // 老版本不清理会留下「台灯 A/B/C」「台灯」这类固定标题的假行，累计污染。
-  // 这里不自动删（怕误伤真实商品），只报告，让打包前能看到。
-  const stale = db.find('listings', (x) => /^台灯 ?[ABC]?$/.test(String(x.title || '').trim()));
-  if (stale.length) {
-    console.log('  ⚠️ 本地库仍有 ' + stale.length + ' 条历史测试残留（旧版脚本未清理），' +
-      '打包前请手工清掉：' + stale.map((x) => x.id + '/' + x.price).join(', '));
-  }
+  /* ---------------- D. 收尾：还原打桩并确认没写进真库 ---------------- */
+  db.readAllFromDb = realReadAll;
+  db.find = realFind;
+  const leaked = realFind('listings', (x) => Number(x.id) >= baseId).length;
+  eq(leaked, 0, '真库里没有任何测试样例（全程打桩，未写入）');
 
   /* ---------------- 汇总 ---------------- */
   console.log('\n通过 ' + pass + ' / 失败 ' + fail);

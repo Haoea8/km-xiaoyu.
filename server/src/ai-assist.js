@@ -236,7 +236,11 @@ function guessCategories(text) {
 function findSamples(input, limit) {
   const zone = String((input && input.zone) || '');
   const text = [input && input.title, input && input.desc].filter(Boolean).join(' ');
-  const kws = guessCategories(text);
+  // 品类词优先只看标题：标题才是「这是一件什么东西」。
+  // 描述里常出现赠品/配件（「附原装收纳袋和音频线」），一起抽会把
+  // 「台灯 + 桌面收纳架」当成耳机的同类。标题抽不到词时才退回描述。
+  const kwsTitle = guessCategories(String((input && input.title) || ''));
+  const kws = kwsTitle.length ? kwsTitle : guessCategories(text);
   const max = limit || 8;
 
   // 一个品类词都没命中时直接返回空，不要靠「同分区 + 同交易方式」凑样本。
@@ -250,13 +254,17 @@ function findSamples(input, limit) {
   } catch (e) { list = []; }
 
   const scored = list.map((l) => {
-    let score = 0;
     const lt = String(l.title || '');
-    for (const k of kws) if (lt.indexOf(k) > -1) score += 3;
+    let hit = 0;
+    for (const k of kws) if (lt.indexOf(k) > -1) hit += 3;
+    // 分区与交易方式只做排序加权，**不能顶替品类命中**。
+    // 早先按「总分 ≥3」过滤，同分区(+2) 加同交易方式(+1) 正好凑满 3 分，
+    // 于是「多肉盆栽」仅因为同在 used 分区、同为 sell 就被当成耳机的同类。
+    let score = hit;
     if (zone && l.zone === zone) score += 2;
     if (input && input.tradeMode && l.tradeMode === input.tradeMode) score += 1;
-    return { l, score };
-  }).filter((x) => x.score >= 3);  // 必须真命中品类词（≥3 分），分区/交易方式只做加权
+    return { l, score, hit };
+  }).filter((x) => x.hit > 0);  // 硬条件：标题真命中品类词，否则不进样本
 
   scored.sort((a, b) => b.score - a.score || (b.l.createdAt || 0) - (a.l.createdAt || 0));
   return scored.slice(0, max).map((x) => x.l);
@@ -267,6 +275,26 @@ function sampleBrief(list) {
     toYuan(l.price) + ' 元' + (l.priceUnit ? '/' + l.priceUnit : '') +
     '｜成色：' + ((l.attrs && (l.attrs['成色'] || l.attrs.condition)) || '未标注') +
     '｜' + clampText(l.desc, 40)).join('\n');
+}
+
+/**
+ * 样本 → 可点进去看的商品清单。
+ *
+ * 只挑展示必需的字段（id/标题/价格/首图/分区），不把整条商品记录抛给前端：
+ * 卖家信息、描述、联系方式都没必要跟着走，包越大越容易被抓。
+ * 排序与样本一致（相关度优先），不按价格重排 —— 用户点进来是为了看
+ * 「中位数是从哪几件算出来的」，顺序跳来跳去反而更难对账。
+ */
+function peerBrief(list, limit) {
+  const max = Number(limit) || 8;
+  return (list || []).slice(0, max).map((l) => ({
+    id: Number(l.id) || 0,
+    title: clampText(l.title, 30),
+    price: toYuan(l.price),
+    priceUnit: String(l.priceUnit || ''),
+    cover: String((l.images && l.images[0]) || ''),
+    zone: String(l.zone || '')
+  })).filter((x) => x.id);
 }
 
 /** 无大模型时的发布辅助：模板化生成，保证永远有结果 */
@@ -790,11 +818,18 @@ function ruleWorthCheck(listing, samples) {
   const p = pos.median ? toYuan(pos.median) : null;
   let verdictText;
   if (pos.verdict === 'cheap') {
-    verdictText = '同类中位价 ¥' + p + '，这件' + pct(1 - pos.ratio) + '，价格划算';
+    // 文案里不带「这件」：卡片右侧还有箭头，多两个字就把结论挤成两行，
+    // 第二行只剩一个「贵」，比不换行还难读。
+    verdictText = '同类中位价 ¥' + p + '，' + pct(1 - pos.ratio) + '，价格划算';
   } else if (pos.verdict === 'fair') {
-    verdictText = '同类中位价 ¥' + p + '，这件与之基本持平，属正常行情';
+    // 徽标已经写着「正常行情」，正文再说一遍既重复又把行占到两行
+    verdictText = '同类中位价 ¥' + p + '，与之基本持平';
   } else if (pos.verdict === 'pricey') {
-    verdictText = '同类中位价 ¥' + p + '，这件' + pct(pos.ratio - 1) + '，偏贵';
+    verdictText = '同类中位价 ¥' + p + '，' + pct(pos.ratio - 1) + '，偏贵';
+  } else if (!price) {
+    // 寻物 / 换物 / 招领这类帖子标价就是 0，跟「样本不够」是两回事。
+    // 早先一律落到「样本太少」，4 件样本也说太少，用户看着像系统在敷衍。
+    verdictText = '这件没标价，没法比价';
   } else {
     verdictText = prices.length
       ? '同类在售只有 ' + prices.length + ' 件，样本太少不足以下结论'
@@ -810,6 +845,10 @@ function ruleWorthCheck(listing, samples) {
     aheadOf: pos.aheadOf,
     total: pos.total,
     samples: samples.length,
+    // 明细：让买家能点进去看「中位数是从哪几件算出来的」
+    // 上限与 findSamples 的取数上限一致：否则「11 件样本」只列出 8 件，
+    // 用户点进去数不上，会以为平台在藏东西
+    peers: peerBrief(samples, 12),
     source: 'rule'
   };
 }
@@ -885,6 +924,7 @@ async function worthCheck(listing) {
     aheadOf: fallback.aheadOf,
     total: fallback.total,
     samples: samples.length,
+    peers: fallback.peers,
     source: 'llm'
   };
 }
@@ -1002,7 +1042,7 @@ module.exports = {
   parseQuery, recall, intentText,
   takenListingIds,
   findSamples, ruleListingAssist, listingAssist,
-  pricePosition, ruleWorthCheck, worthCheck,
+  pricePosition, ruleWorthCheck, worthCheck, peerBrief,
   smartSearch, cardOf,
   RULES, ruleModerate, moderateText
 };

@@ -38,8 +38,10 @@
       <text class="tag tag-brand" wx:for="{{listing.tags}}" wx:key="*this">{{item}}</text>
     </view>
 
-    <!-- AI 帮你看值不值：手动触发，不自动请求 -->
-    <view class="d-worth" wx:if="{{listing.status === 'on' && !isMine}}">
+    <!-- AI 帮你看值不值：手动触发，不自动请求。
+         没标价的（招领/寻物/换物）不显示 —— 比价在这里没有意义，
+         点开只会得到一句「没法比价」，白占一屏。 -->
+    <view class="d-worth" wx:if="{{listing.status === 'on' && !isMine && listing.price > 0}}">
       <view class="w-head" wx:if="{{!worth}}">
         <view class="w-hint">这个价合理吗？用平台同类在售价帮你比一比</view>
         <view class="w-btn {{worthLoading ? 'w-btn-loading' : ''}}" bindtap="onWorth">
@@ -47,8 +49,12 @@
         </view>
       </view>
       <view class="w-err" wx:if="{{worthErr}}">{{worthErr}}</view>
+      <view class="w-more w-more-err" wx:if="{{worthErr && worthPeers.length}}" catchtap="onPeers">
+        <text>看看这 {{worthPeers.length}} 件是什么</text>
+        <text class="w-arrow">›</text>
+      </view>
 
-      <view class="w-result {{worth.verdict}}" wx:if="{{worth}}">
+      <view class="w-result {{worth.verdict}}" wx:if="{{worth}}" catchtap="{{worthPeers.length ? 'onPeers' : ''}}">
         <view class="w-badge">{{worth.verdict === 'cheap' ? '划算' : (worth.verdict === 'pricey' ? '偏贵' : '正常行情')}}</view>
         <view class="w-body">
           <view class="w-text">{{worth.verdictText}}</view>
@@ -59,8 +65,30 @@
             <text wx:if="{{worth.source === 'rule'}}">规则口径</text>
           </view>
         </view>
+        <text class="w-arrow" wx:if="{{worthPeers.length}}">›</text>
       </view>
     </view>
+  </view>
+
+  <!-- 同类在售明细：半屏列表，点条目跳到那件商品的详情页 -->
+  <view class="peer-mask" wx:if="{{peersOpen}}" bindtap="closePeers" catchtouchmove="noop"></view>
+  <view class="peer-sheet {{peersOpen ? 'peer-sheet-on' : ''}}" wx:if="{{peersOpen}}">
+    <view class="peer-head">
+      <view class="peer-title">平台同类在售 {{worthPeers.length}} 件</view>
+      <view class="peer-sub">这些就是比价的样本，价格取自每件商品的当前标价</view>
+    </view>
+    <scroll-view class="peer-list" scroll-y>
+      <view class="peer-item" wx:for="{{worthPeers}}" wx:key="id" data-id="{{item.id}}" bindtap="goPeer">
+        <image class="peer-cover" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}"/>
+        <view class="peer-cover peer-cover-none" wx:else>无图</view>
+        <view class="peer-info">
+          <view class="peer-name">{{item.title}}</view>
+          <view class="peer-tag">{{item.zone || '校内'}}</view>
+        </view>
+        <view class="peer-price">¥{{item.price}}</view>
+      </view>
+    </scroll-view>
+    <view class="peer-close" bindtap="closePeers">收起</view>
   </view>
 
   <!-- 拼团模块 -->

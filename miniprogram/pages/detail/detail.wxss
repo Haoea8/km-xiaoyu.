@@ -218,3 +218,69 @@
 .w-body{ flex: 1; min-width: 0; }
 .w-text{ font-size: 26rpx; color: var(--ink); line-height: 1.55; }
 .w-meta{ display: flex; flex-wrap: wrap; gap: 8rpx 18rpx; margin-top: 10rpx; font-size: 21rpx; color: var(--ink-3); }
+
+/* ── 比价卡右侧的 › ────────────────────────────────────────
+   整张卡都可点（wxml 上 catchtap），这里只画箭头。
+   不放文字链：「看看是哪几件」会把结论挤成两行，卡片一下高出一截。
+   箭头本身不可点也不会误触，因为点击由父级卡片接管。 */
+.w-arrow{
+  flex-shrink: 0; align-self: center;
+  padding: 0 2rpx 0 8rpx;
+  font-size: 34rpx; line-height: 1; color: var(--ink-4);
+  transform: translateY(-2rpx);
+}
+.w-result:active{ opacity: .72; }
+/* unknown 态：结论没给出来，但仍有点进去看的价值，单独排一行 */
+.w-more-err{
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12rpx; padding: 0 20rpx 0 0; min-height: 64rpx;
+  font-size: 23rpx; color: var(--brand-dark);
+}
+.w-more-err:active{ opacity: .55; }
+
+/* ── 同类在售明细：半屏弹层 ────────────────────────────── */
+.peer-mask{
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 900;
+  background: rgba(20, 28, 24, .42);
+}
+.peer-sheet{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 901;
+  max-height: 72vh; display: flex; flex-direction: column;
+  background: var(--card);
+  border-radius: 36rpx 36rpx 0 0;
+  box-shadow: var(--shadow-float);
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  animation: peerUp .22s ease-out;
+}
+@keyframes peerUp{ from{ transform: translateY(100%); } to{ transform: translateY(0); } }
+.peer-head{ padding: 32rpx 32rpx 16rpx; }
+.peer-title{ font-size: 32rpx; font-weight: 700; color: var(--ink); }
+.peer-sub{ margin-top: 8rpx; font-size: 22rpx; color: var(--ink-3); line-height: 1.5; }
+.peer-list{ flex: 1; min-height: 0; padding: 8rpx 32rpx 12rpx; }
+.peer-item{
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 20rpx 0; border-bottom: 1rpx solid var(--line-soft);
+}
+.peer-item:last-child{ border-bottom: 0; }
+.peer-item:active{ opacity: .6; }
+.peer-cover{
+  flex-shrink: 0; width: 96rpx; height: 96rpx; border-radius: 16rpx; background: var(--sunken);
+}
+.peer-cover-none{
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20rpx; color: var(--ink-4);
+}
+.peer-info{ flex: 1; min-width: 0; }
+.peer-name{
+  font-size: 27rpx; color: var(--ink); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.peer-tag{ margin-top: 6rpx; font-size: 21rpx; color: var(--ink-3); }
+.peer-price{
+  flex-shrink: 0; font-size: 30rpx; font-weight: 700; color: var(--brand-dark);
+}
+.peer-close{
+  margin: 8rpx 32rpx 0; height: 84rpx; line-height: 84rpx; text-align: center;
+  font-size: 28rpx; color: var(--ink-2);
+  background: var(--sunken); border-radius: 999rpx;
+}
