@@ -70,27 +70,6 @@
     </view>
   </view>
 
-  <!-- 同类在售明细：半屏列表，点条目跳到那件商品的详情页 -->
-  <view class="peer-mask" wx:if="{{peersOpen}}" bindtap="closePeers" catchtouchmove="noop"></view>
-  <view class="peer-sheet {{peersOpen ? 'peer-sheet-on' : ''}}" wx:if="{{peersOpen}}">
-    <view class="peer-head">
-      <view class="peer-title">平台同类在售 {{worthPeers.length}} 件</view>
-      <view class="peer-sub">这些就是比价的样本，价格取自每件商品的当前标价</view>
-    </view>
-    <scroll-view class="peer-list" scroll-y>
-      <view class="peer-item" wx:for="{{worthPeers}}" wx:key="id" data-id="{{item.id}}" bindtap="goPeer">
-        <image class="peer-cover" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}"/>
-        <view class="peer-cover peer-cover-none" wx:else>无图</view>
-        <view class="peer-info">
-          <view class="peer-name">{{item.title}}</view>
-          <view class="peer-tag">{{item.zone || '校内'}}</view>
-        </view>
-        <view class="peer-price">¥{{item.price}}</view>
-      </view>
-    </scroll-view>
-    <view class="peer-close" bindtap="closePeers">收起</view>
-  </view>
-
   <!-- 拼团模块 -->
   <view class="d-card card card-pad" wx:if="{{isGroup}}">
     <view class="g-head">
@@ -237,4 +216,30 @@
     <view class="skeleton" style="height:200rpx;margin:24rpx;border-radius:24rpx"></view>
     <view class="skeleton" style="height:240rpx;margin:24rpx;border-radius:24rpx"></view>
   </view>
+</view>
+
+<!--
+  同类在售明细弹层：**必须放在 .page-wrap 外面**。
+  position:fixed 的包含块是「最近的、创建了包含块的祖先」——只要页面里
+  任何一层加了 transform / filter / will-change / contain，弹层就会以那一层
+  为基准算宽度，表现就是宽出一截、右侧价格被裁掉。放最外层可以躲开这个问题。
+-->
+<view class="peer-mask" wx:if="{{peersOpen}}" bindtap="closePeers" catchtouchmove="noop"></view>
+<view class="peer-sheet" wx:if="{{peersOpen}}">
+  <view class="peer-head">
+    <view class="peer-title">平台同类在售 {{worthPeers.length}} 件</view>
+    <view class="peer-sub">这些就是比价的样本，价格取自每件商品的当前标价</view>
+  </view>
+  <scroll-view class="peer-list" scroll-y>
+    <view class="peer-item" wx:for="{{worthPeers}}" wx:key="id" data-id="{{item.id}}" bindtap="goPeer">
+      <image class="peer-cover" src="{{item.cover}}" mode="aspectFill" wx:if="{{item.cover}}"/>
+      <view class="peer-cover peer-cover-none" wx:else>无图</view>
+      <view class="peer-info">
+        <view class="peer-name">{{item.title}}</view>
+        <view class="peer-tag">{{item.zone || '校内'}}</view>
+      </view>
+      <view class="peer-price">¥{{item.price}}</view>
+    </view>
+  </scroll-view>
+  <view class="peer-close" bindtap="closePeers">收起</view>
 </view>
