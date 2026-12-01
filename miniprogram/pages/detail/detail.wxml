@@ -236,9 +236,17 @@
       <view class="peer-cover peer-cover-none" wx:else>无图</view>
       <view class="peer-info">
         <view class="peer-name">{{item.title}}</view>
-        <view class="peer-tag">{{item.zone || '校内'}}</view>
+        <!--
+          价格放在信息块第二行，不再单独占右侧一列。
+          原因：右侧再放一列，一旦外层宽度算多了一点，它就会被顶出屏幕、被裁掉，
+          这正是真机截图里「¥200 只剩 ¥20」的样子。放进 flex:1 的块里，
+          宽度由父级钳死，永远不会跑到屏幕外。
+        -->
+        <view class="peer-meta">
+          <text class="peer-money">¥{{item.price}}{{item.priceUnit ? '/' + item.priceUnit : ''}}</text>
+          <text class="peer-zone">{{item.zone || '校内'}}</text>
+        </view>
       </view>
-      <view class="peer-price">¥{{item.price}}</view>
     </view>
   </scroll-view>
   <view class="peer-close" bindtap="closePeers">收起</view>

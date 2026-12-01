@@ -264,17 +264,25 @@
 /* scroll-view 必须有一个确定的高度上界才会滚动；
    flex-basis 写 0 会让它在 auto 高度的父级里直接塌成 0 —— 列表整块消失。
    这里用 auto + max-height，两者都兼顾。 */
+/* scroll-view 上**不能写左右 padding**：微信把滚动内容包了一层，
+   里面 width:100% 的子元素是按 scroll-view 的边框盒算的，不是内容盒。
+   于是整行会向右平移 padding-left 那么多，右端直接冲出去被裁掉
+   —— 真机截图上「¥200 只剩 ¥20」就是这么来的。
+   左右留白改用子元素的 margin（margin 只会向内收，永远不会把自己撑出去）。 */
 .peer-list{ flex: 1 1 auto; min-height: 0; max-height: 48vh;
-  width: 100%; box-sizing: border-box; padding: 8rpx 32rpx 12rpx; }
+  width: 100%; box-sizing: border-box; padding: 8rpx 0 12rpx; overflow-x: hidden; }
+/* 不用 gap（老基础库会忽略，间距直接消失）；间距交给子元素 margin。
+   宽度写 auto + margin 左右 32rpx，靠 margin 收出留白。 */
 .peer-item{
-  display: flex; align-items: center; gap: 20rpx;
-  width: 100%; box-sizing: border-box;
+  display: flex; align-items: center;
+  width: auto; box-sizing: border-box; margin: 0 32rpx;
   padding: 20rpx 0; border-bottom: 1rpx solid var(--line-soft);
 }
 .peer-item:last-child{ border-bottom: 0; }
 .peer-item:active{ opacity: .6; }
 .peer-cover{
-  flex-shrink: 0; width: 96rpx; height: 96rpx; border-radius: 16rpx; background: var(--sunken);
+  flex: 0 0 auto; width: 96rpx; height: 96rpx; margin-right: 20rpx;
+  border-radius: 16rpx; background: var(--sunken);
 }
 .peer-cover-none{
   display: flex; align-items: center; justify-content: center;
@@ -288,12 +296,12 @@
   font-size: 27rpx; color: var(--ink); line-height: 1.4;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.peer-tag{ margin-top: 6rpx; font-size: 21rpx; color: var(--ink-3); }
-.peer-price{
-  flex: 0 0 auto; max-width: 45%; text-align: right;
-  font-size: 30rpx; font-weight: 700; color: var(--brand-dark);
-  white-space: nowrap;
+.peer-meta{
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  margin-top: 6rpx; font-size: 21rpx; color: var(--ink-3);
 }
+.peer-money{ font-size: 28rpx; font-weight: 700; color: var(--brand-dark); }
+.peer-zone{ margin-left: 14rpx; }
 .peer-close{
   margin: 8rpx 32rpx 0; height: 84rpx; line-height: 84rpx; text-align: center;
   font-size: 28rpx; color: var(--ink-2);
