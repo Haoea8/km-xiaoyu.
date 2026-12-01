@@ -161,6 +161,24 @@ function read(p) { return fs.readFileSync(p, 'utf8'); }
   try { await A.worthCheck(null); } catch (e) { threw = true; }
   ok(!threw, 'worthCheck(null) 不抛异常');
 
+  /* ---------------- D. 收尾：清掉本次灌入的样例 ---------------- */
+  // 不清理会污染 server/data/db.json，打包时会把这批假商品带进交付物。
+  // 只删本进程写入的 4 行（baseId 运行时算出来），不按标题猜删，避免误删真实商品。
+  const plantedIds = [baseId + 1, baseId + 2, baseId + 3, baseId + 100];
+  let removed = 0;
+  for (const id of plantedIds) {
+    if (db.removeById('listings', id)) removed++;
+  }
+  if (typeof db.flush === 'function') db.flush();
+  eq(removed, plantedIds.length, '测试写入的 4 件样例已清理', 'removed=' + removed);
+  // 老版本不清理会留下「台灯 A/B/C」「台灯」这类固定标题的假行，累计污染。
+  // 这里不自动删（怕误伤真实商品），只报告，让打包前能看到。
+  const stale = db.find('listings', (x) => /^台灯 ?[ABC]?$/.test(String(x.title || '').trim()));
+  if (stale.length) {
+    console.log('  ⚠️ 本地库仍有 ' + stale.length + ' 条历史测试残留（旧版脚本未清理），' +
+      '打包前请手工清掉：' + stale.map((x) => x.id + '/' + x.price).join(', '));
+  }
+
   /* ---------------- 汇总 ---------------- */
   console.log('\n通过 ' + pass + ' / 失败 ' + fail);
   if (fail) {
